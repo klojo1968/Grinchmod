@@ -1807,7 +1807,7 @@ void CG_SpeakerEditorDraw(void)
 		y = cg_crosshairY.integer;
 		w = h = cg_crosshairSize.value;
 
-		CG_AdjustFrom640(&x, &y, &w, &h);
+		CG_ScaleFrom640(&x, &y, &w, &h);
 
 		trap_R_DrawStretchPic(x + 0.5 * (cg.refdef_current->width - w),
 			y + 0.5 * (cg.refdef_current->height - h),

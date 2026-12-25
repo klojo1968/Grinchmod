@@ -4697,12 +4697,17 @@ qboolean Item_Bind_HandleKey(itemDef_t* item, int key, qboolean down) {
 	return qtrue;
 }
 
+#ifdef CGAMEDLL
+void CG_AdjustFrom640(float* x, float* y, float* w, float* h);
+#endif
+
 void AdjustFrom640(float* x, float* y, float* w, float* h) {
 	//*x = *x * DC->scale + DC->bias;
-	*x *= DC->xscale;
-	*y *= DC->yscale;
-	*w *= DC->xscale;
-	*h *= DC->yscale;
+#ifdef CGAMEDLL
+	CG_AdjustFrom640(x, y, w, h);
+#else
+	UI_AdjustFrom640(x, y, w, h);
+#endif
 }
 
 void Item_Model_Paint(itemDef_t* item) {

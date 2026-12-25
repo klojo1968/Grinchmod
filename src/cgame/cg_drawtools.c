@@ -3,34 +3,85 @@
 
 /*
 ================
+CG_UpdateScreenScale
+
+On screens wider than 4:3 the 640x480 virtual screen is scaled by the same
+factor in both directions, and the spare width is split in screenXBias.
+================
+*/
+void CG_UpdateScreenScale(void) {
+	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
+	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
+	cgs.screenXBias = 0;
+
+	if (cg_fixedAspect.integer && cgs.screenXScale > cgs.screenYScale) {
+		cgs.screenXScale = cgs.screenYScale;
+		cgs.screenXBias = 0.5f * (cgs.glconfig.vidWidth - 640.0f * cgs.screenXScale);
+	}
+
+	cgDC.xscale = cgs.screenXScale;
+	cgDC.yscale = cgs.screenYScale;
+	cgDC.bias = cgs.screenXBias;
+}
+
+// Which part of a wide screen the following 2D drawing belongs to.
+// Returns the previous value so it can be restored.
+int CG_SetScreenAnchor(int anchor) {
+	int old = cgs.screenAnchor;
+
+	cgs.screenAnchor = anchor;
+	return old;
+}
+
+// Horizontal pixel offset of the virtual screen for the current anchor
+float CG_ScreenXOffset(void) {
+	return cgs.screenXBias * (1 + cgs.screenAnchor);
+}
+
+// Size only, for things which are positioned relative to the view center
+void CG_ScaleFrom640(float* x, float* y, float* w, float* h) {
+	*x *= cgs.screenXScale;
+	*y *= cgs.screenYScale;
+	*w *= cgs.screenXScale;
+	*h *= cgs.screenYScale;
+}
+
+// Black out the areas left and right of the 4:3 region (scopes, binoculars)
+void CG_DrawSideBars(void) {
+	vec4_t black = { 0, 0, 0, 1 };
+
+	if (cgs.screenXBias <= 0) {
+		return;
+	}
+
+	trap_R_SetColor(black);
+	// one pixel of overlap hides rounding seams
+	trap_R_DrawStretchPic(0, 0, cgs.screenXBias + 1, cgs.glconfig.vidHeight, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_DrawStretchPic(cgs.glconfig.vidWidth - cgs.screenXBias - 1, 0, cgs.screenXBias + 1, cgs.glconfig.vidHeight, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_SetColor(NULL);
+}
+
+/*
+================
 CG_AdjustFrom640
 
 Adjusted for resolution and screen aspect ratio
 ================
 */
 void CG_AdjustFrom640(float* x, float* y, float* w, float* h) {
-#if 0
-	// adjust for wide screens
-	if (cgs.glconfig.vidWidth * 480 > cgs.glconfig.vidHeight * 640) {
-		*x += 0.5 * (cgs.glconfig.vidWidth - (cgs.glconfig.vidHeight * 640 / 480));
+	// backgrounds, fades and screen tints must still cover the whole screen
+	if (*x <= 0 && *x + *w >= 640) {
+		float scale = cgs.glconfig.vidWidth / 640.0f;
+
+		*x *= scale;
+		*w *= scale;
+		*y *= cgs.screenYScale;
+		*h *= cgs.screenYScale;
+		return;
 	}
-#endif
 
-	/*	if ( (cg.showGameView) && cg.refdef_current->width ) {
-			float xscale = ( ( cg.refdef_current->width / cgs.screenXScale ) / 640.f );
-			float yscale = ( ( cg.refdef_current->height / cgs.screenYScale ) / 480.f );
-
-			(*x) = (*x) * xscale + ( cg.refdef_current->x / cgs.screenXScale );
-			(*y) = (*y) * yscale + ( cg.refdef_current->y / cgs.screenYScale );
-			(*w) *= xscale;
-			(*h) *= yscale;
-		}*/
-
-		// scale for screen sizes
-	* x *= cgs.screenXScale;
-	*y *= cgs.screenYScale;
-	*w *= cgs.screenXScale;
-	*h *= cgs.screenYScale;
+	CG_ScaleFrom640(x, y, w, h);
+	*x += CG_ScreenXOffset();
 }
 
 /*
@@ -1094,7 +1145,7 @@ static void UI_DrawBannerString2(int x, int y, const char* str, vec4_t color)
 	// draw the colored text
 	trap_R_SetColor(color);
 
-	ax = x * cgs.screenXScale + cgs.screenXBias;
+	ax = x * cgs.screenXScale + CG_ScreenXOffset();
 	ay = y * cgs.screenYScale;
 
 	s = str;
@@ -1203,7 +1254,7 @@ static void UI_DrawProportionalString2(int x, int y, const char* str, vec4_t col
 	// draw the colored text
 	trap_R_SetColor(color);
 
-	ax = x * cgs.screenXScale + cgs.screenXBias;
+	ax = x * cgs.screenXScale + CG_ScreenXOffset();
 	ay = y * cgs.screenYScale;
 
 	s = str;

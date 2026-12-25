@@ -9,7 +9,7 @@
 // TAT 11/13/2002
 //		The SP uses entities that have no physical manifestation in the game, are are used simply
 //		as locational indicators - seek cover spots, and ai markers, for example
-//		This is an alternate system so those don't clutter up the real game entities 
+//		This is an alternate system so those don't clutter up the real game entities
 
 // how many of these entities?
 #define MAX_SERVER_ENTITIES 4096
@@ -18,32 +18,30 @@
 g_serverEntity_t g_serverEntities[MAX_SERVER_ENTITIES];
 int numServerEntities;
 
-
 // clear out all the sp entities
 void InitServerEntities(void)
 {
-	memset( g_serverEntities, 0, sizeof(g_serverEntities) );
+	memset(g_serverEntities, 0, sizeof(g_serverEntities));
 	numServerEntities = 0;
 }
 
 // get the server entity with the passed in number
-g_serverEntity_t *GetServerEntity(int num)
+g_serverEntity_t* GetServerEntity(int num)
 {
 	// if it's an invalid number, return null
-	if ( (num < MAX_GENTITIES) || (num >= MAX_GENTITIES + numServerEntities) )
+	if ((num < MAX_GENTITIES) || (num >= MAX_GENTITIES + numServerEntities))
 		return NULL;
 
 	return &g_serverEntities[num - MAX_GENTITIES];
-
 }
 
-g_serverEntity_t *GetFreeServerEntity()
+g_serverEntity_t* GetFreeServerEntity()
 {
 	// NOTE:  this is simplistic because we can't currently free these entities
 	//		if we change this, then we need to be more careful when allocating the entities
 	if (numServerEntities >= MAX_SERVER_ENTITIES)
 	{
-		G_Error( "GetFreeServerEntity: Cannot allocate server entity" );
+		G_Error("GetFreeServerEntity: Cannot allocate server entity");
 		return NULL;
 	}
 
@@ -53,10 +51,10 @@ g_serverEntity_t *GetFreeServerEntity()
 }
 
 // Give a gentity_t, create a sp entity, copy all pertinent data, and return it
-g_serverEntity_t *CreateServerEntity(gentity_t *ent)
+g_serverEntity_t* CreateServerEntity(gentity_t* ent)
 {
 	// get the entity out of our pool
-	g_serverEntity_t *newEnt = GetFreeServerEntity();
+	g_serverEntity_t* newEnt = GetFreeServerEntity();
 
 	// if we managed to get one, copy over data
 	if (newEnt)
@@ -81,7 +79,6 @@ g_serverEntity_t *CreateServerEntity(gentity_t *ent)
 		//		these don't move, so we should only have to calc it once, the first
 		//		time someone asks for it
 		newEnt->areaNum = -1;
-
 	}
 
 	return newEnt;
@@ -90,14 +87,13 @@ g_serverEntity_t *CreateServerEntity(gentity_t *ent)
 // TAT - create the server entities for the current map
 void CreateMapServerEntities();
 
-
 // These server entities don't get to update every frame, but some of them have to set themselves up
 //		after they've all been created
 //		So we want to give each entity the chance to set itself up after it has been created
 void InitialServerEntitySetup()
 {
 	int i;
-	g_serverEntity_t *ent;
+	g_serverEntity_t* ent;
 
 	// TAT - create the server entities for the current map
 	//		these are read from an additional file
@@ -117,24 +113,24 @@ void InitialServerEntitySetup()
 }
 
 // Like G_Find, but for server entities
-g_serverEntity_t *FindServerEntity( g_serverEntity_t *from, int fieldofs, char *match )
+g_serverEntity_t* FindServerEntity(g_serverEntity_t* from, int fieldofs, char* match)
 {
-	char	*s;
-	g_serverEntity_t *max = &g_serverEntities[numServerEntities];
+	char* s;
+	g_serverEntity_t* max = &g_serverEntities[numServerEntities];
 
 	if (!from)
 		from = g_serverEntities;
 	else
 		from++;
 
-	for ( ; from < max ; from++)
+	for (; from < max; from++)
 	{
 		if (!from->inuse)
 			continue;
-		s = *(char **) ((byte *)from + fieldofs);
+		s = *(char**)((byte*)from + fieldofs);
 		if (!s)
 			continue;
-		if (!Q_stricmp (s, match))
+		if (!Q_stricmp(s, match))
 			return from;
 	}
 
@@ -143,11 +139,11 @@ g_serverEntity_t *FindServerEntity( g_serverEntity_t *from, int fieldofs, char *
 
 // TAT 11/18/2002
 //		For the (possibly temporary) system of loading a separate file of these server entities
-extern void SP_SeekCover_Setup(g_serverEntity_t *ent);
-extern void SP_AIMarker_Setup(g_serverEntity_t *ent);
+extern void SP_SeekCover_Setup(g_serverEntity_t* ent);
+extern void SP_AIMarker_Setup(g_serverEntity_t* ent);
 
 // We have to hardcode the setup functions for these
-void InitServerEntitySetupFunc(g_serverEntity_t *ent)
+void InitServerEntitySetupFunc(g_serverEntity_t* ent)
 {
 	if (strcmp(ent->classname, "ai_marker") == 0)
 	{
@@ -169,12 +165,11 @@ void InitServerEntitySetupFunc(g_serverEntity_t *ent)
 	}
 }
 
-
 // Create a server entity from some basic data
 void CreateServerEntityFromData(char* classname, char* targetname, char* target, vec3_t origin, int spawnflags, vec3_t angle)
 {
 	// get the entity out of our pool
-	g_serverEntity_t *newEnt = GetFreeServerEntity();
+	g_serverEntity_t* newEnt = GetFreeServerEntity();
 
 	// if we managed to get one, copy over data
 	if (newEnt)
@@ -213,5 +208,5 @@ void CreateMapServerEntities()
 
 	trap_GetServerinfo(info, sizeof(info));
 
-	Q_strncpyz( mapname, Info_ValueForKey( info, "mapname" ), sizeof(mapname));
+	Q_strncpyz(mapname, Info_ValueForKey(info, "mapname"), sizeof(mapname));
 }

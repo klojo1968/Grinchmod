@@ -48,9 +48,9 @@ static const char rcsid[] =
 
 #include <stdlib.h>
 
-typedef int		 cmp_t(const void *, const void *);
-static char	*med3 (char *, char *, char *, cmp_t *);
-static void	 swapfunc(char *, char *, int, int);
+typedef int		 cmp_t(const void*, const void*);
+static char* med3(char*, char*, char*, cmp_t*);
+static void	 swapfunc(char*, char*, int, int);
 
 #ifndef min
 #define min(a, b)	(a) < (b) ? a : b
@@ -75,10 +75,10 @@ static void	 swapfunc(char *, char *, int, int);
 
 static void
 swapfunc(a, b, n, swaptype)
-	char *a, *b;
-	int n, swaptype;
+char* a, * b;
+int n, swaptype;
 {
-	if(swaptype <= 1)
+	if (swaptype <= 1)
 		swapcode(long, a, b, n)
 	else
 		swapcode(char, a, b, n)
@@ -94,38 +94,38 @@ swapfunc(a, b, n, swaptype)
 
 #define vecswap(a, b, n) 	if ((n) > 0) swapfunc(a, b, n, swaptype)
 
-static char *
+static char*
 med3(a, b, c, cmp)
-	char *a, *b, *c;
-	cmp_t *cmp;
+char* a, * b, * c;
+cmp_t* cmp;
 {
 	return cmp(a, b) < 0 ?
-	       (cmp(b, c) < 0 ? b : (cmp(a, c) < 0 ? c : a ))
-              :(cmp(b, c) > 0 ? b : (cmp(a, c) < 0 ? a : c ));
+		(cmp(b, c) < 0 ? b : (cmp(a, c) < 0 ? c : a))
+		: (cmp(b, c) > 0 ? b : (cmp(a, c) < 0 ? a : c));
 }
 
 void
 qsort(a, n, es, cmp)
-	void *a;
-	size_t n, es;
-	cmp_t *cmp;
+void* a;
+size_t n, es;
+cmp_t* cmp;
 {
-	char *pa, *pb, *pc, *pd, *pl, *pm, *pn;
+	char* pa, * pb, * pc, * pd, * pl, * pm, * pn;
 	int d, r, swaptype, swap_cnt;
 
 loop:	SWAPINIT(a, es);
 	swap_cnt = 0;
 	if (n < 7) {
-		for (pm = (char *)a + es; pm < (char *)a + n * es; pm += es)
-			for (pl = pm; pl > (char *)a && cmp(pl - es, pl) > 0;
-			     pl -= es)
+		for (pm = (char*)a + es; pm < (char*)a + n * es; pm += es)
+			for (pl = pm; pl > (char*)a && cmp(pl - es, pl) > 0;
+				pl -= es)
 				swap(pl, pl - es);
 		return;
 	}
-	pm = (char *)a + (n / 2) * es;
+	pm = (char*)a + (n / 2) * es;
 	if (n > 7) {
 		pl = a;
-		pn = (char *)a + (n - 1) * es;
+		pn = (char*)a + (n - 1) * es;
 		if (n > 40) {
 			d = (n / 8) * es;
 			pl = med3(pl, pl + d, pl + 2 * d, cmp);
@@ -135,9 +135,9 @@ loop:	SWAPINIT(a, es);
 		pm = med3(pl, pm, pn, cmp);
 	}
 	swap(a, pm);
-	pa = pb = (char *)a + es;
+	pa = pb = (char*)a + es;
 
-	pc = pd = (char *)a + (n - 1) * es;
+	pc = pd = (char*)a + (n - 1) * es;
 	for (;;) {
 		while (pb <= pc && (r = cmp(pb, a)) <= 0) {
 			if (r == 0) {
@@ -163,15 +163,15 @@ loop:	SWAPINIT(a, es);
 		pc -= es;
 	}
 	if (swap_cnt == 0) {  /* Switch to insertion sort */
-		for (pm = (char *)a + es; pm < (char *)a + n * es; pm += es)
-			for (pl = pm; pl > (char *)a && cmp(pl - es, pl) > 0;
-			     pl -= es)
+		for (pm = (char*)a + es; pm < (char*)a + n * es; pm += es)
+			for (pl = pm; pl > (char*)a && cmp(pl - es, pl) > 0;
+				pl -= es)
 				swap(pl, pl - es);
 		return;
 	}
 
-	pn = (char *)a + n * es;
-	r = min(pa - (char *)a, pb - pa);
+	pn = (char*)a + n * es;
+	r = min(pa - (char*)a, pb - pa);
 	vecswap(a, pb - r, r);
 	r = min(pd - pc, pn - pd - es);
 	vecswap(pb, pn - r, r);
@@ -183,50 +183,47 @@ loop:	SWAPINIT(a, es);
 		n = r / es;
 		goto loop;
 	}
-/*		qsort(pn - r, r / es, es, cmp);*/
+	/*		qsort(pn - r, r / es, es, cmp);*/
 }
 
 //==================================================================================
 
-
 // this file is excluded from release builds because of intrinsics
 
-size_t strlen( const char *string ) {
-	const char	*s;
+size_t strlen(const char* string) {
+	const char* s;
 
 	s = string;
-	while ( *s ) {
+	while (*s) {
 		s++;
 	}
 	return s - string;
 }
 
-
-char *strcat( char *strDestination, const char *strSource ) {
-	char	*s;
+char* strcat(char* strDestination, const char* strSource) {
+	char* s;
 
 	s = strDestination;
-	while ( *s ) {
+	while (*s) {
 		s++;
 	}
-	while ( *strSource ) {
+	while (*strSource) {
 		*s++ = *strSource++;
 	}
 	*s = 0;
 	return strDestination;
 }
 
-char *strcpy( char *strDestination, const char *strSource ) {
-	char *s;
+char* strcpy(char* strDestination, const char* strSource) {
+	char* s;
 
 	s = strDestination;
-	while ( *strSource ) {
+	while (*strSource) {
 		*s++ = *strSource++;
 	}
 	*s = 0;
 	return strDestination;
 }
-
 
 /*int strcmp( const char *string1, const char *string2 ) {
 	while ( *string1 == *string2 && *string1 && *string2 ) {
@@ -236,46 +233,44 @@ char *strcpy( char *strDestination, const char *strSource ) {
 	return *string1 - *string2;
 }*/
 
-
-char *strchr( const char *string, int c ) {
-	while ( *string ) {
-		if ( *string == c ) {
-			return ( char * )string;
+char* strchr(const char* string, int c) {
+	while (*string) {
+		if (*string == c) {
+			return (char*)string;
 		}
 		string++;
 	}
-	return (char *)0;
+	return (char*)0;
 }
 
-char *strstr( const char *string, const char *strCharSet ) {
-	while ( *string ) {
+char* strstr(const char* string, const char* strCharSet) {
+	while (*string) {
 		int		i;
 
-		for ( i = 0 ; strCharSet[i] ; i++ ) {
-			if ( string[i] != strCharSet[i] ) {
+		for (i = 0; strCharSet[i]; i++) {
+			if (string[i] != strCharSet[i]) {
 				break;
 			}
 		}
-		if ( !strCharSet[i] ) {
-			return (char *)string;
+		if (!strCharSet[i]) {
+			return (char*)string;
 		}
 		string++;
 	}
-	return (char *)0;
+	return (char*)0;
 }
 
 #if !defined ( _MSC_VER ) && ! defined ( __linux__ ) && ! defined ( MAC_WOLF2_MP )
 
-int tolower( int c ) {
-	if ( c >= 'A' && c <= 'Z' ) {
+int tolower(int c) {
+	if (c >= 'A' && c <= 'Z') {
 		c += 'a' - 'A';
 	}
 	return c;
 }
 
-
-int toupper( int c ) {
-	if ( c >= 'a' && c <= 'z' ) {
+int toupper(int c) {
+	if (c >= 'a' && c <= 'z') {
 		c += 'A' - 'a';
 	}
 	return c;
@@ -284,51 +279,51 @@ int toupper( int c ) {
 #endif
 //#ifndef _MSC_VER
 
-void *memmove( void *dest, const void *src, size_t count ) {
+void* memmove(void* dest, const void* src, size_t count) {
 	int		i;
 
-	if ( dest > src ) {
-		for ( i = count-1 ; i >= 0 ; i-- ) {
-			((char *)dest)[i] = ((char *)src)[i];
+	if (dest > src) {
+		for (i = count - 1; i >= 0; i--) {
+			((char*)dest)[i] = ((char*)src)[i];
 		}
-	} else {
-		for ( i = 0 ; i < count ; i++ ) {
-			((char *)dest)[i] = ((char *)src)[i];
+	}
+	else {
+		for (i = 0; i < count; i++) {
+			((char*)dest)[i] = ((char*)src)[i];
 		}
 	}
 	return dest;
 }
-
 
 #if 0
 
-double floor( double x ) {
+double floor(double x) {
 	return (int)(x + 0x40000000) - 0x40000000;
 }
 
-void *memset( void *dest, int c, size_t count ) {
-	while ( count-- ) {
-		((char *)dest)[count] = c;
+void* memset(void* dest, int c, size_t count) {
+	while (count--) {
+		((char*)dest)[count] = c;
 	}
 	return dest;
 }
 
-void *memcpy( void *dest, const void *src, size_t count ) {
-	while ( count-- ) {
-		((char *)dest)[count] = ((char *)src)[count];
+void* memcpy(void* dest, const void* src, size_t count) {
+	while (count--) {
+		((char*)dest)[count] = ((char*)src)[count];
 	}
 	return dest;
 }
 
-char *strncpy( char *strDest, const char *strSource, size_t count ) {
-	char	*s;
+char* strncpy(char* strDest, const char* strSource, size_t count) {
+	char* s;
 
 	s = strDest;
-	while ( *strSource && count ) {
+	while (*strSource && count) {
 		*s++ = *strSource++;
 		count--;
 	}
-	while ( count-- ) {
+	while (count--) {
 		*s++ = 0;
 	}
 	return strDest;
@@ -356,7 +351,6 @@ char *strncpy( char *strDest, const char *strSource, size_t count ) {
 
 	return y;
 }*/
-
 
 float sintable[1024] = {
 0.000000,0.001534,0.003068,0.004602,0.006136,0.007670,0.009204,0.010738,
@@ -489,70 +483,70 @@ float sintable[1024] = {
 0.999925,0.999942,0.999958,0.999971,0.999981,0.999989,0.999995,0.999999
 };
 
-double sin( double x ) {
+double sin(double x) {
 	int	index;
 	int	quad;
 
 	index = 1024 * x / (M_PI * 0.5);
-	quad = ( index >> 10 ) & 3;
+	quad = (index >> 10) & 3;
 	index &= 1023;
-	switch ( quad ) {
+	switch (quad) {
 	case 0:
 		return sintable[index];
 	case 1:
-		return sintable[1023-index];
+		return sintable[1023 - index];
 	case 2:
 		return -sintable[index];
 	case 3:
-		return -sintable[1023-index];
+		return -sintable[1023 - index];
 	}
 	return 0;
 }
 
-
-double cos( double x ) {
+double cos(double x) {
 	int	index;
 	int	quad;
 
 	index = 1024 * x / (M_PI * 0.5);
-	quad = ( index >> 10 ) & 3;
+	quad = (index >> 10) & 3;
 	index &= 1023;
-	switch ( quad ) {
+	switch (quad) {
 	case 3:
 		return sintable[index];
 	case 0:
-		return sintable[1023-index];
+		return sintable[1023 - index];
 	case 1:
 		return -sintable[index];
 	case 2:
-		return -sintable[1023-index];
+		return -sintable[1023 - index];
 	}
 	return 0;
 }
 
-
-double atan2( double y, double x ) {
+double atan2(double y, double x) {
 	float	base;
 	float	temp;
 	float	dir;
 	float	test;
 	int		i;
 
-	if ( x < 0 ) {
-		if ( y >= 0 ) {
+	if (x < 0) {
+		if (y >= 0) {
 			// quad 1
 			base = M_PI / 2;
 			temp = x;
 			x = y;
 			y = -temp;
-		} else {
+		}
+		else {
 			// quad 2
 			base = M_PI;
 			x = -x;
 			y = -y;
 		}
-	} else {
-		if ( y < 0 ) {
+	}
+	else {
+		if (y < 0) {
 			// quad 3
 			base = 3 * M_PI / 2;
 			temp = x;
@@ -561,67 +555,65 @@ double atan2( double y, double x ) {
 		}
 	}
 
-	if ( y > x ) {
-		base += M_PI/2;
+	if (y > x) {
+		base += M_PI / 2;
 		temp = x;
 		x = y;
 		y = temp;
 		dir = -1;
-	} else {
+	}
+	else {
 		dir = 1;
 	}
 
 	// calcualte angle in octant 0
-	if ( x == 0 ) {
+	if (x == 0) {
 		return base;
 	}
 	y /= x;
 
-	for ( i = 0 ; i < 512 ; i++ ) {
-		test = sintable[i] / sintable[1023-i];
-		if ( test > y ) {
+	for (i = 0; i < 512; i++) {
+		test = sintable[i] / sintable[1023 - i];
+		if (test > y) {
 			break;
 		}
 	}
 
-	return base + dir * i * ( M_PI/2048); 
+	return base + dir * i * (M_PI / 2048);
 }
-
 
 #endif
 
-double tan( double x ) {
+double tan(double x) {
 	return sin(x) / cos(x);
 }
 
-
 static int randSeed = 0;
 
-void	srand( unsigned seed ) {
+void	srand(unsigned seed) {
 	randSeed = seed;
 }
 
-int		rand( void ) {
+int		rand(void) {
 	randSeed = (69069 * randSeed + 1);
 	return randSeed & 0x7fff;
 }
 
-double atof( const char *string ) {
+double atof(const char* string) {
 	float sign;
 	float value;
 	int		c;
 
-
 	// skip whitespace
-	while ( *string <= ' ' ) {
-		if ( !*string ) {
+	while (*string <= ' ') {
+		if (!*string) {
 			return 0;
 		}
 		string++;
 	}
 
 	// check sign
-	switch ( *string ) {
+	switch (*string) {
 	case '+':
 		string++;
 		sign = 1;
@@ -638,34 +630,34 @@ double atof( const char *string ) {
 	// read digits
 	value = 0;
 	c = string[0];
-	if ( c != '.' ) {
+	if (c != '.') {
 		do {
 			c = *string++;
-			if ( c < '0' || c > '9' ) {
+			if (c < '0' || c > '9') {
 				break;
 			}
 			c -= '0';
 			value = value * 10 + c;
-		} while ( 1 );
-	} else {
+		} while (1);
+	}
+	else {
 		string++;
 	}
 
 	// check for decimal point
-	if ( c == '.' ) {
+	if (c == '.') {
 		double fraction;
 
 		fraction = 0.1;
 		do {
 			c = *string++;
-			if ( c < '0' || c > '9' ) {
+			if (c < '0' || c > '9') {
 				break;
 			}
 			c -= '0';
 			value += c * fraction;
 			fraction *= 0.1;
-		} while ( 1 );
-
+		} while (1);
 	}
 
 	// not handling 10e10 notation...
@@ -673,8 +665,8 @@ double atof( const char *string ) {
 	return value * sign;
 }
 
-double _atof( const char **stringPtr ) {
-	const char	*string;
+double _atof(const char** stringPtr) {
+	const char* string;
 	float sign;
 	float value;
 	int		c;
@@ -682,8 +674,8 @@ double _atof( const char **stringPtr ) {
 	string = *stringPtr;
 
 	// skip whitespace
-	while ( *string <= ' ' ) {
-		if ( !*string ) {
+	while (*string <= ' ') {
+		if (!*string) {
 			*stringPtr = string;
 			return 0;
 		}
@@ -691,7 +683,7 @@ double _atof( const char **stringPtr ) {
 	}
 
 	// check sign
-	switch ( *string ) {
+	switch (*string) {
 	case '+':
 		string++;
 		sign = 1;
@@ -707,32 +699,31 @@ double _atof( const char **stringPtr ) {
 
 	// read digits
 	value = 0;
-	if ( string[0] != '.' ) {
+	if (string[0] != '.') {
 		do {
 			c = *string++;
-			if ( c < '0' || c > '9' ) {
+			if (c < '0' || c > '9') {
 				break;
 			}
 			c -= '0';
 			value = value * 10 + c;
-		} while ( 1 );
+		} while (1);
 	}
 
 	// check for decimal point
-	if ( c == '.' ) {
+	if (c == '.') {
 		double fraction;
 
 		fraction = 0.1;
 		do {
 			c = *string++;
-			if ( c < '0' || c > '9' ) {
+			if (c < '0' || c > '9') {
 				break;
 			}
 			c -= '0';
 			value += c * fraction;
 			fraction *= 0.1;
-		} while ( 1 );
-
+		} while (1);
 	}
 
 	// not handling 10e10 notation...
@@ -741,25 +732,23 @@ double _atof( const char **stringPtr ) {
 	return value * sign;
 }
 
-
 #if !defined( _MSC_VER ) && !defined( __linux__ )
 
-int atoi( const char *string ) {
+int atoi(const char* string) {
 	int		sign;
 	int		value;
 	int		c;
 
-
 	// skip whitespace
-	while ( *string <= ' ' ) {
-		if ( !*string ) {
+	while (*string <= ' ') {
+		if (!*string) {
 			return 0;
 		}
 		string++;
 	}
 
 	// check sign
-	switch ( *string ) {
+	switch (*string) {
 	case '+':
 		string++;
 		sign = 1;
@@ -777,37 +766,36 @@ int atoi( const char *string ) {
 	value = 0;
 	do {
 		c = *string++;
-		if ( c < '0' || c > '9' ) {
+		if (c < '0' || c > '9') {
 			break;
 		}
 		c -= '0';
 		value = value * 10 + c;
-	} while ( 1 );
+	} while (1);
 
 	// not handling 10e10 notation...
 
 	return value * sign;
 }
 
-
-int _atoi( const char **stringPtr ) {
+int _atoi(const char** stringPtr) {
 	int		sign;
 	int		value;
 	int		c;
-	const char	*string;
+	const char* string;
 
 	string = *stringPtr;
 
 	// skip whitespace
-	while ( *string <= ' ' ) {
-		if ( !*string ) {
+	while (*string <= ' ') {
+		if (!*string) {
 			return 0;
 		}
 		string++;
 	}
 
 	// check sign
-	switch ( *string ) {
+	switch (*string) {
 	case '+':
 		string++;
 		sign = 1;
@@ -825,12 +813,12 @@ int _atoi( const char **stringPtr ) {
 	value = 0;
 	do {
 		c = *string++;
-		if ( c < '0' || c > '9' ) {
+		if (c < '0' || c > '9') {
 			break;
 		}
 		c -= '0';
 		value = value * 10 + c;
-	} while ( 1 );
+	} while (1);
 
 	// not handling 10e10 notation...
 
@@ -839,18 +827,15 @@ int _atoi( const char **stringPtr ) {
 	return value * sign;
 }
 
-int abs( int n ) {
+int abs(int n) {
 	return n < 0 ? -n : n;
 }
 
-double fabs( double x ) {
+double fabs(double x) {
 	return x < 0 ? -x : x;
 }
 
-
-
 //=========================================================
-
 
 #define ALT			0x00000001		/* alternate form */
 #define HEXPREFIX	0x00000002		/* add 0x or 0X prefix */
@@ -866,61 +851,61 @@ double fabs( double x ) {
 #define is_digit(c)		((unsigned)to_digit(c) <= 9)
 #define to_char(n)		((n) + '0')
 
-void AddInt( char **buf_p, int val, int width, int flags ) {
+void AddInt(char** buf_p, int val, int width, int flags) {
 	char	text[32];
 	int		digits;
 	int		signedVal;
-	char	*buf;
+	char* buf;
 
 	digits = 0;
 	signedVal = val;
-	if ( val < 0 ) {
+	if (val < 0) {
 		val = -val;
 	}
 	do {
 		text[digits++] = '0' + val % 10;
 		val /= 10;
-	} while ( val );
+	} while (val);
 
-	if ( signedVal < 0 ) {
+	if (signedVal < 0) {
 		text[digits++] = '-';
 	}
 
 	buf = *buf_p;
 
-	if( !( flags & LADJUST ) ) {
-		while ( digits < width ) {
-			*buf++ = ( flags & ZEROPAD ) ? '0' : ' ';
+	if (!(flags & LADJUST)) {
+		while (digits < width) {
+			*buf++ = (flags & ZEROPAD) ? '0' : ' ';
 			width--;
 		}
 	}
 
-	while ( digits-- ) {
+	while (digits--) {
 		*buf++ = text[digits];
 		width--;
 	}
 
-	if( flags & LADJUST ) {
-		while ( width-- ) {
-			*buf++ = ( flags & ZEROPAD ) ? '0' : ' ';
+	if (flags & LADJUST) {
+		while (width--) {
+			*buf++ = (flags & ZEROPAD) ? '0' : ' ';
 		}
 	}
 
 	*buf_p = buf;
 }
 
-void AddFloat( char **buf_p, float fval, int width, int prec ) {
+void AddFloat(char** buf_p, float fval, int width, int prec) {
 	char	text[32];
 	int		digits;
 	float	signedVal;
-	char	*buf;
+	char* buf;
 	int		val;
 
 	// FIXME!!!! handle fractions
 
 	digits = 0;
 	signedVal = fval;
-	if ( fval < 0 ) {
+	if (fval < 0) {
 		fval = -fval;
 	}
 
@@ -928,56 +913,55 @@ void AddFloat( char **buf_p, float fval, int width, int prec ) {
 	do {
 		text[digits++] = '0' + val % 10;
 		val /= 10;
-	} while ( val );
+	} while (val);
 
-	if ( signedVal < 0 ) {
+	if (signedVal < 0) {
 		text[digits++] = '-';
 	}
 
 	buf = *buf_p;
 
-	while ( digits < width ) {
+	while (digits < width) {
 		*buf++ = ' ';
 		width--;
 	}
 
-	while ( digits-- ) {
+	while (digits--) {
 		*buf++ = text[digits];
 	}
 
 	*buf_p = buf;
 }
 
-
-void AddString( char **buf_p, char *string, int width, int prec ) {
+void AddString(char** buf_p, char* string, int width, int prec) {
 	int		size;
-	char	*buf;
+	char* buf;
 
 	buf = *buf_p;
 
-	if ( string == NULL ) {
+	if (string == NULL) {
 		string = "(null)";
 		prec = -1;
 	}
 
-	if ( prec >= 0 ) {
-		for( size = 0; size < prec; size++ ) {
-			if( string[size] == '\0' ) {
+	if (prec >= 0) {
+		for (size = 0; size < prec; size++) {
+			if (string[size] == '\0') {
 				break;
 			}
 		}
 	}
 	else {
-		size = strlen( string );
+		size = strlen(string);
 	}
 
 	width -= size;
 
-	while( size-- ) {
+	while (size--) {
 		*buf++ = *string++;
 	}
 
-	while( width-- > 0 ) {
+	while (width-- > 0) {
 		*buf++ = ' ';
 	}
 
@@ -992,9 +976,9 @@ just to keep it simpler.  For example, the '*' and '$' are not
 currently supported.  I've tried to make it so that it will just
 parse and ignore formats we don't support.
 */
-int vsprintf( char *buffer, const char *fmt, va_list argptr ) {
-	int		*arg;
-	char	*buf_p;
+int vsprintf(char* buffer, const char* fmt, va_list argptr) {
+	int* arg;
+	char* buf_p;
 	char	ch;
 	int		flags;
 	int		width;
@@ -1003,14 +987,14 @@ int vsprintf( char *buffer, const char *fmt, va_list argptr ) {
 	char	sign;
 
 	buf_p = buffer;
-	arg = (int *)argptr;
+	arg = (int*)argptr;
 
-	while( qtrue ) {
+	while (qtrue) {
 		// run through the format string until we hit a '%' or '\0'
-		for ( ch = *fmt; (ch = *fmt) != '\0' && ch != '%'; fmt++ ) {
+		for (ch = *fmt; (ch = *fmt) != '\0' && ch != '%'; fmt++) {
 			*buf_p++ = ch;
 		}
-		if ( ch == '\0' ) {
+		if (ch == '\0') {
 			goto done;
 		}
 
@@ -1023,17 +1007,17 @@ int vsprintf( char *buffer, const char *fmt, va_list argptr ) {
 		prec = -1;
 		sign = '\0';
 
-rflag:
+	rflag:
 		ch = *fmt++;
-reswitch:
-		switch( ch ) {
+	reswitch:
+		switch (ch) {
 		case '-':
 			flags |= LADJUST;
 			goto rflag;
 		case '.':
 			n = 0;
-			while( is_digit( ( ch = *fmt++ ) ) ) {
-				n = 10 * n + ( ch - '0' );
+			while (is_digit((ch = *fmt++))) {
+				n = 10 * n + (ch - '0');
 			}
 			prec = n < 0 ? -1 : n;
 			goto reswitch;
@@ -1051,9 +1035,9 @@ reswitch:
 		case '9':
 			n = 0;
 			do {
-				n = 10 * n + ( ch - '0' );
+				n = 10 * n + (ch - '0');
 				ch = *fmt++;
-			} while( is_digit( ch ) );
+			} while (is_digit(ch));
 			width = n;
 			goto reswitch;
 		case 'c':
@@ -1062,11 +1046,11 @@ reswitch:
 			break;
 		case 'd':
 		case 'i':
-			AddInt( &buf_p, *arg, width, flags );
+			AddInt(&buf_p, *arg, width, flags);
 			arg++;
 			break;
 		case 'f':
-			AddFloat( &buf_p, *(double *)arg, width, prec );
+			AddFloat(&buf_p, *(double*)arg, width, prec);
 #ifdef __LCC__
 			arg += 1;	// everything is 32 bit in my compiler
 #else
@@ -1074,7 +1058,7 @@ reswitch:
 #endif
 			break;
 		case 's':
-			AddString( &buf_p, (char *)*arg, width, prec );
+			AddString(&buf_p, (char*)*arg, width, prec);
 			arg++;
 			break;
 		case '%':
@@ -1092,18 +1076,17 @@ done:
 	return buf_p - buffer;
 }
 
-
 /* this is really crappy */
-int sscanf( const char *buffer, const char *fmt, ... ) {
+int sscanf(const char* buffer, const char* fmt, ...) {
 	int		cmd;
-	int		**arg;
+	int** arg;
 	int		count;
 
-	arg = (int **)&fmt + 1;
+	arg = (int**)&fmt + 1;
 	count = 0;
 
-	while ( *fmt ) {
-		if ( fmt[0] != '%' ) {
+	while (*fmt) {
+		if (fmt[0] != '%') {
 			fmt++;
 			continue;
 		}
@@ -1111,14 +1094,14 @@ int sscanf( const char *buffer, const char *fmt, ... ) {
 		cmd = fmt[1];
 		fmt += 2;
 
-		switch ( cmd ) {
+		switch (cmd) {
 		case 'i':
 		case 'd':
 		case 'u':
-			**arg = _atoi( &buffer );
+			**arg = _atoi(&buffer);
 			break;
 		case 'f':
-			*(float *)*arg = _atof( &buffer );
+			*(float*)*arg = _atof(&buffer);
 			break;
 		}
 		arg++;

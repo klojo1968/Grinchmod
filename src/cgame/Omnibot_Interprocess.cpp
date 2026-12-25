@@ -2,13 +2,13 @@
 #include "IEngineInterface.h"
 
 // Debug rendering functions are in cg_omnibot.c
-extern "C" void DrawDebugLine(float *_start, float *_end, int _duration, int _color);
-extern "C" void DrawDebugRadius(float *_start, float _radius, int _duration, int _color);
-extern "C" void DrawDebugAABB(float *mins, float *_maxs, int _duration, int _color, int _side);
-extern "C" void DrawDebugPolygon(vec3_t *verts, int _numverts, int _duration, int _color);
-extern "C" void DrawDebugText(float *_start, const char *_msg, int _duration, int _color);
+extern "C" void DrawDebugLine(float* _start, float* _end, int _duration, int _color);
+extern "C" void DrawDebugRadius(float* _start, float _radius, int _duration, int _color);
+extern "C" void DrawDebugAABB(float* mins, float* _maxs, int _duration, int _color, int _side);
+extern "C" void DrawDebugPolygon(vec3_t* verts, int _numverts, int _duration, int _color);
+extern "C" void DrawDebugText(float* _start, const char* _msg, int _duration, int _color);
 extern "C" void ClearDebugDraw();
-extern "C" void CG_DrawLine(float *start, float *end, int color);
+extern "C" void CG_DrawLine(float* start, float* end, int color);
 
 class ETClientInterface : public IClientInterface
 {
@@ -24,17 +24,17 @@ class ETClientInterface : public IClientInterface
 
 	void DrawRadius(const float _pos[3], const float _radius, int _color, int _time)
 	{
-		DrawDebugRadius((float*)_pos, _radius, _time, _color); 
+		DrawDebugRadius((float*)_pos, _radius, _time, _color);
 	}
 
-	void DrawPolygon(const float *_verts, const int _numverts, int _color, int _time)
+	void DrawPolygon(const float* _verts, const int _numverts, int _color, int _time)
 	{
 		DrawDebugPolygon((vec3_t*)_verts, _numverts, _time, _color);
 	}
 
-	void PrintScreenText(const float _pos[3], int _duration, int _color, const char *_msg)
+	void PrintScreenText(const float _pos[3], int _duration, int _color, const char* _msg)
 	{
-		DrawDebugText((float*)_pos, _msg, _duration, _color); 
+		DrawDebugText((float*)_pos, _msg, _duration, _color);
 	}
 
 	void ClearView()
@@ -46,23 +46,22 @@ class ETClientInterface : public IClientInterface
 	{
 		CG_DrawLine((float*)_start, (float*)_end, _color);
 	}
-
 } g_ClientInterface;
 
 extern "C" void OmnibotDrawActiveFrame()
 {
-	if(g_ClientInterface.DrawActiveFrame) g_ClientInterface.DrawActiveFrame();
+	if (g_ClientInterface.DrawActiveFrame) g_ClientInterface.DrawActiveFrame();
 }
 
 #ifdef WIN32
 #define OMNIBOT_API __declspec(dllexport)
 #else
-#define OMNIBOT_API 
+#define OMNIBOT_API
 #endif
 
-extern "C" OMNIBOT_API eomnibot_error ExportClientFunctionsFromDLL(IClientInterface **_pClientFuncs, int _version)
+extern "C" OMNIBOT_API eomnibot_error ExportClientFunctionsFromDLL(IClientInterface** _pClientFuncs, int _version)
 {
-	if(_version==2){
+	if (_version == 2) {
 		*_pClientFuncs = &g_ClientInterface;
 		return BOT_ERROR_NONE;
 	}

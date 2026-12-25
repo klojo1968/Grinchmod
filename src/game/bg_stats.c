@@ -12,7 +12,6 @@
 //							gives us a simple map to what we actually care about, and the
 //							fact that we dont want to go above (if at all possible) 32 bits
 static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
-
 	{ WP_NONE,				WS_MAX },			// 0
 
 	// German weapons
@@ -31,7 +30,6 @@ static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
 	{ WP_MEDIC_SYRINGE,		WS_SYRINGE },
 	{ WP_AMMO,				WS_MAX },
 	{ WP_ARTY,				WS_ARTILLERY },
-
 
 	{ WP_SILENCER,			WS_LUGER },			// 20
 	{ WP_DYNAMITE,			WS_DYNAMITE },
@@ -59,7 +57,7 @@ static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
 	{ WP_FG42,				WS_FG42 },
 	{ WP_DUMMY_MG42,		WS_MG42 },	// ??
 	{ WP_LOCKPICK,			WS_MAX },
-	
+
 	{ WP_GPG40,				WS_GRENADELAUNCHER },
 	{ WP_M7,				WS_GRENADELAUNCHER },
 	{ WP_SILENCED_COLT,		WS_COLT },			// 50
@@ -76,13 +74,12 @@ static const weap_ws_convert_t aWeapID[WP_NUM_WEAPONS] = {
 	{ WP_AKIMBO_LUGER,			WS_LUGER	},
 };
 
-
 // Get right stats index based on weapon id
-extWeaponStats_t BG_WeapStatForWeapon( weapon_t iWeaponID ) {
+extWeaponStats_t BG_WeapStatForWeapon(weapon_t iWeaponID) {
 	weapon_t i;
 
-	for( i = WP_NONE; i < WP_NUM_WEAPONS; i++) {
-		if( iWeaponID == aWeapID[i].iWeapon ) {
+	for (i = WP_NONE; i < WP_NUM_WEAPONS; i++) {
+		if (iWeaponID == aWeapID[i].iWeapon) {
 			return aWeapID[i].iWS;
 		}
 	}

@@ -1,7 +1,5 @@
-
 #ifndef __MENUMACROS_H__
 #define __MENUMACROS_H__
-
 
 #define WINDOW_FUI( WINDOW_TEXT, GRADIENT_START_OFFSET )														\
 	itemDef {																									\
@@ -377,25 +375,25 @@
 		visible		1													\
 		decoration														\
 	}																	\
-																		\    
-	itemDef {															\
-		name			"nf"##NUMERICFIELD_TEXT							\
-      	group			GROUP_NAME										\
-      	rect			$evalfloat(NUMERICFIELD_X) $evalfloat(NUMERICFIELD_Y) $evalfloat(NUMERICFIELD_W) $evalfloat(NUMERICFIELD_H)	\
-		type			ITEM_TYPE_NUMERICFIELD							\
-		text			NUMERICFIELD_TEXT								\
-		textfont		UI_FONT_COURBD_21								\
-		textstyle		ITEM_TEXTSTYLE_SHADOWED							\
-		textscale		NUMERICFIELD_TEXT_SCALE							\
-		textalign		ITEM_ALIGN_RIGHT								\
-		textalignx		$evalfloat(0.5*(NUMERICFIELD_W))				\
-		textaligny		NUMERICFIELD_TEXT_ALIGN_Y						\
-		forecolor		.6 .6 .6 1										\
-		cvar			NUMERICFIELD_CVAR								\
-		maxChars		NUMERICFIELD_MAXCHARS							\
-		visible			1												\
-		tooltip			NUMERICFIELD_TOOLTIP							\
-    }
+																		\
+itemDef{ \
+	name			"nf"##NUMERICFIELD_TEXT							\
+	group			GROUP_NAME										\
+	rect			$evalfloat(NUMERICFIELD_X) $evalfloat(NUMERICFIELD_Y) $evalfloat(NUMERICFIELD_W) $evalfloat(NUMERICFIELD_H)	\
+	type			ITEM_TYPE_NUMERICFIELD							\
+	text			NUMERICFIELD_TEXT								\
+	textfont		UI_FONT_COURBD_21								\
+	textstyle		ITEM_TEXTSTYLE_SHADOWED							\
+	textscale		NUMERICFIELD_TEXT_SCALE							\
+	textalign		ITEM_ALIGN_RIGHT								\
+	textalignx		$evalfloat(0.5 * (NUMERICFIELD_W))				\
+	textaligny		NUMERICFIELD_TEXT_ALIGN_Y						\
+	forecolor		.6 .6 .6 1										\
+	cvar			NUMERICFIELD_CVAR								\
+	maxChars		NUMERICFIELD_MAXCHARS							\
+	visible			1												\
+	tooltip			NUMERICFIELD_TOOLTIP							\
+}
 
 #define NUMERICFIELDLEFTEXT( NUMERICFIELDLEFTEXT_X, NUMERICFIELDLEFTEXT_Y, NUMERICFIELDLEFTEXT_W, NUMERICFIELDLEFTEXT_H, NUMERICFIELDLEFTEXT_TEXT, NUMERICFIELDLEFTEXT_TEXT_SCALE, NUMERICFIELDLEFTEXT_TEXT_ALIGN_Y, NUMERICFIELDLEFTEXT_CVAR, NUMERICFIELDLEFTEXT_MAXCHARS, NUMERICFIELDLEFTEXT_EXT, NUMERICFIELDLEFTEXT_TOOLTIP )	\
 	itemDef {															\

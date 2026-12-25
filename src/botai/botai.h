@@ -68,7 +68,6 @@ typedef struct bsp_trace_s
 // imported functions used for the BotAI
 //
 
-
 // from the server
 /*
 void	trap_Cvar_Register( vmCvar_t *cvar, const char *var_name, const char *value, int flags );

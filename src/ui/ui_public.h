@@ -45,7 +45,7 @@ typedef enum {
 	// JOSEPH 12-6-99
 	UI_R_ADDLIGHTTOSCENE,
 	// END JOSEPH
-	//----(SA)	
+	//----(SA)
 	UI_R_ADDCORONATOSCENE,
 	//----(SA)
 	UI_R_RENDERSCENE,
@@ -140,7 +140,6 @@ typedef enum {
 	UI_FLOOR,
 	UI_CEIL,
 	UI_GETHUNKDATA
-
 } uiImport_t;
 
 #define SORT_HOST			0
@@ -155,42 +154,41 @@ typedef enum {
 	UI_GETAPIVERSION = 0,	// system reserved
 
 	UI_INIT,
-//	void	UI_Init( void );
+	//	void	UI_Init( void );
 
 	UI_SHUTDOWN,
-//	void	UI_Shutdown( void );
+	//	void	UI_Shutdown( void );
 
 	UI_KEY_EVENT,
-//	void	UI_KeyEvent( int key );
+	//	void	UI_KeyEvent( int key );
 
 	UI_MOUSE_EVENT,
-//	void	UI_MouseEvent( int dx, int dy );
+	//	void	UI_MouseEvent( int dx, int dy );
 
 	UI_REFRESH,
-//	void	UI_Refresh( int time );
+	//	void	UI_Refresh( int time );
 
 	UI_IS_FULLSCREEN,
-//	qboolean UI_IsFullscreen( void );
+	//	qboolean UI_IsFullscreen( void );
 
 	UI_SET_ACTIVE_MENU,
-//	void	UI_SetActiveMenu( uiMenuCommand_t menu );
+	//	void	UI_SetActiveMenu( uiMenuCommand_t menu );
 
 	UI_GET_ACTIVE_MENU,
-//	void	UI_GetActiveMenu( void );
+	//	void	UI_GetActiveMenu( void );
 
 	UI_CONSOLE_COMMAND,
-//	qboolean UI_ConsoleCommand( void );
+	//	qboolean UI_ConsoleCommand( void );
 
 	UI_DRAW_CONNECT_SCREEN,
-//	void	UI_DrawConnectScreen( qboolean overlay );
+	//	void	UI_DrawConnectScreen( qboolean overlay );
 	UI_HASUNIQUECDKEY,
-// if !overlay, the background will be drawn, otherwise it will be
-// overlayed over whatever the cgame has drawn.
-// a GetClientState syscall will be made to get the current strings
+	// if !overlay, the background will be drawn, otherwise it will be
+	// overlayed over whatever the cgame has drawn.
+	// a GetClientState syscall will be made to get the current strings
 	UI_CHECKEXECKEY,		// NERVE - SMF
 
 	UI_WANTSBINDKEYS,
-
 } uiExport_t;
 
 #endif

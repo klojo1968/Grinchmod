@@ -14,9 +14,9 @@
 #define	GAME_VERSION	"Enemy Territory"
 
 #if defined(_DEBUG)
-	#define	GAME_VERSION_DATED			GAME_VERSION
+#define	GAME_VERSION_DATED			GAME_VERSION
 #else
-	#define	GAME_VERSION_DATED			(GAME_VERSION ", " Q3_VERSION)
+#define	GAME_VERSION_DATED			(GAME_VERSION ", " Q3_VERSION)
 #endif
 
 //bani
@@ -129,16 +129,15 @@ typedef enum {
 } entState_t;
 
 typedef enum {
-  SELECT_BUDDY_ALL = 0,
-  SELECT_BUDDY_1,
-  SELECT_BUDDY_2,
-  SELECT_BUDDY_3,
-  SELECT_BUDDY_4,
-  SELECT_BUDDY_5,
-  SELECT_BUDDY_6,
+	SELECT_BUDDY_ALL = 0,
+	SELECT_BUDDY_1,
+	SELECT_BUDDY_2,
+	SELECT_BUDDY_3,
+	SELECT_BUDDY_4,
+	SELECT_BUDDY_5,
+	SELECT_BUDDY_6,
 
-  SELECT_BUDDY_LAST	// must be the last one in the enum
-
+	SELECT_BUDDY_LAST	// must be the last one in the enum
 } SelectBuddyFlag;
 
 // START - TAT 10/21/2002
@@ -202,15 +201,15 @@ typedef enum
 #define MAX_GAMETYPES 16
 
 typedef struct {
-	const char *mapName;
-	const char *mapLoadName;
-	const char *imageName;
+	const char* mapName;
+	const char* mapLoadName;
+	const char* imageName;
 
 	int typeBits;
 	int cinematic;
 
 	// Gordon: FIXME: remove
-	const char *opponentName;
+	const char* opponentName;
 	int teamMembers;
 	int timeToBeat[MAX_GAMETYPES];
 
@@ -225,9 +224,9 @@ typedef struct {
 
 	vec2_t mappos;
 
-	const char *briefing;
-	const char *lmsbriefing;
-	const char *objectives;
+	const char* briefing;
+	const char* lmsbriefing;
+	const char* objectives;
 } mapInfo;
 
 // Campaign saves
@@ -235,7 +234,7 @@ typedef struct {
 #define MAX_CAMPAIGNS			512
 
 // START Mad Doc - TDF
-// changed this from 6 to 10 
+// changed this from 6 to 10
 #define MAX_MAPS_PER_CAMPAIGN	10
 // END Mad Doc - TDF
 
@@ -266,27 +265,27 @@ typedef struct {
 	cpsCampaign_t	campaigns[MAX_CAMPAIGNS];
 } cpsFile_t;
 
-qboolean BG_LoadCampaignSave( const char *filename, cpsFile_t *file, const char *profile );
-qboolean BG_StoreCampaignSave( const char *filename, cpsFile_t *file, const char *profile );
+qboolean BG_LoadCampaignSave(const char* filename, cpsFile_t* file, const char* profile);
+qboolean BG_StoreCampaignSave(const char* filename, cpsFile_t* file, const char* profile);
 
 typedef struct {
-	const char		*campaignShortName;
-	const char		*campaignName;
-	const char		*campaignDescription;
-	const char		*nextCampaignShortName;
-	const char		*maps;
+	const char* campaignShortName;
+	const char* campaignName;
+	const char* campaignDescription;
+	const char* nextCampaignShortName;
+	const char* maps;
 	int				mapCount;
-	mapInfo			*mapInfos[MAX_MAPS_PER_CAMPAIGN];
+	mapInfo* mapInfos[MAX_MAPS_PER_CAMPAIGN];
 	vec2_t			mapTC[2];
-	cpsCampaign_t	*cpsCampaign; // if this campaign was found in the campaignsave, more detailed info can be found here
+	cpsCampaign_t* cpsCampaign; // if this campaign was found in the campaignsave, more detailed info can be found here
 
-	const char		*campaignShotName;
+	const char* campaignShotName;
 	int				campaignCinematic;
 	qhandle_t		campaignShot;
 
 	qboolean		unlocked;
 	int				progress;
-	
+
 	qboolean		initial;
 	int				order;
 
@@ -340,7 +339,7 @@ extern const unsigned int aReinfSeeds[MAX_REINFSEEDS];
 #define	CS_FOGVARS						18		//----(SA) used for saving the current state/settings of the fog
 #define	CS_SKYBOXORG					19		// this is where we should view the skybox from
 
-#define CS_TARGETEFFECT					20		//----(SA)	
+#define CS_TARGETEFFECT					20		//----(SA)
 #define CS_WOLFINFO						21		// NERVE - SMF
 #define CS_FIRSTBLOOD					22		// Team that has first blood
 #define CS_ROUNDSCORES1					23		// Axis round wins
@@ -432,7 +431,7 @@ typedef enum {
 } pmtype_t;
 
 typedef enum {
-	WEAPON_READY, 
+	WEAPON_READY,
 	WEAPON_RAISING,
 	WEAPON_RAISING_TORELOAD,
 	WEAPON_DROPPING,
@@ -500,17 +499,17 @@ typedef struct {
 	float		weapRecoilYaw;
 	float		weapRecoilPitch;
 	int			lastRecoilDeltaTime;
-	
+
 	qboolean	releasedFire;
 } pmoveExt_t;	// data used both in client and server - store it here
-				// instead of playerstate to prevent different engine versions of playerstate between XP and MP
+// instead of playerstate to prevent different engine versions of playerstate between XP and MP
 
 #define	MAXTOUCH	32
 typedef struct {
 	// state (in / out)
-	playerState_t			*ps;
-	pmoveExt_t				*pmext;
-	struct bg_character_s	*character;
+	playerState_t* ps;
+	pmoveExt_t* pmext;
+	struct bg_character_s* character;
 
 	// command (in)
 	usercmd_t	cmd, oldcmd;
@@ -540,7 +539,7 @@ typedef struct {
 
 	float		xyspeed;
 
-	int			*skill;				// player skills
+	int* skill;				// player skills
 
 #ifdef SAVEGAME_SUPPORT
 	qboolean	reloading;
@@ -556,8 +555,8 @@ typedef struct {
 
 	// callbacks to test the world
 	// these will be different functions during game and cgame
-	void		(*trace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask );
-	int			(*pointcontents)( const vec3_t point, int passEntityNum );
+	void		(*trace)(trace_t* results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask);
+	int			(*pointcontents)(const vec3_t point, int passEntityNum);
 
 	// CS: Waypointing tool only, not for mods
 	int			fixedphysics;
@@ -566,8 +565,8 @@ typedef struct {
 } pmove_t;
 
 // if a full pmove isn't done on the client, you can just update the angles
-void PM_UpdateViewAngles( playerState_t *ps, pmoveExt_t *pmext, usercmd_t *cmd, void (trace)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask ), int tracemask );
-int Pmove (pmove_t *pmove);
+void PM_UpdateViewAngles(playerState_t* ps, pmoveExt_t* pmext, usercmd_t* cmd, void (trace)(trace_t* results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask), int tracemask);
+int Pmove(pmove_t* pmove);
 
 //===================================================================================
 
@@ -604,8 +603,8 @@ typedef enum {
 typedef enum {
 	PERS_SCORE,						// !!! MUST NOT CHANGE, SERVER AND GAME BOTH REFERENCE !!!
 	PERS_HITS,						// total points damage inflicted so damage beeps can sound on change
-	PERS_RANK,				
-	PERS_TEAM,				
+	PERS_RANK,
+	PERS_TEAM,
 	PERS_SPAWN_COUNT,				// incremented every respawn
 	PERS_ATTACKER,					// clientnum of last damage inflicter
 	PERS_KILLED,					// count of the number of times you died
@@ -622,7 +621,6 @@ typedef enum {
 	// Rafael wolfkick
 	PERS_WOLFKICK
 } persEnum_t;
-
 
 // entityState_t->eFlags
 #define	EF_DEAD				0x00000001		// don't draw a foe marker over players with EF_DEAD
@@ -676,10 +674,10 @@ typedef enum {
 
 	// (SA) for Wolf
 	PW_INVULNERABLE,
-	PW_FIRE,			//----(SA)	
-	PW_ELECTRIC,		//----(SA)	
-	PW_BREATHER,		//----(SA)	
-	PW_NOFATIGUE,		//----(SA)	
+	PW_FIRE,			//----(SA)
+	PW_ELECTRIC,		//----(SA)
+	PW_BREATHER,		//----(SA)
+	PW_NOFATIGUE,		//----(SA)
 
 	PW_REDFLAG,
 	PW_BLUEFLAG,
@@ -702,7 +700,6 @@ typedef enum {
 	//			id and DM don't want references to 'keys' in the game.
 	//			I'll change to 'INV' as the item becomes 'permanent' and not a test item.
 
-	
 	KEY_NONE,
 	KEY_1,		// skull
 	KEY_2,		// chalice
@@ -720,14 +717,14 @@ typedef enum {
 	KEY_14,
 	KEY_15,
 	KEY_16,
-	KEY_LOCKED_PICKABLE, // Mad Doc - TDF: ent can be unlocked with the WP_LOCKPICK. 
+	KEY_LOCKED_PICKABLE, // Mad Doc - TDF: ent can be unlocked with the WP_LOCKPICK.
 	KEY_NUM_KEYS
 } wkey_t;			// conflicts with types.h
 
 typedef enum {
 	HI_NONE,
 
-//	HI_TELEPORTER,
+	//	HI_TELEPORTER,
 	HI_MEDKIT,
 
 	// new for Wolf
@@ -744,7 +741,7 @@ typedef enum {
 	HI_12,
 	HI_13,
 	HI_14,
-//	HI_15,	// ?
+	//	HI_15,	// ?
 
 	HI_NUM_HOLDABLE
 } holdable_t;
@@ -785,7 +782,7 @@ typedef enum {
 	WP_SILENCER,			// 14	// used to be sp5
 	WP_DYNAMITE,			// 15
 	WP_SMOKETRAIL,			// 16
-	WP_MAPMORTAR,			// 17	
+	WP_MAPMORTAR,			// 17
 	VERYBIGEXPLOSION,		// 18	// explosion effect for airplanes
 	WP_MEDKIT,				// 19
 	WP_BINOCULARS,			// 20
@@ -810,7 +807,7 @@ typedef enum {
 	WP_AKIMBO_COLT,			// 37
 	WP_AKIMBO_LUGER,		// 38
 
-// Gordon: ONLY secondaries below this mark, as they are checked >= WP_GPG40 && < WP_NUM_WEAPONS
+	// Gordon: ONLY secondaries below this mark, as they are checked >= WP_GPG40 && < WP_NUM_WEAPONS
 
 	WP_GPG40,				// 39
 
@@ -877,29 +874,27 @@ typedef struct {
 } playerStats_t;
 
 typedef struct ammotable_s {
-	int		maxammo;		// 
-	int		uses;			// 
-	int		maxclip;		// 
+	int		maxammo;		//
+	int		uses;			//
+	int		maxclip;		//
 	int		defaultStartingAmmo;	// Mad Doc - TDF
 	int		defaultStartingClip;	// Mad Doc - TDF
-	int		reloadTime;		// 
-	int		fireDelayTime;	// 
-	int		nextShotTime;	// 
-//----(SA)	added
+	int		reloadTime;		//
+	int		fireDelayTime;	//
+	int		nextShotTime;	//
+	//----(SA)	added
 	int		maxHeat;		// max active firing time before weapon 'overheats' (at which point the weapon will fail)
 	int		coolRate;		// how fast the weapon cools down. (per second)
-//----(SA)	end
+	//----(SA)	end
 	int		mod;			// means of death
 } ammotable_t;
 
-
 // Lookup table to find ammo table entry
-extern ammotable_t *GetAmmoTableData(int ammoIndex);
+extern ammotable_t* GetAmmoTableData(int ammoIndex);
 
 extern int weapAlts[];	// defined in bg_misc.c
 
-
-//----(SA)	
+//----(SA)
 // for routines that need to check if a WP_ is </=/> a given set of weapons
 #define WP_BEGINSECONDARY	WP_GPG40
 #define WP_LASTSECONDARY	WP_SILENCED_COLT
@@ -997,7 +992,7 @@ typedef enum {
 	EV_RAILTRAIL,
 	EV_VENOM,
 	EV_BULLET,				// otherEntity is the shooter
-	EV_LOSE_HAT,			//----(SA)	
+	EV_LOSE_HAT,			//----(SA)
 	EV_PAIN,
 	EV_CROUCH_PAIN,
 	EV_DEATH1,
@@ -1068,7 +1063,6 @@ typedef enum {
 	EV_MAX_EVENTS	// just added as an 'endcap'
 } entity_event_t;
 
-
 // new (10/18/00)
 typedef enum {
 	BOTH_DEATH1,
@@ -1082,11 +1076,11 @@ typedef enum {
 	BOTH_DEAD3_WATER,
 
 	BOTH_CLIMB,
-/*10*/	BOTH_CLIMB_DOWN,
+	/*10*/	BOTH_CLIMB_DOWN,
 	BOTH_CLIMB_DISMOUNT,
 
 	BOTH_SALUTE,
-	
+
 	BOTH_PAIN1,		// head
 	BOTH_PAIN2,		// chest
 	BOTH_PAIN3,		// groin
@@ -1094,7 +1088,7 @@ typedef enum {
 	BOTH_PAIN5,		// left shoulder
 	BOTH_PAIN6,		// right knee
 	BOTH_PAIN7,		// left knee
-/*20*/	BOTH_PAIN8,		// dazed
+	/*20*/	BOTH_PAIN8,		// dazed
 
 	BOTH_GRAB_GRENADE,
 
@@ -1107,7 +1101,7 @@ typedef enum {
 	BOTH_EXTRA1,
 	BOTH_EXTRA2,
 	BOTH_EXTRA3,
-/*30*/	BOTH_EXTRA4,
+	/*30*/	BOTH_EXTRA4,
 	BOTH_EXTRA5,
 	BOTH_EXTRA6,
 	BOTH_EXTRA7,
@@ -1117,7 +1111,7 @@ typedef enum {
 	BOTH_EXTRA11,
 	BOTH_EXTRA12,
 	BOTH_EXTRA13,
-/*40*/	BOTH_EXTRA14,
+	/*40*/	BOTH_EXTRA14,
 	BOTH_EXTRA15,
 	BOTH_EXTRA16,
 	BOTH_EXTRA17,
@@ -1128,7 +1122,7 @@ typedef enum {
 	TORSO_GESTURE,
 	TORSO_GESTURE2,
 	TORSO_GESTURE3,
-/*50*/	TORSO_GESTURE4,
+	/*50*/	TORSO_GESTURE4,
 
 	TORSO_DROP,
 
@@ -1141,7 +1135,7 @@ typedef enum {
 	TORSO_RELAX,
 
 	TORSO_RAISE2,	// (high)
-/*60*/	TORSO_ATTACK2,
+	/*60*/	TORSO_ATTACK2,
 	TORSO_STAND2,
 	TORSO_STAND2_ALT1,
 	TORSO_STAND2_ALT2,
@@ -1152,7 +1146,7 @@ typedef enum {
 	TORSO_ATTACK3,
 	TORSO_STAND3,
 	TORSO_STAND3_ALT1,
-/*70*/	TORSO_STAND3_ALT2,
+	/*70*/	TORSO_STAND3_ALT2,
 	TORSO_READY3,
 	TORSO_RELAX3,
 
@@ -1164,7 +1158,7 @@ typedef enum {
 	TORSO_READY4,
 	TORSO_RELAX4,
 
-/*80*/	TORSO_RAISE5,	// (throw)
+	/*80*/	TORSO_RAISE5,	// (throw)
 	TORSO_ATTACK5,
 	TORSO_ATTACK5B,
 	TORSO_STAND5,
@@ -1175,7 +1169,7 @@ typedef enum {
 
 	TORSO_RELOAD1,	// (low)
 	TORSO_RELOAD2,	// (high)
-/*90*/	TORSO_RELOAD3,	// (pistol)
+	/*90*/	TORSO_RELOAD3,	// (pistol)
 	TORSO_RELOAD4,	// (shoulder)
 
 	TORSO_MG42,		// firing tripod mounted weapon animation
@@ -1188,7 +1182,7 @@ typedef enum {
 	TORSO_EXTRA3,
 	TORSO_EXTRA4,
 	TORSO_EXTRA5,
-/*100*/	TORSO_EXTRA6,
+	/*100*/	TORSO_EXTRA6,
 	TORSO_EXTRA7,
 	TORSO_EXTRA8,
 	TORSO_EXTRA9,
@@ -1199,7 +1193,7 @@ typedef enum {
 	LEGS_WALK,
 	LEGS_RUN,
 	LEGS_BACK,
-/*110*/	LEGS_SWIM,
+	/*110*/	LEGS_SWIM,
 	LEGS_SWIM_IDLE,
 
 	LEGS_JUMP,
@@ -1214,7 +1208,7 @@ typedef enum {
 
 	LEGS_BOOT,		// kicking animation
 
-/*120*/	LEGS_EXTRA1,
+	/*120*/	LEGS_EXTRA1,
 	LEGS_EXTRA2,
 	LEGS_EXTRA3,
 	LEGS_EXTRA4,
@@ -1225,13 +1219,12 @@ typedef enum {
 	LEGS_EXTRA9,
 	LEGS_EXTRA10,
 
-/*130*/	MAX_ANIMATIONS
+	/*130*/	MAX_ANIMATIONS
 } animNumber_t;
 
 // text represenation for scripting
-extern char *animStrings[];		// defined in bg_misc.c
-extern char *animStringsOld[];		// defined in bg_misc.c
-
+extern char* animStrings[];		// defined in bg_misc.c
+extern char* animStringsOld[];		// defined in bg_misc.c
 
 typedef enum {
 	WEAP_IDLE1,
@@ -1374,8 +1367,8 @@ typedef enum extWeaponStats_s
 
 typedef struct {
 	qboolean fHasHeadShots;
-	const char *pszCode;
-	const char *pszName;
+	const char* pszCode;
+	const char* pszName;
 } weap_ws_t;
 
 extern const weap_ws_t aWeaponInfo[WS_MAX];
@@ -1399,7 +1392,7 @@ typedef enum {
 	MOD_STEN,
 	MOD_GARAND,
 	MOD_SNOOPERSCOPE,
-	MOD_SILENCER,	//----(SA)	
+	MOD_SILENCER,	//----(SA)
 	MOD_FG42,
 	MOD_FG42SCOPE,
 	MOD_PANZERFAUST,
@@ -1467,9 +1460,7 @@ typedef enum {
 	MOD_SWITCHTEAM,
 
 	MOD_NUM_MODS
-
 } meansOfDeath_t;
-
 
 //---------------------------------------------------------
 
@@ -1482,7 +1473,7 @@ typedef enum {
 	IT_ARMOR,				// EFX: rotate + minlight
 	IT_HEALTH,				// EFX: static external sphere + rotating internal
 	IT_HOLDABLE,			// single use, holdable item
-							// EFX: rotate + bob
+	// EFX: rotate + bob
 	IT_KEY,
 	IT_TREASURE,			// gold bars, etc.  things that can be picked up and counted for a tally at end-level
 	IT_TEAM,
@@ -1493,13 +1484,13 @@ typedef enum {
 
 // JOSEPH 4-17-00
 typedef struct gitem_s {
-	char		*classname;	// spawning name
-	char		*pickup_sound;
-	char		*world_model[MAX_ITEM_MODELS];
+	char* classname;	// spawning name
+	char* pickup_sound;
+	char* world_model[MAX_ITEM_MODELS];
 
-	char		*icon;
-	char		*ammoicon;
-	char		*pickup_name;	// for printing on pickup
+	char* icon;
+	char* ammoicon;
+	char* pickup_name;	// for printing on pickup
 
 	int			quantity;		// for ammo how much, or duration of powerup (value not necessary for ammo/health.  that value set in gameskillnumber[] below)
 	itemType_t  giType;			// IT_* flags
@@ -1509,10 +1500,10 @@ typedef struct gitem_s {
 	int			giAmmoIndex;	// type of weapon ammo this uses.  (ex. WP_MP40 and WP_LUGER share 9mm ammo, so they both have WP_LUGER for giAmmoIndex)
 	int			giClipIndex;	// which clip this weapon uses.  this allows the sniper rifle to use the same clip as the garand, etc.
 
-	char		*precaches;		// string of all models and images this item will use
-	char		*sounds;		// string of all sounds this item will use
+	char* precaches;		// string of all models and images this item will use
+	char* sounds;		// string of all sounds this item will use
 
-//	int			gameskillnumber[5];
+	//	int			gameskillnumber[5];
 } gitem_t;
 // END JOSEPH
 
@@ -1520,27 +1511,26 @@ typedef struct gitem_s {
 extern	gitem_t	bg_itemlist[];
 extern	int		bg_numItems;
 
-gitem_t	*BG_FindItem( const char *pickupName );
-gitem_t	*BG_FindItemForClassName( const char *className );
-gitem_t	*BG_FindItemForWeapon	( weapon_t weapon );
-gitem_t	*BG_FindItemForPowerup	( powerup_t pw );
-gitem_t	*BG_FindItemForHoldable	( holdable_t pw );
-gitem_t *BG_FindItemForAmmo		( int weapon );
+gitem_t* BG_FindItem(const char* pickupName);
+gitem_t* BG_FindItemForClassName(const char* className);
+gitem_t* BG_FindItemForWeapon(weapon_t weapon);
+gitem_t* BG_FindItemForPowerup(powerup_t pw);
+gitem_t* BG_FindItemForHoldable(holdable_t pw);
+gitem_t* BG_FindItemForAmmo(int weapon);
 //gitem_t *BG_FindItemForKey		( wkey_t k, int *index );
-weapon_t BG_FindAmmoForWeapon	( weapon_t weapon );
-weapon_t BG_FindClipForWeapon	( weapon_t weapon );
+weapon_t BG_FindAmmoForWeapon(weapon_t weapon);
+weapon_t BG_FindClipForWeapon(weapon_t weapon);
 
-qboolean BG_AkimboFireSequence( int weapon, int akimboClip, int mainClip );
-qboolean BG_IsAkimboWeapon( int weaponNum );
-qboolean BG_IsAkimboSideArm( int weaponNum, playerState_t *ps );
-int BG_AkimboSidearm( int weaponNum );
+qboolean BG_AkimboFireSequence(int weapon, int akimboClip, int mainClip);
+qboolean BG_IsAkimboWeapon(int weaponNum);
+qboolean BG_IsAkimboSideArm(int weaponNum, playerState_t* ps);
+int BG_AkimboSidearm(int weaponNum);
 
 #define	ITEM_INDEX(x) ((x)-bg_itemlist)
 
 qboolean BG_CanUseWeapon(int classNum, int teamNum, weapon_t weapon);
 
-qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps, int *skill, int teamNum );
-
+qboolean	BG_CanItemBeGrabbed(const entityState_t* ent, const playerState_t* ps, int* skill, int teamNum);
 
 // content masks
 #define	MASK_ALL				(-1)
@@ -1613,31 +1603,29 @@ typedef enum {
 	HINT_NUM_HINTS
 } hintType_t;
 
+void	BG_EvaluateTrajectory(const trajectory_t* tr, int atTime, vec3_t result, qboolean isAngle, int splinePath);
+void BG_EvaluateTrajectoryDelta(const trajectory_t* tr, int atTime, vec3_t result, qboolean isAngle, int splineData);
+void	BG_GetMarkDir(const vec3_t dir, const vec3_t normal, vec3_t out);
 
-
-void	BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result, qboolean isAngle, int splinePath );
-void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result, qboolean isAngle, int splineData );
-void	BG_GetMarkDir( const vec3_t dir, const vec3_t normal, vec3_t out );
-
-void	BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerState_t *ps );
+void	BG_AddPredictableEventToPlayerstate(int newEvent, int eventParm, playerState_t* ps);
 
 //void	BG_TouchJumpPad( playerState_t *ps, entityState_t *jumppad );
 
-void	BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean snap );
-void	BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s, int time, qboolean snap );
-weapon_t BG_DuplicateWeapon( weapon_t weap );
-gitem_t* BG_ValidStatWeapon( weapon_t weap );
-weapon_t BG_WeaponForMOD( int MOD );
+void	BG_PlayerStateToEntityState(playerState_t* ps, entityState_t* s, qboolean snap);
+void	BG_PlayerStateToEntityStateExtraPolate(playerState_t* ps, entityState_t* s, int time, qboolean snap);
+weapon_t BG_DuplicateWeapon(weapon_t weap);
+gitem_t* BG_ValidStatWeapon(weapon_t weap);
+weapon_t BG_WeaponForMOD(int MOD);
 
-qboolean	BG_WeaponInWolfMP( int weapon );
-qboolean	BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime );
-qboolean	BG_PlayerSeesItem	( playerState_t *ps, entityState_t *item, int atTime );
-qboolean	BG_AddMagicAmmo ( playerState_t *ps, int *skill, int teamNum, int numOfClips );
+qboolean	BG_WeaponInWolfMP(int weapon);
+qboolean	BG_PlayerTouchesItem(playerState_t* ps, entityState_t* item, int atTime);
+qboolean	BG_PlayerSeesItem(playerState_t* ps, entityState_t* item, int atTime);
+qboolean	BG_AddMagicAmmo(playerState_t* ps, int* skill, int teamNum, int numOfClips);
 
 #define	OVERCLIP		1.001
 
 //----(SA)	removed PM_ammoNeeded 11/27/00
-void PM_ClipVelocity( vec3_t in, vec3_t normal, vec3_t out, float overbounce );
+void PM_ClipVelocity(vec3_t in, vec3_t normal, vec3_t out, float overbounce);
 
 //#define ARENAS_PER_TIER		4
 #define MAX_ARENAS			64
@@ -1713,7 +1701,7 @@ typedef enum
 	ANIM_MT_PRONEBK,
 	ANIM_MT_IDLEPRONE,
 	ANIM_MT_FLAILING,
-//	ANIM_MT_TALK,
+	//	ANIM_MT_TALK,
 	ANIM_MT_SNEAK,
 	ANIM_MT_AFTERBATTLE,			// xkan, 1/8/2003, just finished battle
 
@@ -1803,7 +1791,7 @@ typedef enum
 
 typedef struct
 {
-	char	*string;
+	char* string;
 	int		hash;
 } animStringItem_t;
 
@@ -1832,7 +1820,7 @@ typedef struct
 typedef struct
 {
 	int		numItems;
-	animScriptItem_t	*items[MAX_ANIMSCRIPT_ITEMS];	// pointers into a global list of items
+	animScriptItem_t* items[MAX_ANIMSCRIPT_ITEMS];	// pointers into a global list of items
 } animScript_t;
 
 typedef struct
@@ -1848,7 +1836,7 @@ typedef struct
 	qboolean			isSkeletal;
 
 	// parsed from animgroup file
-	animation_t			*animations[MAX_MODEL_ANIMATIONS];		// anim names, frame ranges, etc
+	animation_t* animations[MAX_MODEL_ANIMATIONS];		// anim names, frame ranges, etc
 	headAnimation_t		headAnims[MAX_HEAD_ANIMS];
 	int					numAnimations, numHeadAnims;
 
@@ -1860,21 +1848,20 @@ typedef struct
 	// global list of script items for this model
 	animScriptItem_t	scriptItems[MAX_ANIMSCRIPT_ITEMS_PER_MODEL];
 	int					numScriptItems;
-
 } animModelInfo_t;
 
 // this is the main structure that is duplicated on the client and server
 typedef struct
 {
-//	int					clientModels[MAX_CLIENTS];		// so we know which model each client is using
+	//	int					clientModels[MAX_CLIENTS];		// so we know which model each client is using
 	animModelInfo_t		modelInfo[MAX_ANIMSCRIPT_MODELS];
 	int					clientConditions[MAX_CLIENTS][NUM_ANIM_CONDITIONS][2];
 	//
 	// pointers to functions from the owning module
 	//
   // TTimo: constify the arg
-	int		(*soundIndex)( const char *name );
-	void	(*playSound)( int soundIndex, vec3_t org, int clientNum );
+	int		(*soundIndex)(const char* name);
+	void	(*playSound)(int soundIndex, vec3_t org, int clientNum);
 } animScriptData_t;
 
 //------------------------------------------------------------------
@@ -1936,14 +1923,14 @@ typedef enum
 
 typedef enum
 {
-/*	ANIM_BITFLAG_SNEAKING,
-	ANIM_BITFLAG_AFTERBATTLE,*/
+	/*	ANIM_BITFLAG_SNEAKING,
+		ANIM_BITFLAG_AFTERBATTLE,*/
 	ANIM_BITFLAG_ZOOMING,
 
 	NUM_ANIM_COND_BITFLAG
 } animScriptGenBitFlag_t;
 
-typedef enum{
+typedef enum {
 	ACC_BELT_LEFT,	// belt left (lower)
 	ACC_BELT_RIGHT,	// belt right (lower)
 	ACC_BELT,		// belt (upper)
@@ -1965,7 +1952,7 @@ typedef enum{
 
 typedef struct {
 	int			classNum;
-	const char	*characterFile;
+	const char* characterFile;
 	const char* iconName;
 	const char* iconArrow;
 
@@ -1973,7 +1960,6 @@ typedef struct {
 
 	qhandle_t	icon;
 	qhandle_t	arrow;
-
 } bg_playerclass_t;
 
 typedef struct bg_character_s {
@@ -1999,7 +1985,7 @@ typedef struct bg_character_s {
 	animation_t			hudheadanimations[MAX_HD_ANIMATIONS];
 #endif // CGAMEDLL
 
-	animModelInfo_t*	animModelInfo;
+	animModelInfo_t* animModelInfo;
 } bg_character_t;
 
 /*
@@ -2014,7 +2000,7 @@ SAVE
 	16 - (SA) added fog
 	17 - (SA) rats, changed fog.
 	18 - TTimo targetdeath fix
-       https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=434
+	   https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=434
 	30 - Arnout: initial Enemy Territory implementation
 	31 - Arnout: added new global fog
 
@@ -2029,28 +2015,28 @@ SAVE
 
 //animModelInfo_t *BG_ModelInfoForModelname( char *modelname );
 void BG_InitWeaponStrings(void);
-void BG_AnimParseAnimScript( animModelInfo_t *modelInfo, animScriptData_t *scriptData, const char *filename, char *input );
-int BG_AnimScriptAnimation( playerState_t *ps, animModelInfo_t *modelInfo, scriptAnimMoveTypes_t movetype, qboolean isContinue );
-int	BG_AnimScriptCannedAnimation( playerState_t *ps, animModelInfo_t *modelInfo );
-int	BG_AnimScriptEvent( playerState_t *ps, animModelInfo_t *modelInfo, scriptAnimEventTypes_t event, qboolean isContinue, qboolean force );
-int BG_IndexForString( char *token, animStringItem_t *strings, qboolean allowFail );
-int BG_PlayAnimName( playerState_t *ps, animModelInfo_t *animModelInfo, char *animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force );
-void BG_ClearAnimTimer( playerState_t *ps, animBodyPart_t bodyPart );
-qboolean BG_ValidAnimScript( int clientNum );
-char *BG_GetAnimString( animModelInfo_t* animModelInfo, int anim );
-void BG_UpdateConditionValue( int client, int condition, int value, qboolean checkConversion );
-int BG_GetConditionValue( int client, int condition, qboolean checkConversion );
+void BG_AnimParseAnimScript(animModelInfo_t* modelInfo, animScriptData_t* scriptData, const char* filename, char* input);
+int BG_AnimScriptAnimation(playerState_t* ps, animModelInfo_t* modelInfo, scriptAnimMoveTypes_t movetype, qboolean isContinue);
+int	BG_AnimScriptCannedAnimation(playerState_t* ps, animModelInfo_t* modelInfo);
+int	BG_AnimScriptEvent(playerState_t* ps, animModelInfo_t* modelInfo, scriptAnimEventTypes_t event, qboolean isContinue, qboolean force);
+int BG_IndexForString(char* token, animStringItem_t* strings, qboolean allowFail);
+int BG_PlayAnimName(playerState_t* ps, animModelInfo_t* animModelInfo, char* animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force);
+void BG_ClearAnimTimer(playerState_t* ps, animBodyPart_t bodyPart);
+qboolean BG_ValidAnimScript(int clientNum);
+char* BG_GetAnimString(animModelInfo_t* animModelInfo, int anim);
+void BG_UpdateConditionValue(int client, int condition, int value, qboolean checkConversion);
+int BG_GetConditionValue(int client, int condition, qboolean checkConversion);
 qboolean BG_GetConditionBitFlag(int client, int condition, int bitNumber);
 void BG_SetConditionBitFlag(int client, int condition, int bitNumber);
 void BG_ClearConditionBitFlag(int client, int condition, int bitNumber);
-int BG_GetAnimScriptAnimation( int client, animModelInfo_t* animModelInfo, aistateEnum_t aistate, scriptAnimMoveTypes_t movetype );
-void BG_AnimUpdatePlayerStateConditions( pmove_t *pmove );
-animation_t *BG_AnimationForString( char *string, animModelInfo_t *animModelInfo );
-animation_t *BG_GetAnimationForIndex( animModelInfo_t* animModelInfo, int index );
-int	BG_GetAnimScriptEvent( playerState_t *ps, scriptAnimEventTypes_t event );
-int PM_IdleAnimForWeapon ( int weapon );
-int PM_RaiseAnimForWeapon ( int weapon );
-void PM_ContinueWeaponAnim( int anim );
+int BG_GetAnimScriptAnimation(int client, animModelInfo_t* animModelInfo, aistateEnum_t aistate, scriptAnimMoveTypes_t movetype);
+void BG_AnimUpdatePlayerStateConditions(pmove_t* pmove);
+animation_t* BG_AnimationForString(char* string, animModelInfo_t* animModelInfo);
+animation_t* BG_GetAnimationForIndex(animModelInfo_t* animModelInfo, int index);
+int	BG_GetAnimScriptEvent(playerState_t* ps, scriptAnimEventTypes_t event);
+int PM_IdleAnimForWeapon(int weapon);
+int PM_RaiseAnimForWeapon(int weapon);
+void PM_ContinueWeaponAnim(int anim);
 
 extern animStringItem_t animStateStr[];
 extern animStringItem_t animBodyPartsStr[];
@@ -2058,14 +2044,14 @@ extern animStringItem_t animBodyPartsStr[];
 bg_playerclass_t* BG_GetPlayerClassInfo(int team, int cls);
 bg_playerclass_t* BG_PlayerClassForPlayerState(playerState_t* ps);
 qboolean BG_ClassHasWeapon(bg_playerclass_t* classInfo, weapon_t weap);
-qboolean BG_WeaponIsPrimaryForClassAndTeam( int classnum, team_t team, weapon_t weapon );
-int BG_ClassWeaponCount( bg_playerclass_t* classInfo, team_t team );
-const char* BG_ShortClassnameForNumber( int classNum );
-const char* BG_ClassnameForNumber( int classNum );
-const char* BG_ClassLetterForNumber( int classNum );
+qboolean BG_WeaponIsPrimaryForClassAndTeam(int classnum, team_t team, weapon_t weapon);
+int BG_ClassWeaponCount(bg_playerclass_t* classInfo, team_t team);
+const char* BG_ShortClassnameForNumber(int classNum);
+const char* BG_ClassnameForNumber(int classNum);
+const char* BG_ClassLetterForNumber(int classNum);
 
-void BG_DisableClassWeapon( bg_playerclass_t* classinfo, int weapon );
-void BG_DisableWeaponForAllClasses( int weapon );
+void BG_DisableClassWeapon(bg_playerclass_t* classinfo, int weapon);
+void BG_DisableWeaponForAllClasses(int weapon);
 
 extern bg_playerclass_t bg_allies_playerclasses[NUM_PLAYER_CLASSES];
 extern bg_playerclass_t bg_axis_playerclasses[NUM_PLAYER_CLASSES];
@@ -2120,8 +2106,8 @@ struct splinePath_s {
 
 	char	strTarget[64];
 
-	splinePath_t*	next;
-	splinePath_t*	prev;
+	splinePath_t* next;
+	splinePath_t* prev;
 
 	pathCorner_t	controls[MAX_SPLINE_CONTROLS];
 	int				numControls;
@@ -2136,20 +2122,20 @@ struct splinePath_s {
 extern	int					numSplinePaths;
 extern	splinePath_t		splinePaths[MAX_SPLINE_PATHS];
 
-pathCorner_t *BG_Find_PathCorner (const char *match);
-splinePath_t* BG_GetSplineData( int number, qboolean* backwards );
+pathCorner_t* BG_Find_PathCorner(const char* match);
+splinePath_t* BG_GetSplineData(int number, qboolean* backwards);
 void BG_AddPathCorner(const char* name, vec3_t origin);
 splinePath_t* BG_AddSplinePath(const char* name, const char* target, vec3_t origin);
 void BG_BuildSplinePaths();
-splinePath_t *BG_Find_Spline (const char *match);
+splinePath_t* BG_Find_Spline(const char* match);
 float BG_SplineLength(splinePath_t* pSpline);
 void BG_AddSplineControl(splinePath_t* spline, const char* name);
-void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime, vec3_t result, qboolean backwards);
+void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float* deltaTime, vec3_t result, qboolean backwards);
 
-int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill );
+int BG_MaxAmmoForWeapon(weapon_t weaponNum, int* skill);
 
-void BG_InitLocations( vec2_t world_mins, vec2_t world_maxs );
-char *BG_GetLocationString( vec_t* pos );
+void BG_InitLocations(vec2_t world_mins, vec2_t world_maxs);
+char* BG_GetLocationString(vec_t* pos);
 
 // START Mad Doc - TDF
 typedef struct botpool_x
@@ -2157,7 +2143,7 @@ typedef struct botpool_x
 	int num;
 	int playerclass;
 	int rank;
-	struct botpool_x *next;
+	struct botpool_x* next;
 } botpool_t;
 
 // END Mad Doc - TDF
@@ -2174,35 +2160,35 @@ typedef struct {
 	qboolean	priv;
 } fireteamData_t;
 
-long BG_StringHashValue( const char *fname );
-long BG_StringHashValue_Lwr( const char *fname );
+long BG_StringHashValue(const char* fname);
+long BG_StringHashValue_Lwr(const char* fname);
 
 void BG_RotatePoint(vec3_t point, const vec3_t matrix[3]);
 void BG_TransposeMatrix(const vec3_t matrix[3], vec3_t transpose[3]);
 void BG_CreateRotationMatrix(const vec3_t angles, vec3_t matrix[3]);
 
-int trap_PC_AddGlobalDefine( char *define );
-int trap_PC_LoadSource( const char *filename );
-int trap_PC_FreeSource( int handle );
-int trap_PC_ReadToken( int handle, pc_token_t *pc_token );
-int trap_PC_SourceFileAndLine( int handle, char *filename, int *line );
-int	trap_PC_UnReadToken( int handle );
+int trap_PC_AddGlobalDefine(char* define);
+int trap_PC_LoadSource(const char* filename);
+int trap_PC_FreeSource(int handle);
+int trap_PC_ReadToken(int handle, pc_token_t* pc_token);
+int trap_PC_SourceFileAndLine(int handle, char* filename, int* line);
+int	trap_PC_UnReadToken(int handle);
 
-void PC_SourceError(int handle, char *format, ...);
-void PC_SourceWarning(int handle, char *format, ...);
+void PC_SourceError(int handle, char* format, ...);
+void PC_SourceWarning(int handle, char* format, ...);
 
 #ifdef GAMEDLL
-const char* PC_String_Parse( int handle);
-const char* PC_Line_Parse( int handle );
+const char* PC_String_Parse(int handle);
+const char* PC_Line_Parse(int handle);
 #else
-const char *String_Alloc(const char *p);
-qboolean PC_String_Parse(int handle, const char **out);
+const char* String_Alloc(const char* p);
+qboolean PC_String_Parse(int handle, const char** out);
 #endif
-qboolean PC_String_ParseNoAlloc(int handle, char *out, size_t size);
-qboolean PC_Int_Parse(int handle, int *i);
-qboolean PC_Color_Parse(int handle, vec4_t *c);
-qboolean PC_Vec_Parse(int handle, vec3_t *c);
-qboolean PC_Float_Parse(int handle, float *f);
+qboolean PC_String_ParseNoAlloc(int handle, char* out, size_t size);
+qboolean PC_Int_Parse(int handle, int* i);
+qboolean PC_Color_Parse(int handle, vec4_t* c);
+qboolean PC_Vec_Parse(int handle, vec3_t* c);
+qboolean PC_Float_Parse(int handle, float* f);
 
 typedef enum {
 	UIMENU_NONE,
@@ -2232,15 +2218,15 @@ typedef enum {
 	UIMENU_INGAME_OMNIBOTMENU,
 } uiMenuCommand_t;
 
-void BG_AdjustAAGunMuzzleForBarrel( vec_t* origin, vec_t* forward, vec_t* right, vec_t* up, int barrel );
+void BG_AdjustAAGunMuzzleForBarrel(vec_t* origin, vec_t* forward, vec_t* right, vec_t* up, int barrel);
 
-int BG_ClassTextToClass(char *token);
-skillType_t BG_ClassSkillForClass( int classnum );
+int BG_ClassTextToClass(char* token);
+skillType_t BG_ClassSkillForClass(int classnum);
 
-qboolean BG_isLightWeaponSupportingFastReload( int weapon );
-qboolean BG_IsScopedWeapon( int weapon );
+qboolean BG_isLightWeaponSupportingFastReload(int weapon);
+qboolean BG_IsScopedWeapon(int weapon);
 
-int BG_FootstepForSurface( int surfaceFlags );
+int BG_FootstepForSurface(int surfaceFlags);
 
 #define MATCH_MINPLAYERS "4"//"1"	// Minimum # of players needed to start a match
 
@@ -2250,19 +2236,19 @@ int BG_simpleHintsExpand(int hint, int val);
 int BG_simpleWeaponState(int ws);
 
 // Color escape handling
-int BG_colorstrncpyz(char *in, char *out, int str_max, int out_max);
-int BG_drawStrlen(const char *str);
-int BG_strRelPos(char *in, int index);
-int BG_cleanName(const char *pszIn, char *pszOut, unsigned int dwMaxLength, qboolean fCRLF);
+int BG_colorstrncpyz(char* in, char* out, int str_max, int out_max);
+int BG_drawStrlen(const char* str);
+int BG_strRelPos(char* in, int index);
+int BG_cleanName(const char* pszIn, char* pszOut, unsigned int dwMaxLength, qboolean fCRLF);
 
 // Crosshair support
-void BG_setCrosshair(char *colString, float *col, float alpha, char *cvarName);
+void BG_setCrosshair(char* colString, float* col, float alpha, char* cvarName);
 
 // Voting
 #define VOTING_DISABLED		((1 << numVotesAvailable) - 1)
 
 typedef struct {
-	const char	*pszCvar;
+	const char* pszCvar;
 	int			flag;
 } voteType_t;
 
@@ -2271,20 +2257,20 @@ extern int numVotesAvailable;
 
 // Tracemap
 #ifdef CGAMEDLL
-void CG_GenerateTracemap( void );
+void CG_GenerateTracemap(void);
 #endif // CGAMEDLL
-qboolean BG_LoadTraceMap( char *rawmapname, vec2_t world_mins, vec2_t world_maxs );
-float BG_GetSkyHeightAtPoint( vec3_t pos );
-float BG_GetSkyGroundHeightAtPoint( vec3_t pos );
-float BG_GetGroundHeightAtPoint( vec3_t pos );
-int BG_GetTracemapGroundFloor( void );
-int BG_GetTracemapGroundCeil( void );
+qboolean BG_LoadTraceMap(char* rawmapname, vec2_t world_mins, vec2_t world_maxs);
+float BG_GetSkyHeightAtPoint(vec3_t pos);
+float BG_GetSkyGroundHeightAtPoint(vec3_t pos);
+float BG_GetGroundHeightAtPoint(vec3_t pos);
+int BG_GetTracemapGroundFloor(void);
+int BG_GetTracemapGroundCeil(void);
 
 //
 // bg_animgroup.c
 //
-void BG_ClearAnimationPool( void );
-qboolean BG_R_RegisterAnimationGroup( const char *filename, animModelInfo_t *animModelInfo );
+void BG_ClearAnimationPool(void);
+qboolean BG_R_RegisterAnimationGroup(const char* filename, animModelInfo_t* animModelInfo);
 
 //
 // bg_character.c
@@ -2302,12 +2288,12 @@ typedef struct bg_characterDef_s {
 	char		hudheadskin[MAX_QPATH];
 } bg_characterDef_t;
 
-qboolean BG_ParseCharacterFile( const char *filename, bg_characterDef_t* characterDef );
-bg_character_t *BG_GetCharacter( int team, int cls );
-bg_character_t *BG_GetCharacterForPlayerstate( playerState_t *ps );
-void BG_ClearCharacterPool( void );
-bg_character_t *BG_FindFreeCharacter( const char *characterFile );
-bg_character_t *BG_FindCharacter( const char *characterFile );
+qboolean BG_ParseCharacterFile(const char* filename, bg_characterDef_t* characterDef);
+bg_character_t* BG_GetCharacter(int team, int cls);
+bg_character_t* BG_GetCharacterForPlayerstate(playerState_t* ps);
+void BG_ClearCharacterPool(void);
+bg_character_t* BG_FindFreeCharacter(const char* characterFile);
+bg_character_t* BG_FindCharacter(const char* characterFile);
 
 //
 // bg_sscript.c
@@ -2332,7 +2318,7 @@ typedef struct bg_speaker_s {
 	long					targetnamehash;
 
 	speakerLoopType_t		loop;
-    speakerBroadcastType_t	broadcast;
+	speakerBroadcastType_t	broadcast;
 	int						wait;
 	int						random;
 	int						volume;
@@ -2343,13 +2329,13 @@ typedef struct bg_speaker_s {
 	int						soundTime;
 } bg_speaker_t;
 
-void BG_ClearScriptSpeakerPool( void );
-int BG_NumScriptSpeakers( void );
-int BG_GetIndexForSpeaker( bg_speaker_t *speaker );
-bg_speaker_t *BG_GetScriptSpeaker( int index );
-qboolean BG_SS_DeleteSpeaker( int index );
-qboolean BG_SS_StoreSpeaker( bg_speaker_t *speaker );
-qboolean BG_LoadSpeakerScript( const char *filename );
+void BG_ClearScriptSpeakerPool(void);
+int BG_NumScriptSpeakers(void);
+int BG_GetIndexForSpeaker(bg_speaker_t* speaker);
+bg_speaker_t* BG_GetScriptSpeaker(int index);
+qboolean BG_SS_DeleteSpeaker(int index);
+qboolean BG_SS_StoreSpeaker(bg_speaker_t* speaker);
+qboolean BG_LoadSpeakerScript(const char* filename);
 
 // Lookup table to find ammo table entry
 extern ammotable_t ammoTableMP[WP_NUM_WEAPONS];
@@ -2357,7 +2343,7 @@ extern ammotable_t ammoTableMP[WP_NUM_WEAPONS];
 
 #define MAX_MAP_SIZE 65536
 
-qboolean BG_BBoxCollision( vec3_t min1, vec3_t max1, vec3_t min2, vec3_t max2 );
+qboolean BG_BBoxCollision(vec3_t min1, vec3_t max1, vec3_t min2, vec3_t max2);
 
 //#define VISIBLE_TRIGGERS
 
@@ -2370,7 +2356,7 @@ typedef struct weap_ws_convert_s {
 	extWeaponStats_t	iWS;
 } weap_ws_convert_t;
 
-extWeaponStats_t BG_WeapStatForWeapon( weapon_t iWeaponID );
+extWeaponStats_t BG_WeapStatForWeapon(weapon_t iWeaponID);
 
 typedef enum popupMessageType_e {
 	PM_DYNAMITE,
@@ -2394,11 +2380,11 @@ typedef enum popupMessageBigType_e {
 #define NUM_HEAVY_WEAPONS 6
 extern weapon_t bg_heavyWeapons[NUM_HEAVY_WEAPONS];
 
-int PM_AltSwitchFromForWeapon ( int weapon );
-int PM_AltSwitchToForWeapon ( int weapon );
+int PM_AltSwitchFromForWeapon(int weapon);
+int PM_AltSwitchToForWeapon(int weapon);
 
-void PM_TraceLegs( trace_t *trace, float *legsOffset, vec3_t start, vec3_t end, trace_t *bodytrace, vec3_t viewangles, void (tracefunc)( trace_t *results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask ), int ignoreent, int tracemask );
-void PM_TraceAllLegs( trace_t *trace, float *legsOffset, vec3_t start, vec3_t end );
-void PM_TraceAll( trace_t *trace, vec3_t start, vec3_t end );
+void PM_TraceLegs(trace_t* trace, float* legsOffset, vec3_t start, vec3_t end, trace_t* bodytrace, vec3_t viewangles, void (tracefunc)(trace_t* results, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int passEntityNum, int contentMask), int ignoreent, int tracemask);
+void PM_TraceAllLegs(trace_t* trace, float* legsOffset, vec3_t start, vec3_t end);
+void PM_TraceAll(trace_t* trace, vec3_t start, vec3_t end);
 
 #endif

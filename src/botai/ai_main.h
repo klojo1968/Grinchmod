@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		ai_main.h
  *
@@ -10,7 +9,7 @@
 #ifndef __AI_MAIN_H__
 #define __AI_MAIN_H__
 
-//#define DEBUG
+ //#define DEBUG
 #define CTF
 
 // Uncomment the next line to get rid of massve repeat scrolling
@@ -98,7 +97,7 @@ typedef struct bot_waypoint_s
 	int			inuse;
 	char		name[32];
 	bot_goal_t	goal;
-	struct		bot_waypoint_s *next, *prev;
+	struct		bot_waypoint_s* next, * prev;
 } bot_waypoint_t;
 
 #define	BWPOFS(x) ((int)&(((bot_waypoint_t *)0)->x))
@@ -165,7 +164,7 @@ typedef struct
 // script autonomy values
 typedef enum
 {
-	BSA_NOVALUE	= -1,
+	BSA_NOVALUE = -1,
 	BSA_IGNOREENEMIES = 0,
 	BSA_MAINTAINSCRIPT,
 	BSA_NOCHASE,
@@ -193,7 +192,6 @@ typedef enum
 
 // END		Mad Doctor I changes, 8/15/2002
 
-
 // Start	TAT 9/23/2002
 
 // Bot recon information
@@ -217,18 +215,18 @@ typedef enum {
 //
 typedef struct
 {
-	char	*actionString;
-	qboolean (*actionFunc)(struct bot_state_s *bs, char *params);
+	char* actionString;
+	qboolean(*actionFunc)(struct bot_state_s* bs, char* params);
 } bot_script_stack_action_t;
 //
 typedef struct
 {
 	// set during script parsing
-	bot_script_stack_action_t		*action;			// points to an action to perform
-	char							*params;
+	bot_script_stack_action_t* action;			// points to an action to perform
+	char* params;
 	// debugging info
 	int								lineNum;
-	char							*text;				// points to the item location in global script buffer
+	char* text;				// points to the item location in global script buffer
 } bot_script_stack_item_t;
 //
 typedef struct
@@ -240,17 +238,17 @@ typedef struct
 typedef struct
 {
 	int					eventNum;			// index in scriptEvents[]
-	char				*params;			// trigger targetname, etc
+	char* params;			// trigger targetname, etc
 	bot_script_stack_t	stack;
 	// debugging info
 	int								lineNum;
-	char							*text;				// points to the item location in global script buffer
+	char* text;				// points to the item location in global script buffer
 } bot_script_event_t;
 //
 typedef struct
 {
-	char		*eventStr;
-	qboolean	(*eventMatch)( bot_script_event_t *event, char *eventParm );
+	char* eventStr;
+	qboolean(*eventMatch)(bot_script_event_t* event, char* eventParm);
 } bot_script_event_define_t;
 //
 // Scripting Status (NOTE: this MUST NOT contain any pointer vars)
@@ -258,7 +256,7 @@ typedef struct
 {
 	int		stackHead, stackChangeTime;
 	int		eventIndex;				// current event containing stack of actions to perform
-	bot_script_stack_item_t	*currentItem;
+	bot_script_stack_item_t* currentItem;
 	int		id;								// incremented each time the script changes
 	vec3_t	playanim_viewangles;
 	int		scriptNoAttackTime;
@@ -281,14 +279,14 @@ typedef struct
 typedef struct
 {
 	int		lineNum;
-	char	*name;
-	char	*params;
-	bot_script_data_t	*data;
+	char* name;
+	char* params;
+	bot_script_data_t* data;
 } bot_script_global_data_t;
 //
 typedef struct
 {
-	bot_script_data_t		*data;							// pointer to global list of scripted characters
+	bot_script_data_t* data;							// pointer to global list of scripted characters
 	//
 	bot_script_status_t		status;							// current status of scripting
 	int						callIndex;						// inc'd each time a script is called
@@ -308,9 +306,6 @@ typedef struct
 } bot_script_t;
 //-----------------------------------------------------------------------------------------
 // Bot orders (issued by another player)
-
-
-
 
 #define MAX_BOT_DEFAULT_STRING 512
 
@@ -350,16 +345,11 @@ typedef struct BotDefaultAttributes_s
 	int m_movementAutonomy;
 	// How likely to shoot
 	int m_weaponAutonomy;
-
-
 } BotDefaultAttributes_t;
 //
 // STRUCT BotDefaultAttributes
 //
 ///////////////////////////////////////////////////////////////////////////////
-
-
-
 
 // Allow a good number of default character attributes
 #define MAX_BOT_DEFAULTS 64
@@ -367,8 +357,6 @@ typedef struct BotDefaultAttributes_s
 #define MAX_BOT_DEFAULT_FILE_SIZE 50000
 
 #define NUM_BOT_DEFAULT_SIZE 16
-
-
 
 typedef enum
 {
@@ -402,15 +390,8 @@ typedef enum
 // note: these must be kept in sync with the list in ai_script.c
 typedef enum
 {
-
-
-
 	BOT_REACTION_TIME,
 	BOT_AIM_ACCURACY,
-
-
-
-
 
 	BOT_WIMP_FACTOR,
 	//
@@ -437,7 +418,7 @@ typedef struct
 } botIgnoreGoal_t;
 
 typedef struct {
-	int		(*func)( struct bot_state_s *bs );
+	int		(*func)(struct bot_state_s* bs);
 } botMatrixFunc_t;
 
 typedef struct {
@@ -461,12 +442,12 @@ typedef struct bot_state_s
 	int entityeventTime[1024];						//last entity event time
 	//
 	bot_settings_t settings;						//several bot settings
-	int (*ainode)(struct bot_state_s *bs);			//current AI node
-	char *ainodeText;
+	int (*ainode)(struct bot_state_s* bs);			//current AI node
+	char* ainodeText;
 	float thinktime;								//time the bot thinks this frame
 	vec3_t origin;									//origin of the bot
 	vec3_t velocity;								//velocity of the bot
-//	int presencetype;								//presence type of the bot
+	//	int presencetype;								//presence type of the bot
 	vec3_t eye;										//eye coordinates of the bot
 	int areanum;									//the number of the area the bot is in
 	int inventory[MAX_ITEMS];						//string with items amounts the bot has
@@ -475,24 +456,18 @@ typedef struct bot_state_s
 	int respawn_wait;								//wait until respawned
 	int lasthealth;									//health value previous frame
 
-
-
-
-
-//	int enemysuicide;								//true when the enemy of the bot suicides
+	//	int enemysuicide;								//true when the enemy of the bot suicides
 	int setupcount;									//true when the bot has just been setup
 
 	int num_deaths;									//number of time this bot died
 	int num_kills;									//number of kills of this bot
-//	int revenge_enemy;								//the revenge enemy
-//	int revenge_kills;								//number of kills the enemy made
+	//	int revenge_enemy;								//the revenge enemy
+	//	int revenge_kills;								//number of kills the enemy made
 	int lastframe_health;							//health value the last frame
 
-//	int chatto;										//chat to all or team
+	//	int chatto;										//chat to all or team
 	float walker;									//walker charactertic
-//	float ltime;									//local bot time
-
-
+	//	float ltime;									//local bot time
 
 	float respawn_time;								//time the bot takes to respawn
 	float respawnchat_time;							//time the bot started a chat during respawn
@@ -509,17 +484,17 @@ typedef struct bot_state_s
 	float enemydeath_time;							//time the enemy died
 	float enemyposition_time;						//time the position and velocity of the enemy were stored
 	float activate_time;							//time to activate something
-//	float activatemessage_time;						//time to show activate message
+	//	float activatemessage_time;						//time to show activate message
 
-//	float defendaway_range;							//max travel time away from defend area
-//	float rushbaseaway_time;						//time away from rushing to the base
+	//	float defendaway_range;							//max travel time away from defend area
+	//	float rushbaseaway_time;						//time away from rushing to the base
 	float ctfroam_time;								//time the bot is roaming in ctf
 
 	int arrive_time;								//time arrived (at companion)
 
 	float teleport_time;							//last time the bot teleported
 	float camp_time;								//last time camped
-//	float camp_range;								//camp range
+	//	float camp_range;								//camp range
 	float weaponchange_time;						//time the bot started changing weapons
 	float firethrottlewait_time;					//amount of time to wait
 	float firethrottleshoot_time;					//amount of time to shoot
@@ -546,35 +521,31 @@ typedef struct bot_state_s
 	bot_goal_t teamgoal;							//the team goal
 	float teammessage_time;							//time to message team mates what the bot is doing
 	float teamgoal_time;							//time to stop helping team mate
-//	float teammatevisible_time;						//last time the team mate was NOT visible
-	//
+	//	float teammatevisible_time;						//last time the team mate was NOT visible
+		//
 
 	bot_goal_t lead_teamgoal;						//team goal while leading
 	float lead_time;								//time leading someone
 
-
-// 	float leadbackup_time;							//time backing up towards team mate
-	//
+	// 	float leadbackup_time;							//time backing up towards team mate
+		//
 	char teamleader[32];							//netname of the team leader
-//	float askteamleader_time;						//time asked for team leader
-//	float becometeamleader_time;					//time the bot will become the team leader
-//	float teamgiveorders_time;						//time to give team orders
+	//	float askteamleader_time;						//time asked for team leader
+	//	float becometeamleader_time;					//time the bot will become the team leader
+	//	float teamgiveorders_time;						//time to give team orders
 	int numteammates;								//number of team mates
-
-
-
 
 	int flagcarrier;								//team mate carrying the enemy flag
 	char subteam[32];								//sub team name
 
-//	char formation_teammate[16];					//netname of the team mate the bot uses for relative positioning
-//	float formation_angle;							//angle relative to the formation team mate
-//	vec3_t formation_dir;							//the direction the formation is moving in
-//	vec3_t formation_origin;						//origin the bot uses for relative positioning
-//	bot_goal_t formation_goal;						//formation goal
-	bot_waypoint_t *checkpoints;					//check points
-	bot_waypoint_t *patrolpoints;					//patrol points
-	bot_waypoint_t *curpatrolpoint;					//current patrol point the bot is going for
+	//	char formation_teammate[16];					//netname of the team mate the bot uses for relative positioning
+	//	float formation_angle;							//angle relative to the formation team mate
+	//	vec3_t formation_dir;							//the direction the formation is moving in
+	//	vec3_t formation_origin;						//origin the bot uses for relative positioning
+	//	bot_goal_t formation_goal;						//formation goal
+	bot_waypoint_t* checkpoints;					//check points
+	bot_waypoint_t* patrolpoints;					//patrol points
+	bot_waypoint_t* curpatrolpoint;					//current patrol point the bot is going for
 
 	//
 	int	mpTeam, mpClass, mpWeapon;					//kinda like cvar's for real players
@@ -649,8 +620,8 @@ typedef struct bot_state_s
 	int		lastLeaderMoveTime;
 	int		leaderStanceChangeTime;		// time leader changed stance
 	int		lastLeaderStance;			// standing, prone, crouched
-//	vec3_t	leader_lastvel;		// last non-zero velocity
-	//
+	//	vec3_t	leader_lastvel;		// last non-zero velocity
+		//
 	int			avoid_spawnCount;
 
 	//
@@ -675,10 +646,10 @@ typedef struct bot_state_s
 
 	// Has the bot seen an enemy yet?
 	aistateEnum_t alertState;
-	int alertStateChangeTime;		// the time alert state was changed to the current state. 
-	int alertStateSetTime;			// the time we attempt to set alert state to the same state. 
+	int alertStateChangeTime;		// the time alert state was changed to the current state.
+	int alertStateSetTime;			// the time we attempt to set alert state to the same state.
 
-	// when are we free to change alertState - required by scripting system 
+	// when are we free to change alertState - required by scripting system
 	int	alertStateAllowChangeTime;
 
 	// What is our scripted FOV?
@@ -708,11 +679,10 @@ typedef struct bot_state_s
 	qboolean	movementFailedBadly;
 
 	// last time an anim was played using scripting
-	int	scriptAnimTime;	
-	
+	int	scriptAnimTime;
+
 	// which anim was last played by the scripts
 
-	
 	// When should we change to a new seek cover spot?
 	int whenToFindNewCombatSpot;
 
@@ -726,7 +696,7 @@ typedef struct bot_state_s
 	int toggleHidingTime;
 
 	// Do we have a specfic scripted cover spot
-	g_serverEntity_t *scriptedCoverSpot;
+	g_serverEntity_t* scriptedCoverSpot;
 
 	// Store the last few seek cover sequences -- TAT 1/8/2003
 	int lastSeekCoverSpots[MAX_STORED_SEEKCOVERS];
@@ -736,16 +706,16 @@ typedef struct bot_state_s
 
 	// Scripted speed for the bot
 	float speedCoefficient;
-	
+
 	// Is this bot selectable - it might be "hidden" from the player	-- TAT 10/28/2002
-	qboolean	isBotSelectable;	
+	qboolean	isBotSelectable;
 
 	// TAT changes 8/20/2002
 	//	Have we received a player command such that we should override any movement scripts?
 	qboolean	overrideMovementScripts;
 
 	// Each bot is allowed to have 1 indicator for where it is going
-	gentity_t*	indicator;
+	gentity_t* indicator;
 
 	// Gordon: 27//11/02: are we a pow?
 	qboolean	isPOW;
@@ -753,7 +723,7 @@ typedef struct bot_state_s
 	// TAT 9/23/2002
 	// keep track of recon info for a bot - have we seen an enemy, are we under attack
 	int			reconInfo;
-	
+
 	int			returnToLeader;		//	Return to following this leader when our current goal is completed	-- TAT 9/27/2002
 	int			commandedWeapon;	// if this bot has been commanded to use a particular weapon - this is it	-- TAT 11/14/2002
 
@@ -775,9 +745,9 @@ typedef struct bot_state_s
 
 	//
 	// Goal/AI Matrix
-	botMatrix_t			*objectiveMatrix;
-	botMatrix_t			*behaviourMatrix;
-	botMatrix_t			*engagementMatrix;
+	botMatrix_t* objectiveMatrix;
+	botMatrix_t* behaviourMatrix;
+	botMatrix_t* engagementMatrix;
 	//
 	int					lastAttackShared;
 	//
@@ -793,21 +763,21 @@ typedef struct bot_state_s
 #define	BFOFS(x) ((int)&(((bot_state_t *)0)->x))
 
 // Used in ai_team.c for BotClosestSeekCoverSpot_r
-typedef qboolean (*fCoverSpotCheck)(bot_state_t *bs, int leader, vec3_t leaderPos, g_serverEntity_t *coverSpot, float *bestDist);
+typedef qboolean(*fCoverSpotCheck)(bot_state_t* bs, int leader, vec3_t leaderPos, g_serverEntity_t* coverSpot, float* bestDist);
 
 //resets the whole bot state
-void BotResetState(bot_state_t *bs);
+void BotResetState(bot_state_t* bs);
 //returns the number of bots in the game
 int NumBots(void);
 //returns info about the entity
-void BotEntityInfo(int entnum, aas_entityinfo_t *info);
+void BotEntityInfo(int entnum, aas_entityinfo_t* info);
 
 int BotAI_GetNumBots(void);
 void BotAI_SetNumBots(int numbots);
 
-gentity_t *BotFindEntityForName( char *name );
+gentity_t* BotFindEntityForName(char* name);
 
-int BotTravelFlagsForClient( int client );
+int BotTravelFlagsForClient(int client);
 
 // BotScript declarations
 // We need to support more than 64 bot scripts.  Note that this doesn't mean more than
@@ -817,14 +787,14 @@ int BotTravelFlagsForClient( int client );
 
 extern bot_script_global_data_t botCharacterScriptData[MAX_BOT_SCRIPT_CHARACTERS];
 
-void Bot_ScriptLoad( void );
-void Bot_ScriptParse( bot_script_data_t *bsd, char **text );
-qboolean Bot_ScriptInitBot( int entnum );
-qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force );
-void Bot_ScriptLog_Entry( bot_state_t *bs, qboolean showDetails, char *preText, char *fmt, ... );
-int Bot_Script_GetCurrentLine( bot_state_t *bs );
-void Bot_ScriptThink( void );
-int Bot_FindSriptGlobalData( bot_script_data_t *data );
+void Bot_ScriptLoad(void);
+void Bot_ScriptParse(bot_script_data_t* bsd, char** text);
+qboolean Bot_ScriptInitBot(int entnum);
+qboolean Bot_ScriptRun(bot_state_t* bs, qboolean force);
+void Bot_ScriptLog_Entry(bot_state_t* bs, qboolean showDetails, char* preText, char* fmt, ...);
+int Bot_Script_GetCurrentLine(bot_state_t* bs);
+void Bot_ScriptThink(void);
+int Bot_FindSriptGlobalData(bot_script_data_t* data);
 // done.
 /*
 // Ridah, defines for AI Cast system
@@ -837,12 +807,12 @@ void AICast_StartFrame ( int time);
 extern bot_state_t botstates[MAX_CLIENTS];
 
 // from the game source
-void	QDECL BotAI_Print(int type, char *fmt, ...);
-void	QDECL QDECL BotAI_BotInitialChat( bot_state_t *bs, char *type, ... );
-void	BotAI_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask);
-int		BotAI_GetClientState( int clientNum, playerState_t *state );
-int		BotAI_GetEntityState( int entityNum, entityState_t *state );
-int		BotAI_GetSnapshotEntity( int clientNum, int sequence, entityState_t *state );
+void	QDECL BotAI_Print(int type, char* fmt, ...);
+void	QDECL QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...);
+void	BotAI_Trace(bsp_trace_t* bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask);
+int		BotAI_GetClientState(int clientNum, playerState_t* state);
+int		BotAI_GetEntityState(int entityNum, entityState_t* state);
+int		BotAI_GetSnapshotEntity(int clientNum, int sequence, entityState_t* state);
 
 // the static entity cache, to reduce load on G_Find()
 //	!!! NOTE: must be in synch with string list in ai_main.c
@@ -868,11 +838,11 @@ typedef enum {
 } botStaticEntityEnum_t;
 
 void BotBuildStaticEntityCache(void);
-gentity_t *BotFindNextStaticEntity( gentity_t *start, botStaticEntityEnum_t entityEnum );
-gentity_t *BotSpawnGameEntity(void);
+gentity_t* BotFindNextStaticEntity(gentity_t* start, botStaticEntityEnum_t entityEnum);
+gentity_t* BotSpawnGameEntity(void);
 //void BotInitBotGameEntities(void);
-gentity_t *BotGetEntity( int entityNum );
- 
+gentity_t* BotGetEntity(int entityNum);
+
 /*
 =================
 FindBotByName
@@ -881,12 +851,12 @@ FindBotByName
 Get the bot state of a named bot
 
 */
-bot_state_t *FindBotByName( char * botName );
+bot_state_t* FindBotByName(char* botName);
 
-int BotGetTargetExplosives( team_t team, int *list, int listSize, qboolean ignoreDynamite );
-int BotGetTargetsForSatchelCharge( team_t team, int *list, int listSize, qboolean ignoreDynamite );
-int BotGetTargetDynamite( int *list, int listSize, gentity_t* target );
-void BotDebugViewClient( int client );
+int BotGetTargetExplosives(team_t team, int* list, int listSize, qboolean ignoreDynamite);
+int BotGetTargetsForSatchelCharge(team_t team, int* list, int listSize, qboolean ignoreDynamite);
+int BotGetTargetDynamite(int* list, int listSize, gentity_t* target);
+void BotDebugViewClient(int client);
 
 // profiling vars
 extern int botTime_EmergencyGoals;

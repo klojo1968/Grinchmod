@@ -1,14 +1,11 @@
-
 #ifndef __CG_PUBLIC_H__
 #define __CG_PUBLIC_H__
 
-
-#define	CMD_BACKUP			64	
+#define	CMD_BACKUP			64
 #define	CMD_MASK			(CMD_BACKUP - 1)
 // allow a lot of command backups for very fast systems
 // multiple commands may be combined into a single packet, so this
 // needs to be larger than PACKET_BACKUP
-
 
 #define	MAX_ENTITIES_IN_SNAPSHOT	512
 
@@ -84,11 +81,11 @@ typedef enum {
 	CG_CM_TRANSFORMEDPOINTCONTENTS,
 	CG_CM_BOXTRACE,
 	CG_CM_TRANSFORMEDBOXTRACE,
-// MrE:
+	// MrE:
 	CG_CM_CAPSULETRACE,
 	CG_CM_TRANSFORMEDCAPSULETRACE,
 	CG_CM_TEMPCAPSULEMODEL,
-// done.
+	// done.
 	CG_CM_MARKFRAGMENTS,
 	CG_R_PROJECTDECAL,			// ydnar: projects a decal onto brush models
 	CG_R_CLEARDECALS,			// ydnar: clears world/entity decals
@@ -99,9 +96,9 @@ typedef enum {
 	CG_S_CLEARSOUNDS,
 	CG_S_ADDLOOPINGSOUND,
 	CG_S_UPDATEENTITYPOSITION,
-// Ridah, talking animations
+	// Ridah, talking animations
 	CG_S_GETVOICEAMPLITUDE,
-// done.
+	// done.
 	CG_S_RESPATIALIZE,
 	CG_S_REGISTERSOUND,
 	CG_S_STARTBACKGROUNDTRACK,
@@ -115,7 +112,7 @@ typedef enum {
 	CG_R_REGISTERSKIN,
 	CG_R_REGISTERSHADER,
 
- 	CG_R_GETSKINMODEL,			// client allowed to view what the .skin loaded so they can set their model appropriately
+	CG_R_GETSKINMODEL,			// client allowed to view what the .skin loaded so they can set their model appropriately
 	CG_R_GETMODELSHADER,		// client allowed the shader handle for given model/surface (for things like debris inheriting shader from explosive)
 
 	CG_R_REGISTERFONT,
@@ -123,9 +120,9 @@ typedef enum {
 	CG_R_ADDREFENTITYTOSCENE,
 	CG_GET_ENTITY_TOKEN,
 	CG_R_ADDPOLYTOSCENE,
-// Ridah
+	// Ridah
 	CG_R_ADDPOLYSTOSCENE,
-// done.
+	// done.
 	CG_R_ADDPOLYBUFFERTOSCENE,
 	CG_R_ADDLIGHTTOSCENE,
 
@@ -160,7 +157,7 @@ typedef enum {
 	CG_KEY_GETOVERSTRIKEMODE,
 	CG_KEY_SETOVERSTRIKEMODE,
 
- 	CG_PC_ADD_GLOBAL_DEFINE,
+	CG_PC_ADD_GLOBAL_DEFINE,
 	CG_PC_LOAD_SOURCE,
 	CG_PC_FREE_SOURCE,
 	CG_PC_READ_TOKEN,
@@ -242,7 +239,6 @@ typedef enum {
 	// -bani
 } cgameImport_t;
 
-
 /*
 ==================================================================
 
@@ -253,46 +249,46 @@ functions exported to the main executable
 
 typedef enum {
 	CG_INIT,
-//	void CG_Init( int serverMessageNum, int serverCommandSequence )
-	// called when the level loads or when the renderer is restarted
-	// all media should be registered at this time
-	// cgame will display loading status by calling SCR_Update, which
-	// will call CG_DrawInformation during the loading process
-	// reliableCommandSequence will be 0 on fresh loads, but higher for
-	// demos, tourney restarts, or vid_restarts
+	//	void CG_Init( int serverMessageNum, int serverCommandSequence )
+		// called when the level loads or when the renderer is restarted
+		// all media should be registered at this time
+		// cgame will display loading status by calling SCR_Update, which
+		// will call CG_DrawInformation during the loading process
+		// reliableCommandSequence will be 0 on fresh loads, but higher for
+		// demos, tourney restarts, or vid_restarts
 
 	CG_SHUTDOWN,
-//	void (*CG_Shutdown)( void );
-	// oportunity to flush and close any open files
+	//	void (*CG_Shutdown)( void );
+		// oportunity to flush and close any open files
 
 	CG_CONSOLE_COMMAND,
-//	qboolean (*CG_ConsoleCommand)( void );
-	// a console command has been issued locally that is not recognized by the
-	// main game system.
-	// use Cmd_Argc() / Cmd_Argv() to read the command, return qfalse if the
-	// command is not known to the game
+	//	qboolean (*CG_ConsoleCommand)( void );
+		// a console command has been issued locally that is not recognized by the
+		// main game system.
+		// use Cmd_Argc() / Cmd_Argv() to read the command, return qfalse if the
+		// command is not known to the game
 
 	CG_DRAW_ACTIVE_FRAME,
-//	void (*CG_DrawActiveFrame)( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
-	// Generates and draws a game scene and status information at the given time.
-	// If demoPlayback is set, local movement prediction will not be enabled
+	//	void (*CG_DrawActiveFrame)( int serverTime, stereoFrame_t stereoView, qboolean demoPlayback );
+		// Generates and draws a game scene and status information at the given time.
+		// If demoPlayback is set, local movement prediction will not be enabled
 
 	CG_CROSSHAIR_PLAYER,
-//	int (*CG_CrosshairPlayer)( void );
+	//	int (*CG_CrosshairPlayer)( void );
 
 	CG_LAST_ATTACKER,
-//	int (*CG_LastAttacker)( void );
+	//	int (*CG_LastAttacker)( void );
 
-	CG_KEY_EVENT, 
-//	void	(*CG_KeyEvent)( int key, qboolean down );
+	CG_KEY_EVENT,
+	//	void	(*CG_KeyEvent)( int key, qboolean down );
 
 	CG_MOUSE_EVENT,
-//	void	(*CG_MouseEvent)( int dx, int dy );
+	//	void	(*CG_MouseEvent)( int dx, int dy );
 	CG_EVENT_HANDLING,
-//	void (*CG_EventHandling)(int type, qboolean fForced);
+	//	void (*CG_EventHandling)(int type, qboolean fForced);
 
 	CG_GET_TAG,
-//	qboolean CG_GetTag( int clientNum, char *tagname, orientation_t *or );
+	//	qboolean CG_GetTag( int clientNum, char *tagname, orientation_t *or );
 
 	CG_CHECKEXECKEY,
 
@@ -300,9 +296,8 @@ typedef enum {
 
 	// zinx
 	CG_MESSAGERECEIVED,
-//	void (*CG_MessageReceived)( const char *buf, int buflen, int serverTime );
-	// -zinx
-
+	//	void (*CG_MessageReceived)( const char *buf, int buflen, int serverTime );
+		// -zinx
 } cgameExport_t;
 
 //----------------------------------------------

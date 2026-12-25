@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		be_aas.h
  *
@@ -17,7 +16,7 @@
 #define MAX_STRINGFIELD				80
 #endif
 
-//travel flags
+ //travel flags
 #define TFL_INVALID				0x0000001	//traveling temporary not possible
 #define TFL_WALK				0x0000002	//walking
 #define TFL_CROUCH				0x0000004	//crouching
@@ -133,10 +132,9 @@ typedef struct aas_entityinfo_s
 	int		weapon;			// determines weapon and flash model, etc
 	int		legsAnim;		// mask off ANIM_TOGGLEBIT
 	int		torsoAnim;		// mask off ANIM_TOGGLEBIT
-//	int		weapAnim;		// mask off ANIM_TOGGLEBIT	//----(SA)	added
-//----(SA)	didn't want to comment in as I wasn't sure of any implications of changing this structure.
+	//	int		weapAnim;		// mask off ANIM_TOGGLEBIT	//----(SA)	added
+	//----(SA)	didn't want to comment in as I wasn't sure of any implications of changing this structure.
 } aas_entityinfo_t;
-
 
 //client movement prediction stop events, stop as soon as:
 #define SE_NONE					0
@@ -220,4 +218,3 @@ typedef struct aas_altroutegoal_s
 #endif
 
 #endif
-

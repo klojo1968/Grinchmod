@@ -25,85 +25,85 @@ according to each different scenario.
 */
 
 // action functions need to be declared here so they can be accessed in the scriptAction table
-qboolean Bot_ScriptAction_Print( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetAccumToPlayerCount( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SpawnBot( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_Accum( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_GlobalAccum( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_Wait( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_MoveToMarker( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_Trigger( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_Logging( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_AbortIfWarmup( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetAttribute( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_MountMG42( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetWeapon( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetClass( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetMovementAutonomy( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_FollowLeader( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_Cvar( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_MovementAutonomy( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_ResetScript( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_Print(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetAccumToPlayerCount(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SpawnBot(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_Accum(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_GlobalAccum(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_Wait(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_MoveToMarker(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_Trigger(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_Logging(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_AbortIfWarmup(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetAttribute(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_MountMG42(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetWeapon(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetClass(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetMovementAutonomy(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_FollowLeader(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_Cvar(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_MovementAutonomy(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_ResetScript(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 8/12/2002. Add a script function to set a bot as untargettable
-qboolean Bot_ScriptAction_NoTarget( bot_state_t *bs, char *params ); 
+qboolean Bot_ScriptAction_NoTarget(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 8/15/2002. Allow changing the FOV
-qboolean Bot_ScriptAction_SetFieldOfView( bot_state_t *bs, char *params ); 
+qboolean Bot_ScriptAction_SetFieldOfView(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 8/15/2002. Change the hearing range
-qboolean Bot_ScriptAction_SetHearingRange( bot_state_t *bs, char *params ); 
+qboolean Bot_ScriptAction_SetHearingRange(bot_state_t* bs, char* params);
 
 // Mad Doctor I changes, 8/19/2002. Play a sound right where the player is
-qboolean Bot_ScriptAction_PlaySoundAtPlayer( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_PlaySoundAtPlayer(bot_state_t* bs, char* params);
 
 // xkan, 8/20/2002
-qboolean Bot_ScriptAction_SetCrouch( bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_SetProne( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetCrouch(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_SetProne(bot_state_t* bs, char* params);
 
 // Mad Doc - TDF
-qboolean Bot_ScriptAction_PrintAccum(bot_state_t *bs, char *params );
-qboolean Bot_ScriptAction_PrintGlobalAccum(bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_PrintAccum(bot_state_t* bs, char* params);
+qboolean Bot_ScriptAction_PrintGlobalAccum(bot_state_t* bs, char* params);
 
-qboolean Bot_ScriptAction_SetSpeed(bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetSpeed(bot_state_t* bs, char* params);
 
 // Mad Doc - TDF
-qboolean Bot_ScriptAction_BotDebugging( bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_BotDebugging(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 10/23/2002.  Vision range settings.
-qboolean Bot_ScriptAction_SetVisionRange( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetVisionRange(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 10/23/2002.  Range for "spot & report", not attack.
-qboolean Bot_ScriptAction_SetFarSeeingRange( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetFarSeeingRange(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 10/23/2002.  When an enemy is this close, you can sense them outside FOV.
-qboolean Bot_ScriptAction_SetCloseHearingRange( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetCloseHearingRange(bot_state_t* bs, char* params);
 
 // Mad Doctor I, 11/26/2002.  Set an individual bot's speed
-qboolean Bot_ScriptAction_SetSpeedCoefficient( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetSpeedCoefficient(bot_state_t* bs, char* params);
 
 // xkan, 10/23/2002
-qboolean Bot_ScriptAction_SetFireRate( bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_SetFireRate(bot_state_t* bs, char* params);
 // xkan, 12/19/2002
-qboolean Bot_ScriptAction_SetFireCycleTime( bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_SetFireCycleTime(bot_state_t* bs, char* params);
 
 // TAT 11/16/2002 - Set the selected weapon of the bot - does NOT change which weapons the bot is holding
-qboolean Bot_ScriptAction_SetActiveWeapon(bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_SetActiveWeapon(bot_state_t* bs, char* params);
 
 // Gordon: 31/10/02, give players a centerprint message
-qboolean Bot_ScriptAction_Announce( bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_Announce(bot_state_t* bs, char* params);
 
 // TAT 11/21/2002 - From SP, bot will fire at target for duration
-qboolean Bot_ScriptAction_FireAtTarget(bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_FireAtTarget(bot_state_t* bs, char* params);
 
 // TAT 12/6/2002 - script autonomy is used to determine if bots will break their scripted actions to attack or chase
-qboolean Bot_ScriptAction_SetScriptAutonomy( bot_state_t *bs, char *params );
+qboolean Bot_ScriptAction_SetScriptAutonomy(bot_state_t* bs, char* params);
 
 // TAT 12/14/2002 - Set how much ammo we have for a particular weapon
 //		Doesn't change the current weapon loadout (which weapons we carry)
-qboolean Bot_ScriptAction_SetAmmoAmount(bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_SetAmmoAmount(bot_state_t* bs, char* params);
 
-qboolean Bot_ScriptAction_SetCivilian(bot_state_t *bs, char *params);
+qboolean Bot_ScriptAction_SetCivilian(bot_state_t* bs, char* params);
 
 // these are the actions that each event can call
 static bot_script_stack_action_t botScriptActions[] =
@@ -188,8 +188,8 @@ static bot_script_stack_action_t botScriptActions[] =
 	{NULL,							NULL}
 };
 
-qboolean Bot_EventMatch_StringEqual( bot_script_event_t *event, char *eventParm );
-qboolean Bot_EventMatch_IntInRange( bot_script_event_t *event, char *eventParm );
+qboolean Bot_EventMatch_StringEqual(bot_script_event_t* event, char* eventParm);
+qboolean Bot_EventMatch_IntInRange(bot_script_event_t* event, char* eventParm);
 
 // the list of events that can start an action sequence
 // NOTE!!: only append to this list, DO NOT INSERT!!
@@ -202,7 +202,7 @@ static bot_script_event_define_t	botScriptEvents[] =
 	{"activate",					Bot_EventMatch_StringEqual},	// "param" has just activated us
 	{"objective",					Bot_EventMatch_StringEqual},	// something has occured involving the objective
 	{"respawn",						Bot_EventMatch_StringEqual},	// respawned at "param" spawnpoint
-	{"enemysight",					Bot_EventMatch_StringEqual},	// 
+	{"enemysight",					Bot_EventMatch_StringEqual},	//
 	{"revived",						NULL},							// bot was revived by a comrade
 
 	{NULL,							NULL}
@@ -222,17 +222,16 @@ static int numScriptCharacters = 0;
 
 bot_script_global_data_t botCharacterScriptData[MAX_BOT_SCRIPT_CHARACTERS];
 
-
 /*
 ===============
 Bot_FindSriptGlobalData
 ===============
 */
-int Bot_FindSriptGlobalData( bot_script_data_t *data ) {
+int Bot_FindSriptGlobalData(bot_script_data_t* data) {
 	int i;
 
-	for( i = 0; i < numScriptCharacters; i++ ) {
-		if( botCharacterScriptData[i].data == data )
+	for (i = 0; i < numScriptCharacters; i++) {
+		if (botCharacterScriptData[i].data == data)
 			return i;
 	}
 
@@ -244,9 +243,9 @@ int Bot_FindSriptGlobalData( bot_script_data_t *data ) {
 Bot_EventMatch_StringEqual
 ===============
 */
-qboolean Bot_EventMatch_StringEqual( bot_script_event_t *event, char *eventParm )
+qboolean Bot_EventMatch_StringEqual(bot_script_event_t* event, char* eventParm)
 {
-	if (!event->params || !event->params[0] || (eventParm && !Q_stricmp( event->params, eventParm )))
+	if (!event->params || !event->params[0] || (eventParm && !Q_stricmp(event->params, eventParm)))
 		return qtrue;
 	else
 		return qfalse;
@@ -257,19 +256,19 @@ qboolean Bot_EventMatch_StringEqual( bot_script_event_t *event, char *eventParm 
 Bot_EventMatch_IntInRange
 ===============
 */
-qboolean Bot_EventMatch_IntInRange( bot_script_event_t *event, char *eventParm )
+qboolean Bot_EventMatch_IntInRange(bot_script_event_t* event, char* eventParm)
 {
-	char *pString, *token;
+	char* pString, * token;
 	int	int1, int2, eInt;
 
 	// get the cast name
 	pString = eventParm;
-	token = COM_ParseExt( &pString, qfalse );
-	int1 = atoi( token );
-	token = COM_ParseExt( &pString, qfalse );
-	int2 = atoi( token );
+	token = COM_ParseExt(&pString, qfalse);
+	int1 = atoi(token);
+	token = COM_ParseExt(&pString, qfalse);
+	int2 = atoi(token);
 
-	eInt = atoi( event->params );
+	eInt = atoi(event->params);
 
 	if (eventParm && eInt > int1 && eInt <= int2)
 		return qtrue;
@@ -282,13 +281,13 @@ qboolean Bot_EventMatch_IntInRange( bot_script_event_t *event, char *eventParm )
 Bot_EventForString
 ===============
 */
-int Bot_EventForString( char *string )
+int Bot_EventForString(char* string)
 {
 	int i;
 
-	for (i=0; botScriptEvents[i].eventStr; i++)
+	for (i = 0; botScriptEvents[i].eventStr; i++)
 	{
-		if (!Q_stricmp( string, botScriptEvents[i].eventStr ))
+		if (!Q_stricmp(string, botScriptEvents[i].eventStr))
 			return i;
 	}
 
@@ -300,14 +299,14 @@ int Bot_EventForString( char *string )
 Bot_ActionForString
 ===============
 */
-bot_script_stack_action_t *Bot_ActionForString( char *string )
+bot_script_stack_action_t* Bot_ActionForString(char* string)
 {
 	int i;
 
-	for (i=0; botScriptActions[i].actionString; i++)
+	for (i = 0; botScriptActions[i].actionString; i++)
 	{
-		if (!Q_stricmp( string, botScriptActions[i].actionString )) {
-			if (!Q_stricmp( string, "foundsecret" )) {
+		if (!Q_stricmp(string, botScriptActions[i].actionString)) {
+			if (!Q_stricmp(string, "foundsecret")) {
 				numSecrets++;
 			}
 			return &botScriptActions[i];
@@ -326,42 +325,42 @@ Bot_ScriptLoad
   Loads the script for the current level into the buffer
 =============
 */
-void Bot_ScriptLoad( void )
+void Bot_ScriptLoad(void)
 {
-/*
-	char			filename[MAX_QPATH];
-	vmCvar_t		mapname;
-	fileHandle_t	f;
-	int				len;
+	/*
+		char			filename[MAX_QPATH];
+		vmCvar_t		mapname;
+		fileHandle_t	f;
+		int				len;
 
-	level.botScriptBuffer = NULL;
+		level.botScriptBuffer = NULL;
 
-	trap_Cvar_VariableStringBuffer( "bot_scriptName", filename, sizeof(filename) );
-	if (strlen( filename ) > 0) {
-		trap_Cvar_Register( &mapname, "bot_scriptName", "", CVAR_ROM );
-	} else {
-		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM );
-	}
-	Q_strncpyz( filename, "maps/", sizeof(filename) );
-	Q_strcat( filename, sizeof(filename), mapname.string );
-	Q_strcat( filename, sizeof(filename), ".botscript" );
+		trap_Cvar_VariableStringBuffer( "bot_scriptName", filename, sizeof(filename) );
+		if (strlen( filename ) > 0) {
+			trap_Cvar_Register( &mapname, "bot_scriptName", "", CVAR_ROM );
+		} else {
+			trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM );
+		}
+		Q_strncpyz( filename, "maps/", sizeof(filename) );
+		Q_strcat( filename, sizeof(filename), mapname.string );
+		Q_strcat( filename, sizeof(filename), ".botscript" );
 
-	len = trap_FS_FOpenFile( filename, &f, FS_READ );
+		len = trap_FS_FOpenFile( filename, &f, FS_READ );
 
-	// make sure we clear out the temporary scriptname
-	trap_Cvar_Set( "bot_scriptName", "" );
+		// make sure we clear out the temporary scriptname
+		trap_Cvar_Set( "bot_scriptName", "" );
 
-	if (len < 0)
-		return;
+		if (len < 0)
+			return;
 
-	level.botScriptBuffer = G_Alloc( len );
-	trap_FS_Read( level.botScriptBuffer, len, f );
+		level.botScriptBuffer = G_Alloc( len );
+		trap_FS_Read( level.botScriptBuffer, len, f );
 
-	trap_FS_FCloseFile( f );
+		trap_FS_FCloseFile( f );
 
-	// now parse the data for each of the characters
-	Bot_ScriptParseAllCharacters();
-*/
+		// now parse the data for each of the characters
+		Bot_ScriptParseAllCharacters();
+	*/
 	Bot_ScriptParseAllCharacters();
 	return;
 }
@@ -373,9 +372,9 @@ Bot_ScriptParseAllCharacters
 */
 void Bot_ScriptParseAllCharacters()
 {
-	char		*pScript;
-	char		*token;
-	bot_script_global_data_t *bsd;
+	char* pScript;
+	char* token;
+	bot_script_global_data_t* bsd;
 	char		params[MAX_TOKEN_CHARS];
 
 	if (!level.scriptEntity)
@@ -384,64 +383,64 @@ void Bot_ScriptParseAllCharacters()
 	pScript = level.scriptEntity;
 	COM_BeginParseSession("Bot_ScriptParse");
 	numScriptCharacters = 0;
-	memset( botCharacterScriptData, 0, sizeof(botCharacterScriptData) );
+	memset(botCharacterScriptData, 0, sizeof(botCharacterScriptData));
 
 	while (1)
 	{
-		token = COM_Parse( &pScript );
+		token = COM_Parse(&pScript);
 		// we are expecting a name here
-		if ( !token[0] ) {
+		if (!token[0]) {
 			// end of script
 			break;
 		}
-		if ( token[0] == '{' || token[0] == '}' ) {
-			G_Error( "Bot_ScriptParse(), Error (line %d): entry identifier expected, '%s' found.\n", 1 + COM_GetCurrentParseLine(), token );
+		if (token[0] == '{' || token[0] == '}') {
+			G_Error("Bot_ScriptParse(), Error (line %d): entry identifier expected, '%s' found.\n", 1 + COM_GetCurrentParseLine(), token);
 		}
 		// is this a bot?
-		if (Q_stricmp( token, "BOT" ) != 0) {
+		if (Q_stricmp(token, "BOT") != 0) {
 			// not a bot, skip this whole entry
-			SkipRestOfLine ( &pScript );
+			SkipRestOfLine(&pScript);
 			// skip this section
-			SkipBracedSection( &pScript );
+			SkipBracedSection(&pScript);
 			//
 			continue;
 		}
 		// this is the name
 		if (numScriptCharacters == MAX_BOT_SCRIPT_CHARACTERS) {
-			G_Error( "Bot_ScriptParse(), Error (line %d): MAX_BOT_SCRIPT_CHARACTERS exceeded (%i), too many bot script characters\n", 1 + COM_GetCurrentParseLine(), MAX_BOT_SCRIPT_CHARACTERS );
+			G_Error("Bot_ScriptParse(), Error (line %d): MAX_BOT_SCRIPT_CHARACTERS exceeded (%i), too many bot script characters\n", 1 + COM_GetCurrentParseLine(), MAX_BOT_SCRIPT_CHARACTERS);
 			break;
 		}
 		bsd = &botCharacterScriptData[numScriptCharacters++];
 		bsd->lineNum = 1 + COM_GetCurrentParseLine();
 		// read the name
-		token = COM_Parse( &pScript );
+		token = COM_Parse(&pScript);
 		// we are expecting a name here
-		if ( !token[0]) {
-			G_Error( "Bot_ScriptParse(), Error (line %d): name expected, end of line found.\n", 1 + COM_GetCurrentParseLine() );
+		if (!token[0]) {
+			G_Error("Bot_ScriptParse(), Error (line %d): name expected, end of line found.\n", 1 + COM_GetCurrentParseLine());
 		}
-		if ( token[0] == '{' || token[0] == '}' ) {
-			G_Error( "Bot_ScriptParse(), Error (line %d): name expected, '%s' found.\n", 1 + COM_GetCurrentParseLine(), token );
+		if (token[0] == '{' || token[0] == '}') {
+			G_Error("Bot_ScriptParse(), Error (line %d): name expected, '%s' found.\n", 1 + COM_GetCurrentParseLine(), token);
 		}
 		// allocate the name
-		bsd->name = G_Alloc( strlen(token)+1 );
-		Q_strncpyz( bsd->name, token, strlen(token)+1 );
+		bsd->name = G_Alloc(strlen(token) + 1);
+		Q_strncpyz(bsd->name, token, strlen(token) + 1);
 		// read the params
-		memset( params, 0, sizeof(params) );
-		while ((token = COM_ParseExt( &pScript, qfalse )) && token[0]) {
+		memset(params, 0, sizeof(params));
+		while ((token = COM_ParseExt(&pScript, qfalse)) && token[0]) {
 			if (strlen(params) + strlen(token) >= sizeof(params)) {
-				G_Error( "Bot_ScriptParse(), Error (line %d): parameters exceed maximum size\n", 1 + COM_GetCurrentParseLine() );
+				G_Error("Bot_ScriptParse(), Error (line %d): parameters exceed maximum size\n", 1 + COM_GetCurrentParseLine());
 			}
-			if (strlen(params) > 0) Q_strcat( params, sizeof(params), " " );
-			Q_strcat( params, sizeof(params), token );
+			if (strlen(params) > 0) Q_strcat(params, sizeof(params), " ");
+			Q_strcat(params, sizeof(params), token);
 		}
 		// allocate the params
-		bsd->params = G_Alloc( strlen(params)+1 );
-		Q_strncpyz( bsd->params, params, strlen(params)+1 );
+		bsd->params = G_Alloc(strlen(params) + 1);
+		Q_strncpyz(bsd->params, params, strlen(params) + 1);
 		// allocate memory for this character script
-		bsd->data = G_Alloc( sizeof(bot_script_data_t) );
-		memset( bsd->data, 0, sizeof(bot_script_data_t) );
+		bsd->data = G_Alloc(sizeof(bot_script_data_t));
+		memset(bsd->data, 0, sizeof(bot_script_data_t));
 		// now parse the script data for this character
-		Bot_ScriptParse( bsd->data, &pScript );
+		Bot_ScriptParse(bsd->data, &pScript);
 	}
 }
 
@@ -452,20 +451,20 @@ Bot_ScriptParse
   Parses the script for the given character
 ==============
 */
-void Bot_ScriptParse( bot_script_data_t *bsd, char **text )
+void Bot_ScriptParse(bot_script_data_t* bsd, char** text)
 {
-	char		*token;
+	char* token;
 	qboolean	inScript;
 	int			eventNum;
 	bot_script_event_t	events[BOT_MAX_SCRIPT_EVENTS];
 	int			numEventItems;
-	bot_script_event_t *curEvent;
+	bot_script_event_t* curEvent;
 	char		params[512];
 	//
 	bot_script_stack_item_t		items[BOT_MAX_SCRIPT_ITEMS];
 	int			numItems;
 	//
-	bot_script_stack_action_t	*action;
+	bot_script_stack_action_t* action;
 	int			i;
 	int			bracketLevel;
 	int			strPoolCount;
@@ -477,129 +476,129 @@ void Bot_ScriptParse( bot_script_data_t *bsd, char **text )
 	numItems = 0;
 	strPoolCount = 0;
 
-	memset( events, 0, sizeof(events) );
-	memset( items, 0, sizeof(items) );
+	memset(events, 0, sizeof(events));
+	memset(items, 0, sizeof(items));
 
 	while (1)
 	{
-		token = COM_Parse( text );
+		token = COM_Parse(text);
 
-		if ( !token[0] )
+		if (!token[0])
 		{
 			break;
 		}
 
 		// end of script
-		if ( token[0] == '}' )
+		if (token[0] == '}')
 		{
 			bracketLevel--;
-			if ( !bracketLevel )
+			if (!bracketLevel)
 			{	// we have already parsed the given bot, so get out of here
 				break;
 			}
-			if ( bracketLevel < 0 ) {
-				G_Error( "Bot_ScriptParse(), Error (line %d): '%s' found, name expected\n", 1 + COM_GetCurrentParseLine(), token );
+			if (bracketLevel < 0) {
+				G_Error("Bot_ScriptParse(), Error (line %d): '%s' found, name expected\n", 1 + COM_GetCurrentParseLine(), token);
 			}
 		}
-		else if ( token[0] == '{' )
+		else if (token[0] == '{')
 		{
 			bracketLevel++;
-			if ( bracketLevel > 1 ) {
-				G_Error( "Bot_ScriptParse(), Error (line %d): '%s' found, event name expected\n", 1 + COM_GetCurrentParseLine(), token );
+			if (bracketLevel > 1) {
+				G_Error("Bot_ScriptParse(), Error (line %d): '%s' found, event name expected\n", 1 + COM_GetCurrentParseLine(), token);
 			}
 		}
-		else if ( bracketLevel == 1 )
+		else if (bracketLevel == 1)
 		{
-			eventNum = Bot_EventForString( token );
+			eventNum = Bot_EventForString(token);
 			if (eventNum < 0)
 			{
-				G_Error( "Bot_ScriptParse(), Error (line %d): unknown event: %s.\n", 1 + COM_GetCurrentParseLine(), token );
+				G_Error("Bot_ScriptParse(), Error (line %d): unknown event: %s.\n", 1 + COM_GetCurrentParseLine(), token);
 			}
 			if (numEventItems >= BOT_MAX_SCRIPT_EVENTS)
 			{
-				G_Error( "Bot_ScriptParse(), Error (line %d): BOT_MAX_SCRIPT_EVENTS reached (%d)\n", 1 + COM_GetCurrentParseLine(), BOT_MAX_SCRIPT_EVENTS );
+				G_Error("Bot_ScriptParse(), Error (line %d): BOT_MAX_SCRIPT_EVENTS reached (%d)\n", 1 + COM_GetCurrentParseLine(), BOT_MAX_SCRIPT_EVENTS);
 			}
 
 			curEvent = &events[numEventItems];
 			curEvent->eventNum = eventNum;
 			curEvent->stack.startIndex = numItems;
-			memset( params, 0, sizeof(params) );
+			memset(params, 0, sizeof(params));
 
 			curEvent->lineNum = 1 + COM_GetCurrentParseLine();
 			curEvent->text = *text - strlen(token);
 
 			// parse any event params before the start of this event's actions
-			while ((token = COM_Parse( text )) && (token[0] != '{'))
+			while ((token = COM_Parse(text)) && (token[0] != '{'))
 			{
 				if (!token[0])
 				{
-					G_Error( "Bot_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", 1 + COM_GetCurrentParseLine() );
+					G_Error("Bot_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", 1 + COM_GetCurrentParseLine());
 				}
 
-				if (strlen( params ))	// add a space between each param
-					Q_strcat( params, sizeof(params), " " );
-				Q_strcat( params, sizeof(params), token );
+				if (strlen(params))	// add a space between each param
+					Q_strcat(params, sizeof(params), " ");
+				Q_strcat(params, sizeof(params), token);
 			}
 
-			if (strlen( params ))
+			if (strlen(params))
 			{	// copy the params into the event
 				curEvent->params = &bsd->stringPool[strPoolCount];
-				Q_strncpyz( curEvent->params, params, BOT_SIZE_STRING_POOL - strPoolCount );
-				if ((strPoolCount += strlen( params ) + 1) >= BOT_SIZE_STRING_POOL) {
-					G_Error( "Bot_ScriptParse(), Error (line %d): string pool size exceeded (MAX = %i)\n", 1 + COM_GetCurrentParseLine(), BOT_SIZE_STRING_POOL );
+				Q_strncpyz(curEvent->params, params, BOT_SIZE_STRING_POOL - strPoolCount);
+				if ((strPoolCount += strlen(params) + 1) >= BOT_SIZE_STRING_POOL) {
+					G_Error("Bot_ScriptParse(), Error (line %d): string pool size exceeded (MAX = %i)\n", 1 + COM_GetCurrentParseLine(), BOT_SIZE_STRING_POOL);
 				}
 			}
 
 			// parse the actions for this event
-			while ((token = COM_Parse( text )) && (token[0] != '}'))
+			while ((token = COM_Parse(text)) && (token[0] != '}'))
 			{
 				if (!token[0])
 				{
-					G_Error( "Bot_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", 1 + COM_GetCurrentParseLine() );
+					G_Error("Bot_ScriptParse(), Error (line %d): '}' expected, end of script found.\n", 1 + COM_GetCurrentParseLine());
 				}
 
-				action = Bot_ActionForString( token );
+				action = Bot_ActionForString(token);
 				if (!action)
 				{
-					G_Error( "Bot_ScriptParse(), Error (line %d): unknown action: %s.\n", 1 + COM_GetCurrentParseLine(), token );
+					G_Error("Bot_ScriptParse(), Error (line %d): unknown action: %s.\n", 1 + COM_GetCurrentParseLine(), token);
 				}
 
 				items[numItems].action = action;
 				items[numItems].lineNum = 1 + COM_GetCurrentParseLine();
 				items[numItems].text = *text - strlen(token);
 
-				memset( params, 0, sizeof(params) );
-				token = COM_ParseExt( text, qfalse );
-				for (i=0; token[0]; i++)
+				memset(params, 0, sizeof(params));
+				token = COM_ParseExt(text, qfalse);
+				for (i = 0; token[0]; i++)
 				{
-					if (strlen( params )) {	// add a space between each param
-						Q_strcat( params, sizeof(params), " " );
+					if (strlen(params)) {	// add a space between each param
+						Q_strcat(params, sizeof(params), " ");
 					}
 
 					// Special case: playsound's need to be cached on startup to prevent in-game pauses
-					if(i==0) {
-						if( !Q_stricmp(action->actionString, "playsound")) {
+					if (i == 0) {
+						if (!Q_stricmp(action->actionString, "playsound")) {
 							G_SoundIndex(token);
 						}
 					}
 
-					if (strrchr(token,' '))	// need to wrap this param in quotes since it has more than one word
-						Q_strcat( params, sizeof(params), "\"" );
+					if (strrchr(token, ' '))	// need to wrap this param in quotes since it has more than one word
+						Q_strcat(params, sizeof(params), "\"");
 
-					Q_strcat( params, sizeof(params), token );
+					Q_strcat(params, sizeof(params), token);
 
-					if (strrchr(token,' '))	// need to wrap this param in quotes since it has more than one word
-						Q_strcat( params, sizeof(params), "\"" );
+					if (strrchr(token, ' '))	// need to wrap this param in quotes since it has more than one word
+						Q_strcat(params, sizeof(params), "\"");
 
-					token = COM_ParseExt( text, qfalse );
+					token = COM_ParseExt(text, qfalse);
 				}
 
-				if (strlen( params ))
+				if (strlen(params))
 				{	// copy the params into the event
 					items[numItems].params = &bsd->stringPool[strPoolCount];
-					Q_strncpyz( items[numItems].params, params, BOT_SIZE_STRING_POOL - strPoolCount );
-					if ((strPoolCount += strlen( params ) + 1) >= BOT_SIZE_STRING_POOL) {
-						G_Error( "Bot_ScriptParse(), Error (line %d): string pool size exceeded (MAX = %i)\n", 1 + COM_GetCurrentParseLine(), BOT_SIZE_STRING_POOL );
+					Q_strncpyz(items[numItems].params, params, BOT_SIZE_STRING_POOL - strPoolCount);
+					if ((strPoolCount += strlen(params) + 1) >= BOT_SIZE_STRING_POOL) {
+						G_Error("Bot_ScriptParse(), Error (line %d): string pool size exceeded (MAX = %i)\n", 1 + COM_GetCurrentParseLine(), BOT_SIZE_STRING_POOL);
 					}
 				}
 
@@ -608,24 +607,24 @@ void Bot_ScriptParse( bot_script_data_t *bsd, char **text )
 
 				if (numItems >= BOT_MAX_SCRIPT_ITEMS)
 				{
-					G_Error( "Bot_ScriptParse(), Error (line %d): script exceeded BOT_MAX_SCRIPT_ITEMS (%d)\n", 1 + COM_GetCurrentParseLine(), BOT_MAX_SCRIPT_ITEMS );
+					G_Error("Bot_ScriptParse(), Error (line %d): script exceeded BOT_MAX_SCRIPT_ITEMS (%d)\n", 1 + COM_GetCurrentParseLine(), BOT_MAX_SCRIPT_ITEMS);
 				}
 			}
 
 			numEventItems++;
-		} else {
-				G_Error( "Bot_ScriptParse(), Error (line %d): '%s' found, '{' expected\n", 1 + COM_GetCurrentParseLine(), token );
+		}
+		else {
+			G_Error("Bot_ScriptParse(), Error (line %d): '%s' found, '{' expected\n", 1 + COM_GetCurrentParseLine(), token);
 		}
 	}
 
 	// alloc and copy the events into the structure for this bot
 	if (numEventItems > 0)
 	{
-		memcpy( bsd->events, events, sizeof(bot_script_event_t) * numEventItems );
+		memcpy(bsd->events, events, sizeof(bot_script_event_t) * numEventItems);
 		bsd->numEvents = numEventItems;
-		memcpy( bsd->items, items, sizeof(bot_script_stack_item_t) * numItems );
+		memcpy(bsd->items, items, sizeof(bot_script_stack_item_t) * numItems);
 	}
-
 }
 
 /*
@@ -633,17 +632,17 @@ void Bot_ScriptParse( bot_script_data_t *bsd, char **text )
 Bot_ScriptInitBot
 ================
 */
-qboolean Bot_ScriptInitBot( int entnum )
+qboolean Bot_ScriptInitBot(int entnum)
 {
-	gentity_t *ent, *trav;
-	bot_state_t *bs;
+	gentity_t* ent, * trav;
+	bot_state_t* bs;
 	char	userinfo[MAX_INFO_STRING];
-	bot_script_global_data_t *bsgd;
-	char	*token, *p, *pBackup;
+	bot_script_global_data_t* bsgd;
+	char* token, * p, * pBackup;
 	int		i, val = 0;
 	int		weapons[2];
-	gitem_t	*item=NULL;
-	char	*name;
+	gitem_t* item = NULL;
+	char* name;
 	//
 	bs = &botstates[entnum];
 	if (!bs->inuse) return qfalse;
@@ -652,118 +651,124 @@ qboolean Bot_ScriptInitBot( int entnum )
 	bs->script.status.eventIndex = -1;
 	bs->script.data = NULL;
 	//
-	ent = BotGetEntity( bs->entitynum );
-	trap_GetUserinfo( bs->entitynum, userinfo, sizeof(userinfo) );
-	name = Info_ValueForKey( userinfo, "scriptName" );
+	ent = BotGetEntity(bs->entitynum);
+	trap_GetUserinfo(bs->entitynum, userinfo, sizeof(userinfo));
+	name = Info_ValueForKey(userinfo, "scriptName");
 	if (!name || !name[0])
 		return qfalse;
 
 	// find the script data for this bot
 	bsgd = botCharacterScriptData;
-	for (i=0; i<numScriptCharacters; i++, bsgd++) {
-		if (Q_stricmp( name, bsgd->name ) != 0) continue;
+	for (i = 0; i < numScriptCharacters; i++, bsgd++) {
+		if (Q_stricmp(name, bsgd->name) != 0) continue;
 		// check params
 		p = bsgd->params;
 		//
 		// eliminate them with each condition not met
 		while (qtrue) {
-			token = COM_ParseExt( &p, qfalse );
+			token = COM_ParseExt(&p, qfalse);
 			if (!token || !token[0]) {
 				// we're done, we found a match
 				break;
 			}
 			//
 			if (token[0] != '/') {
-				G_Error( "BotScript, line %i: condition identifier expected, '%s' found\n", bsgd->lineNum, token );
+				G_Error("BotScript, line %i: condition identifier expected, '%s' found\n", bsgd->lineNum, token);
 			}
 			//
-			if (!Q_stricmp( token, "/team" )) {
-				token = COM_ParseExt( &p, qfalse );
+			if (!Q_stricmp(token, "/team")) {
+				token = COM_ParseExt(&p, qfalse);
 				if (!token || !token[0] || token[0] == '/') {
-					G_Error( "BotScript, line %i: unexpected end of /team parameter", bsgd->lineNum );
+					G_Error("BotScript, line %i: unexpected end of /team parameter", bsgd->lineNum);
 				}
 				//
-				if (!Q_stricmp( token, "axis" )) {
+				if (!Q_stricmp(token, "axis")) {
 					val = TEAM_AXIS;
-				} else if (!Q_stricmp( token, "allies" )) {
+				}
+				else if (!Q_stricmp(token, "allies")) {
 					val = TEAM_ALLIES;
-				} else {
-					G_Error( "BotScript, line %i: unknown team \"%s\"", bsgd->lineNum, token );
+				}
+				else {
+					G_Error("BotScript, line %i: unknown team \"%s\"", bsgd->lineNum, token);
 				}
 				// eliminate player
 				if (bs->mpTeam != val) {
 					break;
 				}
-			} else
-			//
-			if (!Q_stricmp( token, "/class" )) {
-				token = COM_ParseExt( &p, qfalse );
-				if (!token || !token[0] || token[0] == '/') {
-					G_Error( "BotScript, line %i: unexpected end of /class parameter", bsgd->lineNum );
-				}
+			}
+			else
 				//
-				val = Team_ClassForString( token );
-				if (val < 0) {
-					G_Error( "BotScript, line %i: unknown class \"%s\"", bsgd->lineNum, token );
-				}
-				if (bs->mpClass != val) {
-					break;
-				}
-			} else
-			//
-			if (!Q_stricmp( token, "/weapon" )) {
-				memset( weapons, 0, sizeof(weapons) );
-				// for each weapon
-				while (qtrue) {
-					// read the weapon
-					token = COM_ParseExt( &p, qfalse );
+				if (!Q_stricmp(token, "/class")) {
+					token = COM_ParseExt(&p, qfalse);
 					if (!token || !token[0] || token[0] == '/') {
-						G_Error( "BotScript, line %i: unexpected end of /weapon parameter", bsgd->lineNum );
+						G_Error("BotScript, line %i: unexpected end of /class parameter", bsgd->lineNum);
 					}
 					//
-					if ((item = BG_FindItem( token ))) {
-						if (!item->giTag) {
-							G_Error( "BotScript, line %i: unknown weapon \"%s\"", bsgd->lineNum, token );
-						}
-						COM_BitSet( weapons, item->giTag );
-					} else {
-						G_Error( "BotScript, line %i: unknown weapon \"%s\"", bsgd->lineNum, token );
+					val = Team_ClassForString(token);
+					if (val < 0) {
+						G_Error("BotScript, line %i: unknown class \"%s\"", bsgd->lineNum, token);
 					}
-					//
-					pBackup = p;
-					token = COM_ParseExt( &p, qfalse );
-					if (Q_stricmp( token, "or" ) != 0) {
-						// not OR, so drop out of here
-						p = pBackup;
+					if (bs->mpClass != val) {
 						break;
 					}
 				}
-				if (!(ent->client->ps.weapons[0] & weapons[0]) && !(ent->client->ps.weapons[1] & weapons[1])) {
-					break;
-				}
-			} else
-			//
-			if (!Q_stricmp( token, "/within_range" )) {
-				// targetname
-				token = COM_ParseExt( &p, qfalse );
-				if (!token || !token[0] || token[0] == '/') {
-					G_Error( "BotScript, line %i: unexpected end of /within_range parameter", bsgd->lineNum );
-				}
-				trav = G_FindByTargetname( NULL, token );
-				if (!trav) {
-					G_Error( "BotScript, line %i: unknown spawn point \"%s\"", bsgd->lineNum, token );
-				}
-				// range
-				token = COM_ParseExt( &p, qfalse );
-				if (!token || !token[0] || token[0] == '/') {
-					G_Error( "BotScript, line %i: range expected, not found", bsgd->lineNum );
-				}
-				//
-				// eliminate players
-				if (VectorDistanceSquared( ent->r.currentOrigin, trav->s.origin ) > SQR(atof(token))) {
-					break;
-				}
-			}
+				else
+					//
+					if (!Q_stricmp(token, "/weapon")) {
+						memset(weapons, 0, sizeof(weapons));
+						// for each weapon
+						while (qtrue) {
+							// read the weapon
+							token = COM_ParseExt(&p, qfalse);
+							if (!token || !token[0] || token[0] == '/') {
+								G_Error("BotScript, line %i: unexpected end of /weapon parameter", bsgd->lineNum);
+							}
+							//
+							if ((item = BG_FindItem(token))) {
+								if (!item->giTag) {
+									G_Error("BotScript, line %i: unknown weapon \"%s\"", bsgd->lineNum, token);
+								}
+								COM_BitSet(weapons, item->giTag);
+							}
+							else {
+								G_Error("BotScript, line %i: unknown weapon \"%s\"", bsgd->lineNum, token);
+							}
+							//
+							pBackup = p;
+							token = COM_ParseExt(&p, qfalse);
+							if (Q_stricmp(token, "or") != 0) {
+								// not OR, so drop out of here
+								p = pBackup;
+								break;
+							}
+						}
+						if (!(ent->client->ps.weapons[0] & weapons[0]) && !(ent->client->ps.weapons[1] & weapons[1])) {
+							break;
+						}
+					}
+					else
+						//
+						if (!Q_stricmp(token, "/within_range")) {
+							// targetname
+							token = COM_ParseExt(&p, qfalse);
+							if (!token || !token[0] || token[0] == '/') {
+								G_Error("BotScript, line %i: unexpected end of /within_range parameter", bsgd->lineNum);
+							}
+							trav = G_FindByTargetname(NULL, token);
+							if (!trav) {
+								G_Error("BotScript, line %i: unknown spawn point \"%s\"", bsgd->lineNum, token);
+							}
+							// range
+							token = COM_ParseExt(&p, qfalse);
+							if (!token || !token[0] || token[0] == '/') {
+								G_Error("BotScript, line %i: range expected, not found", bsgd->lineNum);
+							}
+							//
+							// eliminate players
+							if (VectorDistanceSquared(ent->r.currentOrigin, trav->s.origin) > SQR(atof(token))) {
+								break;
+							}
+						}
 		}
 		//
 		// if there is a NOT a valid token waiting, then we passed all checks
@@ -772,7 +777,7 @@ qboolean Bot_ScriptInitBot( int entnum )
 		}
 	}
 	//
-	if (i<numScriptCharacters) {
+	if (i < numScriptCharacters) {
 		// we found a script for this character
 		bs->script.data = bsgd->data;
 		return qtrue;
@@ -786,17 +791,17 @@ qboolean Bot_ScriptInitBot( int entnum )
 Bot_LineText
 ================
 */
-char *Bot_LineText( char *text )
+char* Bot_LineText(char* text)
 {
 	static char lineText[MAX_TOKEN_CHARS];
 	int len;
 	//
-	len = strstr( text, "\n" ) - text;
+	len = strstr(text, "\n") - text;
 	if (len <= 0) return "";
-	if (len >= sizeof(lineText)-1) G_Error( "Bot_LineText: max line length exceed (%i)", (int)sizeof(lineText) );
+	if (len >= sizeof(lineText) - 1) G_Error("Bot_LineText: max line length exceed (%i)", (int)sizeof(lineText));
 	//
-	memset( lineText, 0, sizeof(lineText) );
-	Q_strncpyz( lineText, text, len );
+	memset(lineText, 0, sizeof(lineText));
+	Q_strncpyz(lineText, text, len);
 	//
 	return lineText;
 }
@@ -806,7 +811,7 @@ char *Bot_LineText( char *text )
 Bot_ScriptChange
 ================
 */
-void Bot_ScriptChange( bot_state_t *bs, int newScriptNum )
+void Bot_ScriptChange(bot_state_t* bs, int newScriptNum)
 {
 	bot_script_status_t statusBackup;
 
@@ -824,25 +829,26 @@ void Bot_ScriptChange( bot_state_t *bs, int newScriptNum )
 	// first call
 	bs->script.flags |= BSFL_FIRST_CALL;
 
-	Bot_ScriptLog_Entry( bs, qfalse, Bot_LineText( bs->script.data->events[bs->script.status.eventIndex].text ), "** NEW EVENT **\r\n" );
+	Bot_ScriptLog_Entry(bs, qfalse, Bot_LineText(bs->script.data->events[bs->script.status.eventIndex].text), "** NEW EVENT **\r\n");
 
 	// try and run the script, if it doesn't finish, then abort the current script (discard backup)
-	if (Bot_ScriptRun( bs, qtrue )) {
+	if (Bot_ScriptRun(bs, qtrue)) {
 		// completed successfully
-		bs->script.status.stackHead				= statusBackup.stackHead;
-		bs->script.status.stackChangeTime		= statusBackup.stackChangeTime;
-		bs->script.status.eventIndex			= statusBackup.eventIndex;
-		bs->script.status.id					= statusBackup.id;
+		bs->script.status.stackHead = statusBackup.stackHead;
+		bs->script.status.stackChangeTime = statusBackup.stackChangeTime;
+		bs->script.status.eventIndex = statusBackup.eventIndex;
+		bs->script.status.id = statusBackup.id;
 		//
-		bs->script.flags						&= ~BSFL_FIRST_CALL;
+		bs->script.flags &= ~BSFL_FIRST_CALL;
 		// returned to previous event
 		if (statusBackup.eventIndex > -1) {
-			Bot_ScriptLog_Entry( bs, qfalse, Bot_LineText( bs->script.data->events[statusBackup.eventIndex].text ), "**RESUMED**\r\n" );
+			Bot_ScriptLog_Entry(bs, qfalse, Bot_LineText(bs->script.data->events[statusBackup.eventIndex].text), "**RESUMED**\r\n");
 		}
-	} else {
+	}
+	else {
 		// still running, previous script is terminated
 		if (statusBackup.eventIndex > -1 && statusBackup.eventIndex != bs->script.status.eventIndex) {
-			Bot_ScriptLog_Entry( bs, qfalse, Bot_LineText( bs->script.data->events[statusBackup.eventIndex].text ), "**TERMINATED**\r\n" );
+			Bot_ScriptLog_Entry(bs, qfalse, Bot_LineText(bs->script.data->events[statusBackup.eventIndex].text), "**TERMINATED**\r\n");
 		}
 	}
 }
@@ -854,13 +860,13 @@ Bot_ScriptEvent
   An event has occured, for which a script may exist
 ================
 */
-void Bot_ScriptEvent( int entityNum, char *eventStr, char *params )
+void Bot_ScriptEvent(int entityNum, char* eventStr, char* params)
 {
 	int i, eventNum;
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	if (entityNum < 0 || entityNum >= MAX_CLIENTS) {
-		G_Error( "Bot_ScriptEvent: entityNum out of range (%i)", entityNum );
+		G_Error("Bot_ScriptEvent: entityNum out of range (%i)", entityNum);
 	}
 
 	bs = &botstates[entityNum];
@@ -870,40 +876,40 @@ void Bot_ScriptEvent( int entityNum, char *eventStr, char *params )
 	eventNum = -1;
 
 	// find out which event this is
-	for (i=0; botScriptEvents[i].eventStr; i++)
+	for (i = 0; botScriptEvents[i].eventStr; i++)
 	{
-		if (!Q_stricmp( eventStr, botScriptEvents[i].eventStr ))
+		if (!Q_stricmp(eventStr, botScriptEvents[i].eventStr))
 		{	// match found
 			eventNum = i;
 			break;
 		}
 	}
-	
+
 	//
 	// show debugging info
 	if (g_scriptDebug.integer) {
-		if( g_entities[entityNum].scriptName )
-			G_Printf( "%i : (%s) GScript event: %s %s\n", level.time, g_entities[entityNum].scriptName, eventStr, params ? params : "" );
+		if (g_entities[entityNum].scriptName)
+			G_Printf("%i : (%s) GScript event: %s %s\n", level.time, g_entities[entityNum].scriptName, eventStr, params ? params : "");
 		else
-			G_Printf( "%i : (n/a) GScript event: %s %s\n", level.time, eventStr, params ? params : "" );
+			G_Printf("%i : (n/a) GScript event: %s %s\n", level.time, eventStr, params ? params : "");
 	}
 	//
 
 	if (eventNum < 0)
 	{
 		if (g_cheats.integer)	// dev mode
-			G_Printf( "devmode-> Bot_ScriptEvent(), unknown event: %s\n", eventStr );
+			G_Printf("devmode-> Bot_ScriptEvent(), unknown event: %s\n", eventStr);
 	}
-	
+
 	// see if this cast has this event
-	for (i=0; i<bs->script.data->numEvents; i++)
+	for (i = 0; i < bs->script.data->numEvents; i++)
 	{
 		if (bs->script.data->events[i].eventNum == eventNum)
 		{
-			if (	(!bs->script.data->events[i].params)
-				||	(!botScriptEvents[eventNum].eventMatch || botScriptEvents[eventNum].eventMatch( &bs->script.data->events[i], params )))
+			if ((!bs->script.data->events[i].params)
+				|| (!botScriptEvents[eventNum].eventMatch || botScriptEvents[eventNum].eventMatch(&bs->script.data->events[i], params)))
 			{
-				Bot_ScriptChange( bs, i );
+				Bot_ScriptChange(bs, i);
 				break;
 			}
 		}
@@ -917,10 +923,10 @@ Bot_ForceScriptEvent
   Definately run this event now, overriding any paused state
 ================
 */
-void Bot_ForceScriptEvent( int entityNum, char *eventStr, char *params )
+void Bot_ForceScriptEvent(int entityNum, char* eventStr, char* params)
 {
 	int oldPauseTime;
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	if (entityNum >= MAX_CLIENTS) return;
 
@@ -931,7 +937,7 @@ void Bot_ForceScriptEvent( int entityNum, char *eventStr, char *params )
 	oldPauseTime = bs->script.pauseTime;
 	bs->script.pauseTime = 0;
 
-	Bot_ScriptEvent( entityNum, eventStr, params );
+	Bot_ScriptEvent(entityNum, eventStr, params);
 
 	bs->script.pauseTime = oldPauseTime;
 }
@@ -941,21 +947,21 @@ void Bot_ForceScriptEvent( int entityNum, char *eventStr, char *params )
 Bot_TeamScriptEvent
 ================
 */
-void Bot_TeamScriptEvent( int team, char *eventStr, char *params )
+void Bot_TeamScriptEvent(int team, char* eventStr, char* params)
 {
 	int i;
-	bot_state_t *bs;
+	bot_state_t* bs;
 	//
-	for(i = 0; i < level.numConnectedClients; i++) {
+	for (i = 0; i < level.numConnectedClients; i++) {
 		bs = &botstates[level.sortedClients[i]];
-		if(!bs->inuse) {
+		if (!bs->inuse) {
 			continue;
 		}
 		if (bs->sess.sessionTeam != team) {
 			continue;
 		}
 
-		Bot_ScriptEvent( level.sortedClients[i], eventStr, params );
+		Bot_ScriptEvent(level.sortedClients[i], eventStr, params);
 	}
 }
 
@@ -966,10 +972,10 @@ Bot_ScriptRun
   returns qtrue if the script completed
 =============
 */
-qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
+qboolean Bot_ScriptRun(bot_state_t* bs, qboolean force)
 {
-	bot_script_stack_t			*stack;
-	bot_script_stack_item_t		*item;
+	bot_script_stack_t* stack;
+	bot_script_stack_item_t* item;
 	int oldScriptId;
 
 	if (!bs->script.data)
@@ -989,7 +995,7 @@ qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
 	if (!force && (bs->script.pauseTime >= level.time)) {
 		return qtrue;
 	}
-	
+
 	stack = &bs->script.data->events[bs->script.status.eventIndex].stack;
 
 	if (!stack->numItems) {
@@ -999,11 +1005,11 @@ qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
 
 	while (bs->script.status.stackHead < stack->numItems)
 	{
-		item = &bs->script.data->items[ stack->startIndex + bs->script.status.stackHead ];
+		item = &bs->script.data->items[stack->startIndex + bs->script.status.stackHead];
 		bs->script.status.currentItem = item;
 		//
 		if (bs->script.flags & BSFL_FIRST_CALL) {
-			Bot_ScriptLog_Entry( bs, qtrue, Bot_LineText( bs->script.data->events[bs->script.status.eventIndex].text ), "" );
+			Bot_ScriptLog_Entry(bs, qtrue, Bot_LineText(bs->script.data->events[bs->script.status.eventIndex].text), "");
 		}
 		//
 		oldScriptId = bs->script.status.id;
@@ -1012,11 +1018,11 @@ qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
 		// Mad Doc - TDf
 		if (G_IsSinglePlayerGame()) {
 			if (bot_debug.integer) {
-				trap_SendServerCommand(0, va("botdebugprint %i \"Line: %i %s %s\"", bs->client, Bot_Script_GetCurrentLine( bs ), item->action->actionString, item->params));
+				trap_SendServerCommand(0, va("botdebugprint %i \"Line: %i %s %s\"", bs->client, Bot_Script_GetCurrentLine(bs), item->action->actionString, item->params));
 			}
 		}
 
-		if (!item->action->actionFunc( bs, item->params )) {
+		if (!item->action->actionFunc(bs, item->params)) {
 			bs->script.flags &= ~BSFL_FIRST_CALL;
 			return qfalse;
 		}
@@ -1032,7 +1038,7 @@ qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
 		bs->script.flags |= BSFL_FIRST_CALL;
 	}
 
-	Bot_ScriptLog_Entry( bs, qtrue, Bot_LineText( bs->script.data->events[bs->script.status.eventIndex].text ), "** FINISHED **" );
+	Bot_ScriptLog_Entry(bs, qtrue, Bot_LineText(bs->script.data->events[bs->script.status.eventIndex].text), "** FINISHED **");
 
 	bs->script.status.eventIndex = -1;
 
@@ -1044,7 +1050,7 @@ qboolean Bot_ScriptRun( bot_state_t *bs, qboolean force )
 Bot_Script_GetCurrentLine
 =================
 */
-int Bot_Script_GetCurrentLine( bot_state_t *bs )
+int Bot_Script_GetCurrentLine(bot_state_t* bs)
 {
 	if (bs->script.status.eventIndex < 0)
 		return -1;
@@ -1058,10 +1064,10 @@ int Bot_Script_GetCurrentLine( bot_state_t *bs )
 Bot_ScriptLog_Entry
 =================
 */
-void Bot_ScriptLog_Entry( bot_state_t *bs, qboolean showDetails, char *preText, char *fmt, ... )
+void Bot_ScriptLog_Entry(bot_state_t* bs, qboolean showDetails, char* preText, char* fmt, ...)
 {
 	va_list ap;
-	char text[1024], *pStr, *token;
+	char text[1024], * pStr, * token;
 	fileHandle_t f;
 	int i;
 	//
@@ -1069,45 +1075,45 @@ void Bot_ScriptLog_Entry( bot_state_t *bs, qboolean showDetails, char *preText, 
 	//
 	// timestamp
 	// get the time/date
-	Q_strncpyz( text, va("(%i) ", level.time), sizeof(text) );
-	trap_FS_Write( text, strlen(text), f );
+	Q_strncpyz(text, va("(%i) ", level.time), sizeof(text));
+	trap_FS_Write(text, strlen(text), f);
 	//
 	i = 40;	// padding for indentation
 	// pretext
 	if (preText) {
-		trap_FS_Write( preText, strlen(preText), f );
+		trap_FS_Write(preText, strlen(preText), f);
 		i -= strlen(preText);
 		if (i < 0) i = 0;
 	}
 	// indentation
-	while (i--) trap_FS_Write( " ", 1, f );
+	while (i--) trap_FS_Write(" ", 1, f);
 	//
-	if (showDetails && (Bot_Script_GetCurrentLine( bs ) > -1)) {
+	if (showDetails && (Bot_Script_GetCurrentLine(bs) > -1)) {
 		// show the current script line and text
-		Q_strncpyz( text, va("(line %i:", Bot_Script_GetCurrentLine( bs )), sizeof(text) );
-		trap_FS_Write( text, strlen(text), f );
+		Q_strncpyz(text, va("(line %i:", Bot_Script_GetCurrentLine(bs)), sizeof(text));
+		trap_FS_Write(text, strlen(text), f);
 		// text
 		pStr = bs->script.status.currentItem->text;
-		while ((token = COM_ParseExt( &pStr, qfalse )) && token[0]) {
-			trap_FS_Write( " ", 1, f );
-			trap_FS_Write( token, strlen(token), f );
+		while ((token = COM_ParseExt(&pStr, qfalse)) && token[0]) {
+			trap_FS_Write(" ", 1, f);
+			trap_FS_Write(token, strlen(token), f);
 		}
-		trap_FS_Write( ") ", 2, f );
+		trap_FS_Write(") ", 2, f);
 	}
 	//
 	if (fmt) {
 		va_start(ap, fmt);
-		Q_vsnprintf( text, sizeof(text), fmt, ap );
+		Q_vsnprintf(text, sizeof(text), fmt, ap);
 		if (strlen(text) >= sizeof(text)) {
 			//G_Error( "Bot_ScriptLog_Entry: text exceeded buffer size" );
 			// just cut it short
-			text[sizeof(text)-1] = '\0';
+			text[sizeof(text) - 1] = '\0';
 		}
 		va_end(ap);
 		//
-		trap_FS_Write( text, strlen(text), f );
+		trap_FS_Write(text, strlen(text), f);
 	}
-	trap_FS_Write( "\r\n", 2, f );
+	trap_FS_Write("\r\n", 2, f);
 }
 
 /*
@@ -1115,24 +1121,24 @@ void Bot_ScriptLog_Entry( bot_state_t *bs, qboolean showDetails, char *preText, 
 Bot_ScriptThink
 ================
 */
-void Bot_ScriptThink( void ) {
+void Bot_ScriptThink(void) {
 	int i;
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	for (i = 0; i < level.maxclients; i++) {
 		// get the bot for this entity num
 		bs = &botstates[i];
 
 		// if there's no bot here, skip it
-		if( !bs->inuse ) {
+		if (!bs->inuse) {
 			continue;
 		}
 
 		// if the bot is dead, skip it
-		if( BotIsDead(bs) ) {
+		if (BotIsDead(bs)) {
 			continue;
 		}
 
-		Bot_ScriptRun( bs, qfalse );
+		Bot_ScriptRun(bs, qfalse);
 	}
 }

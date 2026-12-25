@@ -1,4 +1,3 @@
-
 #ifndef __Q_SHARED_H__
 #define __Q_SHARED_H__
 
@@ -58,8 +57,8 @@
 #endif
 
 #if defined(ppc) || defined(__ppc) || defined(__ppc__) || defined(__POWERPC__)
-#define idppc 1 
-#endif 
+#define idppc 1
+#endif
 
 /**********************************************************************
   VM Considerations
@@ -100,10 +99,9 @@
 
 #ifdef _WIN32
 
-//#pragma intrinsic( memset, memcpy )
+ //#pragma intrinsic( memset, memcpy )
 
 #endif
-
 
 // this is the define for determining if we have an asm version of a C function
 #if (defined _M_IX86 || defined __i386__) && !defined __sun__  && !defined __LCC__
@@ -121,7 +119,7 @@
 #ifdef __GNUC__
 #define _attribute(x) __attribute__(x)
 #else
-#define _attribute(x)  
+#define _attribute(x)
 #endif
 
 //======================= WIN32 DEFINES =================================
@@ -148,7 +146,6 @@
 #endif
 #endif
 
-
 #define	PATH_SEP '\\'
 
 #endif
@@ -163,42 +160,41 @@
 
 #define	PATH_SEP	'/'
 
-// Vanilla PPC code, but since PPC has a reciprocal square root estimate instruction, 
-// runs *much* faster than calling sqrt(). We'll use two Newton-Raphson 
-// refinement steps to get bunch more precision in the 1/sqrt() value for very little cost. 
-// We'll then multiply 1/sqrt times the original value to get the sqrt. 
-// This is about 12.4 times faster than sqrt() and according to my testing (not exhaustive) 
-// it returns fairly accurate results (error below 1.0e-5 up to 100000.0 in 0.1 increments). 
+// Vanilla PPC code, but since PPC has a reciprocal square root estimate instruction,
+// runs *much* faster than calling sqrt(). We'll use two Newton-Raphson
+// refinement steps to get bunch more precision in the 1/sqrt() value for very little cost.
+// We'll then multiply 1/sqrt times the original value to get the sqrt.
+// This is about 12.4 times faster than sqrt() and according to my testing (not exhaustive)
+// it returns fairly accurate results (error below 1.0e-5 up to 100000.0 in 0.1 increments).
 
 static inline float idSqrt(float x) {
-    const float half = 0.5;
-    const float one = 1.0;
-    float B, y0, y1;
+	const float half = 0.5;
+	const float one = 1.0;
+	float B, y0, y1;
 
-    // This'll NaN if it hits frsqrte. Handle both +0.0 and -0.0
-    if (Q_fabs(x) == 0.0)
-        return x;
-    B = x;
-    
+	// This'll NaN if it hits frsqrte. Handle both +0.0 and -0.0
+	if (Q_fabs(x) == 0.0)
+		return x;
+	B = x;
+
 #ifdef __GNUC__
-    asm("frsqrte %0,%1" : "=f" (y0) : "f" (B));
+	asm("frsqrte %0,%1" : "=f" (y0) : "f" (B));
 #else
-    y0 = __frsqrte(B);
+	y0 = __frsqrte(B);
 #endif
-    /* First refinement step */
-    
-    y1 = y0 + half*y0*(one - B*y0*y0);
-    
-    /* Second refinement step -- copy the output of the last step to the input of this step */
-    
-    y0 = y1;
-    y1 = y0 + half*y0*(one - B*y0*y0);
-    
-    /* Get sqrt(x) from x * 1/sqrt(x) */
-    return x * y1;
+	/* First refinement step */
+
+	y1 = y0 + half * y0 * (one - B * y0 * y0);
+
+	/* Second refinement step -- copy the output of the last step to the input of this step */
+
+	y0 = y1;
+	y1 = y0 + half * y0 * (one - B * y0 * y0);
+
+	/* Get sqrt(x) from x * 1/sqrt(x) */
+	return x * y1;
 }
 #define sqrt idSqrt
-
 
 #endif
 
@@ -212,7 +208,7 @@ static inline float idSqrt(float x) {
 
 #define	PATH_SEP '/'
 
-void Sys_PumpEvents( void );
+void Sys_PumpEvents(void);
 
 #endif
 
@@ -238,10 +234,9 @@ void Sys_PumpEvents( void );
 
 //=============================================================
 
-
 typedef unsigned char 		byte;
 
-typedef enum {qfalse, qtrue}	qboolean;
+typedef enum { qfalse, qtrue }	qboolean;
 
 typedef int		qhandle_t;
 typedef int		sfxHandle_t;
@@ -255,7 +250,6 @@ typedef int		clipHandle_t;
 #define		SND_CUTOFF_ALL		0x008	// Cut off all sounds on this channel
 #define		SND_NOCUT			0x010	// Don't cut off.  Always let finish (overridden by SND_CUTOFF_ALL)
 #define		SND_NO_ATTENUATION	0x020	// don't attenuate (even though the sound is in voice channel, for example)
-
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -312,17 +306,15 @@ typedef enum {
 // paramters for command buffer stuffing
 typedef enum {
 	EXEC_NOW,			// don't return until completed, a VM should NEVER use this,
-						// because some commands might cause the VM to be unloaded...
+	// because some commands might cause the VM to be unloaded...
 	EXEC_INSERT,		// insert at current position, but don't run yet
 	EXEC_APPEND			// add to end of the command buffer (normal case)
 } cbufExec_t;
-
 
 //
 // these aren't needed by any of the VMs.  put in another header?
 //
 #define	MAX_MAP_AREA_BYTES		32		// bit vector of area visibility
-
 
 // print levels from renderer (FIXME: set up for game / cgame?)
 typedef enum {
@@ -346,7 +338,6 @@ typedef enum {
 	ERR_NEED_CD,				// pop up the need-cd dialog
 	ERR_AUTOUPDATE
 } errorParm_t;
-
 
 // font rendering values used by ui and cgame
 
@@ -379,7 +370,7 @@ typedef enum {
 #define UI_SMALLFONT75	0x00100000
 
 #if defined(_DEBUG) && !defined(BSPC)
-	#define HUNK_DEBUG
+#define HUNK_DEBUG
 #endif
 
 typedef enum {
@@ -390,28 +381,27 @@ typedef enum {
 
 #ifdef HUNK_DEBUG
 #define Hunk_Alloc( size, preference )				Hunk_AllocDebug(size, preference, #size, __FILE__, __LINE__)
-void *Hunk_AllocDebug( int size, ha_pref preference, char *label, char *file, int line );
+void* Hunk_AllocDebug(int size, ha_pref preference, char* label, char* file, int line);
 #else
-void *Hunk_Alloc( int size, ha_pref preference );
+void* Hunk_Alloc(int size, ha_pref preference);
 #endif
 
 #ifdef __linux__
 // https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=371
 // custom Snd_Memset implementation for glibc memset bug workaround
-void Snd_Memset (void* dest, const int val, const size_t count);
+void Snd_Memset(void* dest, const int val, const size_t count);
 #else
 #define Snd_Memset Com_Memset
 #endif
 
-void Com_Memset (void* dest, const int val, const size_t count);
-void Com_Memcpy (void* dest, const void* src, const size_t count);
+void Com_Memset(void* dest, const int val, const size_t count);
+void Com_Memcpy(void* dest, const void* src, const size_t count);
 
 #define CIN_system	1
 #define CIN_loop	2
 #define	CIN_hold	4
 #define CIN_silent	8
 #define CIN_shader	16
-
 
 /*
 ==============================================================
@@ -420,7 +410,6 @@ MATHLIB
 
 ==============================================================
 */
-
 
 typedef float vec_t;
 typedef vec_t vec2_t[2];
@@ -516,7 +505,6 @@ extern vec4_t		clrBrownLineFull;
 #define COLOR_MDPURPLE	'C'
 #define COLOR_NULL		'*'
 
-
 #define COLOR_BITS	31
 #define ColorIndex(c)	( ( (c) - '0' ) & COLOR_BITS )
 
@@ -565,8 +553,8 @@ extern	vec3_t	axisDefault[3];
 
 #define	IS_NAN(x) (((*(int *)&x)&nanmask)==nanmask)
 
-float Q_fabs( float f );
-float Q_rsqrt( float f );		// reciprocal square root
+float Q_fabs(float f);
+float Q_rsqrt(float f);		// reciprocal square root
 
 #define SQRTFAST( x ) ( 1.0f / Q_rsqrt( x ) )
 
@@ -574,7 +562,7 @@ float Q_rsqrt( float f );		// reciprocal square root
 #define myftol(x) floor(x) // cs: temp for 64bit compile
 // fast float to int conversion
 #elif id386 && !( (defined __linux__ || defined __FreeBSD__ || defined __GNUC__ ) && (defined __i386__ ) ) // rb010123
-long myftol( float f );
+long myftol(float f);
 #elif defined( __MACOS__ )
 #define	myftol(x) (long)(x)
 #else
@@ -582,12 +570,12 @@ extern long int lrintf(float x);
 #define	myftol(x) lrintf(x)
 #endif
 
-signed char ClampChar( int i );
-signed short ClampShort( int i );
+signed char ClampChar(int i);
+signed short ClampShort(int i);
 
 // this isn't a real cheap function to call!
-int DirToByte( vec3_t dir );
-void ByteToDir( int b, vec3_t dir );
+int DirToByte(vec3_t dir);
+void ByteToDir(int b, vec3_t dir);
 
 #if	1
 
@@ -636,118 +624,117 @@ typedef struct {
 #define	SnapVector(v) {v[0]=((int)(v[0]));v[1]=((int)(v[1]));v[2]=((int)(v[2]));}
 
 // just in case you don't want to use the macros
-vec_t _DotProduct( const vec3_t v1, const vec3_t v2 );
-void _VectorSubtract( const vec3_t veca, const vec3_t vecb, vec3_t out );
-void _VectorAdd( const vec3_t veca, const vec3_t vecb, vec3_t out );
-void _VectorCopy( const vec3_t in, vec3_t out );
-void _VectorScale( const vec3_t in, float scale, vec3_t out );
-void _VectorMA( const vec3_t veca, float scale, const vec3_t vecb, vec3_t vecc );
+vec_t _DotProduct(const vec3_t v1, const vec3_t v2);
+void _VectorSubtract(const vec3_t veca, const vec3_t vecb, vec3_t out);
+void _VectorAdd(const vec3_t veca, const vec3_t vecb, vec3_t out);
+void _VectorCopy(const vec3_t in, vec3_t out);
+void _VectorScale(const vec3_t in, float scale, vec3_t out);
+void _VectorMA(const vec3_t veca, float scale, const vec3_t vecb, vec3_t vecc);
 
-unsigned ColorBytes3 (float r, float g, float b);
-unsigned ColorBytes4 (float r, float g, float b, float a);
+unsigned ColorBytes3(float r, float g, float b);
+unsigned ColorBytes4(float r, float g, float b, float a);
 
-float NormalizeColor( const vec3_t in, vec3_t out );
+float NormalizeColor(const vec3_t in, vec3_t out);
 
-float RadiusFromBounds( const vec3_t mins, const vec3_t maxs );
-void ClearBounds( vec3_t mins, vec3_t maxs );
-void AddPointToBounds( const vec3_t v, vec3_t mins, vec3_t maxs );
-qboolean PointInBounds( const vec3_t v, const vec3_t mins, const vec3_t maxs );
-int VectorCompare( const vec3_t v1, const vec3_t v2 );
-vec_t VectorLength( const vec3_t v );
-vec_t VectorLengthSquared( const vec3_t v );
-vec_t Distance( const vec3_t p1, const vec3_t p2 );
-vec_t DistanceSquared( const vec3_t p1, const vec3_t p2 );
-void CrossProduct( const vec3_t v1, const vec3_t v2, vec3_t cross );
-vec_t VectorNormalize (vec3_t v);		// returns vector length
+float RadiusFromBounds(const vec3_t mins, const vec3_t maxs);
+void ClearBounds(vec3_t mins, vec3_t maxs);
+void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs);
+qboolean PointInBounds(const vec3_t v, const vec3_t mins, const vec3_t maxs);
+int VectorCompare(const vec3_t v1, const vec3_t v2);
+vec_t VectorLength(const vec3_t v);
+vec_t VectorLengthSquared(const vec3_t v);
+vec_t Distance(const vec3_t p1, const vec3_t p2);
+vec_t DistanceSquared(const vec3_t p1, const vec3_t p2);
+void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
+vec_t VectorNormalize(vec3_t v);		// returns vector length
 void VectorNormalizeFast(vec3_t v);		// does NOT return vector length, uses rsqrt approximation
-vec_t VectorNormalize2( const vec3_t v, vec3_t out );
-void VectorInverse (vec3_t v);
-void Vector4Scale( const vec4_t in, vec_t scale, vec4_t out );
-void VectorRotate( vec3_t in, vec3_t matrix[3], vec3_t out );
+vec_t VectorNormalize2(const vec3_t v, vec3_t out);
+void VectorInverse(vec3_t v);
+void Vector4Scale(const vec4_t in, vec_t scale, vec4_t out);
+void VectorRotate(vec3_t in, vec3_t matrix[3], vec3_t out);
 int Q_log2(int val);
 
 float Q_acos(float c);
 
-int		Q_rand( int *seed );
-float	Q_random( int *seed );
-float	Q_crandom( int *seed );
+int		Q_rand(int* seed);
+float	Q_random(int* seed);
+float	Q_crandom(int* seed);
 
 #define random()	((rand () & 0x7fff) / ((float)0x7fff))
 #define crandom()	(2.0 * (random() - 0.5))
 
-void vectoangles( const vec3_t value1, vec3_t angles);
-float vectoyaw( const vec3_t vec );
-void AnglesToAxis( const vec3_t angles, vec3_t axis[3] );
+void vectoangles(const vec3_t value1, vec3_t angles);
+float vectoyaw(const vec3_t vec);
+void AnglesToAxis(const vec3_t angles, vec3_t axis[3]);
 // TTimo: const vec_t ** would require explicit casts for ANSI C conformance
 // see unix/const-arg.c
-void AxisToAngles( /*const*/ vec3_t axis[3], vec3_t angles );
+void AxisToAngles( /*const*/ vec3_t axis[3], vec3_t angles);
 float VectorDistance(vec3_t v1, vec3_t v2);
 float VectorDistanceSquared(vec3_t v1, vec3_t v2);
 
+void AxisClear(vec3_t axis[3]);
+void AxisCopy(vec3_t in[3], vec3_t out[3]);
 
-void AxisClear( vec3_t axis[3] );
-void AxisCopy( vec3_t in[3], vec3_t out[3] );
-
-void SetPlaneSignbits( struct cplane_s *out );
-int BoxOnPlaneSide (vec3_t emins, vec3_t emaxs, struct cplane_s *plane);
+void SetPlaneSignbits(struct cplane_s* out);
+int BoxOnPlaneSide(vec3_t emins, vec3_t emaxs, struct cplane_s* plane);
 
 float	AngleMod(float a);
-float	LerpAngle (float from, float to, float frac);
-void	LerpPosition( vec3_t start, vec3_t end, float frac, vec3_t out);
-float	AngleSubtract( float a1, float a2 );
-void	AnglesSubtract( vec3_t v1, vec3_t v2, vec3_t v3 );
+float	LerpAngle(float from, float to, float frac);
+void	LerpPosition(vec3_t start, vec3_t end, float frac, vec3_t out);
+float	AngleSubtract(float a1, float a2);
+void	AnglesSubtract(vec3_t v1, vec3_t v2, vec3_t v3);
 
-float AngleNormalize2Pi ( float angle );
-float AngleNormalize360 ( float angle );
-float AngleNormalize180 ( float angle );
-float AngleDelta ( float angle1, float angle2 );
+float AngleNormalize2Pi(float angle);
+float AngleNormalize360(float angle);
+float AngleNormalize180(float angle);
+float AngleDelta(float angle1, float angle2);
 
-qboolean PlaneFromPoints( vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c );
-void ProjectPointOnPlane( vec3_t dst, const vec3_t p, const vec3_t normal );
-void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, float degrees );
-void RotatePointAroundVertex ( vec3_t pnt, float rot_x, float rot_y, float rot_z, const vec3_t origin );
-void RotateAroundDirection( vec3_t axis[3], float yaw );
-void MakeNormalVectors( const vec3_t forward, vec3_t right, vec3_t up );
+qboolean PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c);
+void ProjectPointOnPlane(vec3_t dst, const vec3_t p, const vec3_t normal);
+void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
+void RotatePointAroundVertex(vec3_t pnt, float rot_x, float rot_y, float rot_z, const vec3_t origin);
+void RotateAroundDirection(vec3_t axis[3], float yaw);
+void MakeNormalVectors(const vec3_t forward, vec3_t right, vec3_t up);
 // perpendicular vector could be replaced by this
 
-int	PlaneTypeForNormal (vec3_t normal);
+int	PlaneTypeForNormal(vec3_t normal);
 
 void MatrixMultiply(float in1[3][3], float in2[3][3], float out[3][3]);
-void AngleVectors( const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
-void PerpendicularVector( vec3_t dst, const vec3_t src );
+void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
+void PerpendicularVector(vec3_t dst, const vec3_t src);
 
 // Ridah
-void GetPerpendicularViewVector( const vec3_t point, const vec3_t p1, const vec3_t p2, vec3_t up );
-void ProjectPointOntoVector( vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj );
-void ProjectPointOntoVectorBounded( vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj );
+void GetPerpendicularViewVector(const vec3_t point, const vec3_t p1, const vec3_t p2, vec3_t up);
+void ProjectPointOntoVector(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj);
+void ProjectPointOntoVectorBounded(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj);
 float DistanceFromLineSquared(vec3_t p, vec3_t lp1, vec3_t lp2);
 float DistanceFromVectorSquared(vec3_t p, vec3_t lp1, vec3_t lp2);
 // done.
 
 //=============================================
 
-float Com_Clamp( float min, float max, float value );
+float Com_Clamp(float min, float max, float value);
 
-char	*COM_SkipPath( char *pathname );
-void	COM_FixPath( char *pathname );
-void	COM_StripExtension( const char *in, char *out );
-void	COM_StripFilename(char *in, char *out);
-void	COM_DefaultExtension( char *path, int maxSize, const char *extension );
+char* COM_SkipPath(char* pathname);
+void	COM_FixPath(char* pathname);
+void	COM_StripExtension(const char* in, char* out);
+void	COM_StripFilename(char* in, char* out);
+void	COM_DefaultExtension(char* path, int maxSize, const char* extension);
 
-void	COM_BeginParseSession( const char *name );
-void	COM_RestoreParseSession( char **data_p );
-void	COM_SetCurrentParseLine( int line );
-int		COM_GetCurrentParseLine( void );
-char	*COM_Parse( char **data_p );
-char	*COM_ParseExt( char **data_p, qboolean allowLineBreak );
-int		COM_Compress( char *data_p );
-void	COM_ParseError( char *format, ... )_attribute((format(printf,1,2)));
-void	COM_ParseWarning( char *format, ... )_attribute((format(printf,1,2)));
-int		Com_ParseInfos( char *buf, int max, char infos[][MAX_INFO_STRING] );
+void	COM_BeginParseSession(const char* name);
+void	COM_RestoreParseSession(char** data_p);
+void	COM_SetCurrentParseLine(int line);
+int		COM_GetCurrentParseLine(void);
+char* COM_Parse(char** data_p);
+char* COM_ParseExt(char** data_p, qboolean allowLineBreak);
+int		COM_Compress(char* data_p);
+void	COM_ParseError(char* format, ...)_attribute((format(printf, 1, 2)));
+void	COM_ParseWarning(char* format, ...)_attribute((format(printf, 1, 2)));
+int		Com_ParseInfos(char* buf, int max, char infos[][MAX_INFO_STRING]);
 
-qboolean COM_BitCheck( const int array[], int bitNum );
-void COM_BitSet( int array[], int bitNum );
-void COM_BitClear( int array[], int bitNum );
+qboolean COM_BitCheck(const int array[], int bitNum);
+void COM_BitSet(int array[], int bitNum);
+void COM_BitClear(int array[], int bitNum);
 
 #define MAX_TOKENLENGTH		1024
 
@@ -773,18 +760,17 @@ typedef struct pc_token_s
 
 // data is an in/out parm, returns a parsed out token
 
-void	COM_MatchToken( char**buf_p, char *match );
+void	COM_MatchToken(char** buf_p, char* match);
 
-void SkipBracedSection (char **program);
-void SkipBracedSection_Depth (char **program, int depth); // start at given depth if already 
-void SkipRestOfLine ( char **data );
+void SkipBracedSection(char** program);
+void SkipBracedSection_Depth(char** program, int depth); // start at given depth if already
+void SkipRestOfLine(char** data);
 
-void Parse1DMatrix (char **buf_p, int x, float *m);
-void Parse2DMatrix (char **buf_p, int y, int x, float *m);
-void Parse3DMatrix (char **buf_p, int z, int y, int x, float *m);
+void Parse1DMatrix(char** buf_p, int x, float* m);
+void Parse2DMatrix(char** buf_p, int y, int x, float* m);
+void Parse3DMatrix(char** buf_p, int z, int y, int x, float* m);
 
-void	QDECL Com_sprintf (char *dest, int size, const char *fmt, ...)_attribute((format(printf,3,4)));
-
+void	QDECL Com_sprintf(char* dest, int size, const char* fmt, ...)_attribute((format(printf, 3, 4)));
 
 // mode parm for FS_FOpenFile
 typedef enum {
@@ -802,36 +788,36 @@ typedef enum {
 
 //=============================================
 
-int Q_isprint( int c );
-int Q_islower( int c );
-int Q_isupper( int c );
-int Q_isalpha( int c );
-int Q_isnumeric( int c );
-int Q_isalphanumeric( int c );
-int Q_isforfilename( int c );
+int Q_isprint(int c);
+int Q_islower(int c);
+int Q_isupper(int c);
+int Q_isalpha(int c);
+int Q_isnumeric(int c);
+int Q_isalphanumeric(int c);
+int Q_isforfilename(int c);
 
 // portable case insensitive compare
-int		Q_stricmp (const char *s1, const char *s2);
-int		Q_strncmp (const char *s1, const char *s2, int n);
-int		Q_stricmpn (const char *s1, const char *s2, int n);
-char	*Q_strlwr( char *s1 );
-char	*Q_strupr( char *s1 );
-char	*Q_strrchr( const char* string, int c );
+int		Q_stricmp(const char* s1, const char* s2);
+int		Q_strncmp(const char* s1, const char* s2, int n);
+int		Q_stricmpn(const char* s1, const char* s2, int n);
+char* Q_strlwr(char* s1);
+char* Q_strupr(char* s1);
+char* Q_strrchr(const char* string, int c);
 
 // buffer size safe library replacements
-void	Q_strncpyz( char *dest, const char *src, int destsize );
-void	Q_strcat( char *dest, int size, const char *src );
+void	Q_strncpyz(char* dest, const char* src, int destsize);
+void	Q_strcat(char* dest, int size, const char* src);
 
 // strlen that discounts Quake color sequences
-int Q_PrintStrlen( const char *string );
+int Q_PrintStrlen(const char* string);
 // removes color sequences from string
-char *Q_CleanStr( char *string );
+char* Q_CleanStr(char* string);
 // removes whitespaces and other bad directory characters
-char *Q_CleanDirName( char *dirname );
+char* Q_CleanDirName(char* dirname);
 
 #define _vsnprintf use_Q_vsnprintf
 #define vsnprintf use_Q_vsnprintf
-int Q_vsnprintf( char *dest, int size, const char *fmt, va_list argptr );
+int Q_vsnprintf(char* dest, int size, const char* fmt, va_list argptr);
 
 //=============================================
 
@@ -852,35 +838,35 @@ typedef struct
 //=============================================
 
 short	LittleShort(short l);
-int		LittleLong (int l);
-qint64  LittleLong64 (qint64 l);
-float	LittleFloat (float l);
+int		LittleLong(int l);
+qint64  LittleLong64(qint64 l);
+float	LittleFloat(float l);
 
 short	BigShort(short l);
-int		BigLong (int l);
-qint64  BigLong64 (qint64 l);
-float	BigFloat (float l);
+int		BigLong(int l);
+qint64  BigLong64(qint64 l);
+float	BigFloat(float l);
 
-void	Swap_Init (void);
-char	* QDECL va(char *format, ...)_attribute((format(printf,1,2)));
-float	*tv( float x, float y, float z );
+void	Swap_Init(void);
+char* QDECL va(char* format, ...)_attribute((format(printf, 1, 2)));
+float* tv(float x, float y, float z);
 
 //=============================================
 
 //
 // key / value info strings
 //
-char *Info_ValueForKey( const char *s, const char *key );
-void Info_RemoveKey( char *s, const char *key );
-void Info_RemoveKey_big( char *s, const char *key );
-void Info_SetValueForKey( char *s, const char *key, const char *value );
-void Info_SetValueForKey_Big( char *s, const char *key, const char *value );
-qboolean Info_Validate( const char *s );
-void Info_NextPair( const char **s, char *key, char *value );
+char* Info_ValueForKey(const char* s, const char* key);
+void Info_RemoveKey(char* s, const char* key);
+void Info_RemoveKey_big(char* s, const char* key);
+void Info_SetValueForKey(char* s, const char* key, const char* value);
+void Info_SetValueForKey_Big(char* s, const char* key, const char* value);
+qboolean Info_Validate(const char* s);
+void Info_NextPair(const char** s, char* key, char* value);
 
 // this is only here so the functions in q_shared.c and bg_*.c can link
-void	QDECL Com_Error( int level, const char *error, ... )_attribute((format(printf,2,3)));
-void	QDECL Com_Printf( const char *msg, ... )_attribute((format(printf,1,2)));
+void	QDECL Com_Error(int level, const char* error, ...)_attribute((format(printf, 2, 3)));
+void	QDECL Com_Printf(const char* msg, ...)_attribute((format(printf, 1, 2)));
 
 /*
 ==========================================================
@@ -896,7 +882,6 @@ void	QDECL Com_Printf( const char *msg, ... )_attribute((format(printf,1,2)));
 #define	RELOAD_FAILED			0x08
 #define	RELOAD_ENDGAME			0x10
 
-
 /*
 ==========================================================
 
@@ -909,8 +894,8 @@ default values.
 */
 
 #define	CVAR_ARCHIVE		1	// set to cause it to be saved to vars.rc
-								// used for system variables, not for player
-								// specific configurations
+// used for system variables, not for player
+// specific configurations
 #define	CVAR_USERINFO		2	// sent to server on connect or change
 #define	CVAR_SERVERINFO		4	// sent in response to front end requests
 #define	CVAR_SYSTEMINFO		8	// these cvars will be duplicated on all clients
@@ -933,17 +918,17 @@ default values.
 
 // nothing outside the Cvar_*() functions should modify these fields!
 typedef struct cvar_s {
-	char		*name;
-	char		*string;
-	char		*resetString;		// cvar_restart will reset to this value
-	char		*latchedString;		// for CVAR_LATCH vars
+	char* name;
+	char* string;
+	char* resetString;		// cvar_restart will reset to this value
+	char* latchedString;		// for CVAR_LATCH vars
 	int			flags;
 	qboolean	modified;			// set each time the cvar is changed
 	int			modificationCount;	// incremented each time the cvar is changed
 	float		value;				// atof( string )
 	int			integer;			// atoi( string )
-	struct cvar_s *next;
-	struct cvar_s *hashNext;
+	struct cvar_s* next;
+	struct cvar_s* hashNext;
 } cvar_t;
 
 #define	MAX_CVAR_VALUE_STRING	256
@@ -978,7 +963,6 @@ COLLISION DETECTION
 #define	PLANE_NON_AXIAL		3
 #define PLANE_NON_PLANAR	4
 
-
 /*
 =================
 PlaneTypeForNormal
@@ -987,7 +971,6 @@ PlaneTypeForNormal
 
 //#define PlaneTypeForNormal(x) (x[0] == 1.0 ? PLANE_X : (x[1] == 1.0 ? PLANE_Y : (x[2] == 1.0 ? PLANE_Z : PLANE_NON_AXIAL) ) )
 #define PlaneTypeForNormal(x) (x[0] == 1.0 ? PLANE_X : (x[1] == 1.0 ? PLANE_Y : (x[2] == 1.0 ? PLANE_Z : ( x[0] == 0.f && x[1] == 0.f && x[2] == 0.f ? PLANE_NON_PLANAR : PLANE_NON_AXIAL) ) ) )
-
 
 // plane_t structure
 // !!! if this is changed, it must be changed in asm code too !!!
@@ -1000,7 +983,6 @@ typedef struct cplane_s {
 } cplane_t;
 
 #define CPLANE
-
 
 // a trace is returned when a box is swept through the world
 typedef struct {
@@ -1017,14 +999,11 @@ typedef struct {
 // trace->entityNum can also be 0 to (MAX_GENTITIES-1)
 // or ENTITYNUM_NONE, ENTITYNUM_WORLD
 
-
 // markfragments are returned by CM_MarkFragments()
 typedef struct {
 	int		firstPoint;
 	int		numPoints;
 } markFragment_t;
-
-
 
 typedef struct {
 	vec3_t		origin;
@@ -1033,14 +1012,12 @@ typedef struct {
 
 //=====================================================================
 
-
 // in order from highest priority to lowest
 // if none of the catchers are active, bound key strings will be executed
 #define KEYCATCH_CONSOLE		0x0001
 #define	KEYCATCH_UI				0x0002
 #define	KEYCATCH_MESSAGE		0x0004
 #define	KEYCATCH_CGAME			0x0008
-
 
 // sound channels
 // channel 0 never willingly overrides
@@ -1056,7 +1033,6 @@ typedef enum {
 	CHAN_ANNOUNCER,		// announcer voices, etc
 	CHAN_VOICE_BG,	// xkan - background sound for voice (radio static, etc.)
 } soundChannel_t;
-
 
 /*
 ========================================================================
@@ -1088,7 +1064,6 @@ typedef enum {
 #define	ENTITYNUM_NONE		(MAX_GENTITIES-1)
 #define	ENTITYNUM_WORLD		(MAX_GENTITIES-2)
 #define	ENTITYNUM_MAX_NORMAL	(MAX_GENTITIES-2)
-
 
 #define	MAX_MODELS			256		// these are sent over the net as 8 bits (Gordon: upped to 9 bits, erm actually it was already at 9 bits, wtf? NEVAR TRUST GAMECODE COMMENTS, comments are evil :E, lets hope it doesnt horribly break anything....)
 #define	MAX_SOUNDS			256		// so they cannot be blindly increased
@@ -1157,7 +1132,6 @@ typedef enum
 #define	MAX_EVENTS				4	// max events per frame before we drop events
 //#define	MAX_EVENTS				2	// max events per frame before we drop events
 
-
 #define PS_PMOVEFRAMECOUNTBITS	6
 
 // playerState_t is the information needed by both the client and server
@@ -1165,7 +1139,7 @@ typedef enum
 // nothing outside of pmove should modify these, or some degree of prediction error
 // will occur
 
-// you can't add anything to this without modifying the code in msg.c 
+// you can't add anything to this without modifying the code in msg.c
 // (Gordon: unless it doesnt need transmitted over the network, in which case it should prolly go in the new pmext struct anyway)
 
 // playerState_t is a full superset of entityState_t as it is used by players,
@@ -1185,17 +1159,16 @@ typedef struct playerState_s {
 	int			weaponTime;
 	int			weaponDelay;	// for weapons that don't fire immediately when 'fire' is hit (grenades, venom, ...)
 	int			grenadeTimeLeft;	// for delayed grenade throwing.  this is set to a #define for grenade
-									// lifetime when the attack button goes down, then when attack is released
-									// this is the amount of time left before the grenade goes off (or if it
-									// gets to 0 while in players hand, it explodes)
-
+	// lifetime when the attack button goes down, then when attack is released
+	// this is the amount of time left before the grenade goes off (or if it
+	// gets to 0 while in players hand, it explodes)
 
 	int			gravity;
 	float		leanf;			// amount of 'lean' when player is looking around corner //----(SA)	added
-	
+
 	int			speed;
 	int			delta_angles[3];	// add to command angles to get view direction
-									// changed by spawns, rotating objects, and teleporters
+	// changed by spawns, rotating objects, and teleporters
 
 	int			groundEntityNum;// ENTITYNUM_NONE = in air
 
@@ -1206,11 +1179,9 @@ typedef struct playerState_s {
 	int			torsoAnim;		// mask off ANIM_TOGGLEBIT
 
 	int			movementDir;	// a number 0 to 7 that represents the reletive angle
-								// of movement to the view angle (axial and diagonals)
-								// when at rest, the value will remain unchanged
-								// used to twist the legs during strafing
-
-
+	// of movement to the view angle (axial and diagonals)
+	// when at rest, the value will remain unchanged
+	// used to twist the legs during strafing
 
 	int			eFlags;			// copied to entityState_t->eFlags
 
@@ -1248,7 +1219,7 @@ typedef struct playerState_s {
 	int			ammoclip[MAX_WEAPONS];	// ammo in clip
 	int			holdable[16];
 	int			holding;				// the current item in holdable[] that is selected (held)
-	int			weapons[MAX_WEAPONS/(sizeof(int)*8)];	// 64 bits for weapons held
+	int			weapons[MAX_WEAPONS / (sizeof(int) * 8)];	// 64 bits for weapons held
 
 	// Ridah, allow for individual bounding boxes
 	vec3_t		mins, maxs;
@@ -1267,7 +1238,7 @@ typedef struct playerState_s {
 	int			nextWeapon;
 	int			teamNum;				// Arnout: doesn't seem to be communicated over the net
 
-	// Rafael 
+	// Rafael
 	//int			gunfx;
 
 	// RF, burning effect is required for view blending effect
@@ -1302,7 +1273,7 @@ typedef struct playerState_s {
 	qboolean	releasedFire;
 
 	float		aimSpreadScaleFloat;	// (SA) the server-side aimspreadscale that lets it track finer changes but still only
-										// transmit the 8bit int to the client
+	// transmit the 8bit int to the client
 	int			aimSpreadScale;			// 0 - 255 increases with angular movement		// Arnout : DOES get send over the network
 	int			lastFireTime;			// used by server to hold last firing frame briefly when randomly releasing trigger (AI)
 
@@ -1310,21 +1281,19 @@ typedef struct playerState_s {
 
 	int			leanStopDebounceTime;
 
-//----(SA)	added
+	//----(SA)	added
 
-	// seems like heat and aimspread could be tied together somehow, however, they (appear to) change at different rates and
-	// I can't currently see how to optimize this to one server->client transmission "weapstatus" value.
+		// seems like heat and aimspread could be tied together somehow, however, they (appear to) change at different rates and
+		// I can't currently see how to optimize this to one server->client transmission "weapstatus" value.
 	int			weapHeat[MAX_WEAPONS];	// some weapons can overheat.  this tracks (server-side) how hot each weapon currently is.
 	int			curWeapHeat;			// value for the currently selected weapon (for transmission to client)		// Arnout : DOES get send over the network
 	int			identifyClient;			// NERVE - SMF
 	int			identifyClientHealth;
 
-	aistateEnum_t	aiState;		// xkan, 1/10/2003	
+	aistateEnum_t	aiState;		// xkan, 1/10/2003
 } playerState_t;
 
-
 //====================================================================
-
 
 //
 // usercmd_t->button bits, many of which are generated by the client system,
@@ -1345,9 +1314,6 @@ typedef struct playerState_s {
 //----(SA)	end
 
 #define	BUTTON_ANY			128			// any key whatsoever
-
-
-
 
 //----(SA) wolf buttons
 #define	WBUTTON_ATTACK2		1
@@ -1420,10 +1386,10 @@ typedef struct {
 	trType_t	trType;
 	int		trTime;
 	int		trDuration;			// if non 0, trTime + trDuration = stop time
-//----(SA)	removed
+	//----(SA)	removed
 	vec3_t	trBase;
 	vec3_t	trDelta;			// velocity, etc
-//----(SA)	removed
+	//----(SA)	removed
 } trajectory_t;
 
 // entityState_t is the information conveyed from the server
@@ -1468,7 +1434,7 @@ typedef enum {
 	// FIRE PROPS
 	ET_FIRE_COLUMN,
 	ET_FIRE_COLUMN_SMOKE,
-	ET_RAMJET,	
+	ET_RAMJET,
 
 	ET_FLAMETHROWER_CHUNK,		// DHM - NERVE :: Used in server side collision detection for flamethrower
 
@@ -1569,7 +1535,7 @@ typedef struct entityState_s {
 	int		weapon;			// determines weapon and flash model, etc
 	int		legsAnim;		// mask off ANIM_TOGGLEBIT
 	int		torsoAnim;		// mask off ANIM_TOGGLEBIT
-//	int		weapAnim;		// mask off ANIM_TOGGLEBIT	//----(SA)	removed (weap anims will be client-side only)
+	//	int		weapAnim;		// mask off ANIM_TOGGLEBIT	//----(SA)	removed (weap anims will be client-side only)
 
 	int		density;		// for particle effects
 
@@ -1590,7 +1556,7 @@ typedef struct entityState_s {
 typedef enum {
 	CA_UNINITIALIZED,
 	CA_DISCONNECTED, 	// not talking to a server
-	CA_AUTHORIZING,		// not used any more, was checking cd key 
+	CA_AUTHORIZING,		// not used any more, was checking cd key
 	CA_CONNECTING,		// sending request packets to the server
 	CA_CHALLENGING,		// sending challenge packets to the server
 	CA_CONNECTED,		// netchan_t established, getting gamestate
@@ -1600,7 +1566,7 @@ typedef enum {
 	CA_CINEMATIC		// playing a cinematic or a static pic, not connected to a server
 } connstate_t;
 
-// font support 
+// font support
 
 #define GLYPH_START 0
 #define GLYPH_END 255
@@ -1624,7 +1590,7 @@ typedef struct {
 } glyphInfo_t;
 
 typedef struct {
-  glyphInfo_t glyphs [GLYPHS_PER_FONT];
+	glyphInfo_t glyphs[GLYPHS_PER_FONT];
 	float glyphScale;
 	char name[MAX_QPATH];
 } fontInfo_t;
@@ -1633,7 +1599,6 @@ typedef struct {
 
 // real time
 //=============================================
-
 
 typedef struct qtime_s {
 	int tm_sec;     /* seconds after the minute - [0,59] */
@@ -1646,7 +1611,6 @@ typedef struct qtime_s {
 	int tm_yday;    /* days since January 1 - [0,365] */
 	int tm_isdst;   /* daylight savings time flag */
 } qtime_t;
-
 
 // server browser sources
 #define AS_LOCAL		0
@@ -1671,8 +1635,6 @@ typedef enum _flag_status {
 	FLAG_TAKEN_BLUE,	// One Flag CTF
 	FLAG_DROPPED
 } flagStatus_t;
-
-
 
 #define	MAX_GLOBAL_SERVERS			4096
 #define	MAX_OTHER_SERVERS			128
@@ -1708,7 +1670,7 @@ typedef enum {
 
 //////////////////////////////////////////////////////////////////////////
 
-typedef struct  
+typedef struct
 {
 	int		messageId;
 } UdpMessageHeader;

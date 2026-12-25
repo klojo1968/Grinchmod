@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		be_ai_weap.h
  *
@@ -10,7 +9,7 @@
 #ifndef __BE_AI_WEAP_H__
 #define __BE_AI_WEAP_H__
 
-//projectile flags
+ //projectile flags
 #define PFL_WINDOWDAMAGE			1		//projectile damages through window
 #define PFL_RETURN					2		//set when projectile returns to owner
 //weapon flags
@@ -71,11 +70,11 @@ int BotSetupWeaponAI(void);
 //shut down the weapon AI
 void BotShutdownWeaponAI(void);
 //returns the best weapon to fight with
-int BotChooseBestFightWeapon(int weaponstate, int *inventory);
+int BotChooseBestFightWeapon(int weaponstate, int* inventory);
 //returns the information of the current weapon
-void BotGetWeaponInfo(int weaponstate, int weapon, weaponinfo_t *weaponinfo);
+void BotGetWeaponInfo(int weaponstate, int weapon, weaponinfo_t* weaponinfo);
 //loads the weapon weights
-int BotLoadWeaponWeights(int weaponstate, char *filename);
+int BotLoadWeaponWeights(int weaponstate, char* filename);
 //returns a handle to a newly allocated weapon state
 int BotAllocWeaponState(void);
 //frees the weapon state

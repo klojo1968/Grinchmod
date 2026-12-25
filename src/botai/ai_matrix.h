@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		ai_matrix.h
  *
@@ -10,10 +9,9 @@
 #ifndef __AI_MATRIX_H__
 #define __AI_MATRIX_H__
 
-
-//
-// matrix definitions
-//
+ //
+ // matrix definitions
+ //
 
 extern botMatrix_t soldierBehaviourMatrix;
 extern botMatrix_t soldierObjectiveMatrix;

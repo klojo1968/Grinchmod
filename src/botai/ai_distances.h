@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		ai_distances.h
  *
@@ -10,7 +9,7 @@
 #ifndef __AI_DISTANCES_H__
 #define __AI_DISTANCES_H__
 
-// Distance bots follow the leader
+ // Distance bots follow the leader
 #define kBOT_FOLLOW_DIST 100
 
 // When is a bot close enough to it's goal?
@@ -45,7 +44,7 @@
 // It a client is going faster than this, we think they're moving
 #define kBOT_ENTITY_MOVING_UNSTEALTHY_SPEED 2
 
-// If our best enemy is this close to us, and we're on an mg42, drop 
+// If our best enemy is this close to us, and we're on an mg42, drop
 // the gun...
 #define kBOT_DROP_MG42_DISTANCE 240 // 20 feet roughly
 
@@ -121,14 +120,12 @@
 //
 ///////////////////////////////////////
 
-
 // A short period of time to indicate we were just shot by someone
 #define kBOT_JUST_SHOT_TIME 1000
 
 // Max travel time a bot will spend travelling to heal/give ammo on a give team health/ammo command
 //		NOTE: also checks autonomy range, so this is just an additional check
 #define kBOT_MAX_RESUPPLY_TRAVEL_TIME 3000
-
 
 //////////////////////////////
 // Combat time constants
@@ -225,7 +222,7 @@
 // NOTE: 1 == take full damage at max dist, 0 == use scripted ratio
 #define NO_LEADER_DAMAGE_PENALTY (0.6f)
 
-// How much to penalize the aiming accuracy based on distance from 
+// How much to penalize the aiming accuracy based on distance from
 // leader.  1 == can't hit at all, 0 == No penalty
 #define NO_LEADER_MAX_AIM_PENALTY (0.5f)
 

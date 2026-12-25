@@ -5,25 +5,23 @@
  *
 */
 
-
 #include "q_shared.h"
 #include "bg_public.h"
 #include "../../etmain/ui/menudef.h"
 
 #ifdef CGAMEDLL
-	extern	vmCvar_t cg_gameType;
+extern	vmCvar_t cg_gameType;
 #define gametypeCvar cg_gameType
 #elif GAMEDLL
-	extern	vmCvar_t g_developer;
-	extern	vmCvar_t g_gametype;
+extern	vmCvar_t g_developer;
+extern	vmCvar_t g_gametype;
 #define gametypeCvar g_gametype
 #else
-	extern	vmCvar_t ui_gameType;
+extern	vmCvar_t ui_gameType;
 #define gametypeCvar ui_gameType
 #endif
 
 #define BG_IsSinglePlayerGame() (gametypeCvar.integer == GT_SINGLE_PLAYER) || (gametypeCvar.integer == GT_COOP)
-
 
 const char* skillNames[SK_NUM_SKILLS] = {
 	"Battle Sense",
@@ -107,12 +105,12 @@ int weapBanksMultiPlayer[MAX_WEAP_BANKS_MP][MAX_WEAPS_IN_BANK_MP] = {
 // TAT 10/4/2002
 //		Using one unified list for which weapons can received ammo
 //		This is used both by the ammo pack code and by the bot code to determine if reloads are needed
-int reloadableWeapons[] = { 
-	WP_MP40,		WP_THOMPSON,	WP_STEN,			WP_GARAND,				WP_PANZERFAUST,			WP_FLAMETHROWER, 
+int reloadableWeapons[] = {
+	WP_MP40,		WP_THOMPSON,	WP_STEN,			WP_GARAND,				WP_PANZERFAUST,			WP_FLAMETHROWER,
 	WP_KAR98,		WP_CARBINE,		WP_FG42,			WP_K43,					WP_MOBILE_MG42,			WP_COLT,
 	WP_LUGER,		WP_MORTAR,		WP_AKIMBO_COLT,		WP_AKIMBO_LUGER,		WP_M7,					WP_GPG40,
 	WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_SILENCEDLUGER,
-	-1 
+	-1
 };
 
 // [0] = maxammo		-	max player ammo carrying capacity.
@@ -126,15 +124,15 @@ int reloadableWeapons[] = {
 // [8] = mod			-	means of death
 
 // potential inclusions in the table:
-// damage			-	
-// splashDamage		-	
+// damage			-
+// splashDamage		-
 // soundRange		-	distance which ai can hear the weapon
 // ammoWarning		-	amount we give the player a 'low on ammo' warning (just a HUD color change or something)
 // clipWarning		-	amount we give the player a 'low in clip' warning (just a HUD color change or something)
 // maxclip2			-	allow the player to (mod/powerup) upgrade clip size when aplicable (luger has 8 round standard clip and 32 round snail magazine, for ex.)
-// 
-// 
-// 
+//
+//
+//
 
 // Separate table for SP and MP allow us to make the ammo and med packs function differently and may allow use to balance
 // weapons separately for each game.
@@ -156,7 +154,7 @@ ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
 	{	96,				1,		32,		32,		32,		3100,	DELAY_LOW,		150,	1200,	450,	MOD_STEN				},	// WP_STEN					// 10
 	{	10,				1,		1,		0,		10,		1500,	50,				1000,	0,		0,		MOD_SYRINGE				},	// WP_MEDIC_SYRINGE			// 11
 	{	1,				0,		1,		0,		0,		3000,	50,				1000,	0,		0,		MOD_AMMO,				},	// WP_AMMO					// 12
-	{	1,				0,		1,		0,		1,		3000,	50,				1000,	0,		0,		MOD_ARTY,				},	// WP_ARTY					// 13												
+	{	1,				0,		1,		0,		1,		3000,	50,				1000,	0,		0,		MOD_ARTY,				},	// WP_ARTY					// 13
 	{	24,				1,		8,		24,		8,		1500,	DELAY_PISTOL,	400,	0,		0,		MOD_SILENCER			},	// WP_SILENCER				// 14
 	{	1,				0,		10,		0,		0,		1000,	DELAY_THROW,	1600,	0,		0,		MOD_DYNAMITE			},	// WP_DYNAMITE				// 15
 	{	999,			0,		999,	0,		0,		0,		50,				0,		0,		0,		0						},	// WP_SMOKETRAIL			// 16
@@ -181,7 +179,7 @@ ammotable_t ammoTableMP[WP_NUM_WEAPONS] = {
 	{	60,				1,		20,		40,		20,		2000,	DELAY_LOW,		100,	0,		0,		MOD_FG42				},	// WP_FG42					// 33
 	{	0,				0,		0,		0,		0,		0,	    0,		        0,	    1500,	300,	0					    },	// WP_DUMMY_MG42			// 34
 	{	15,				1,		1,		0,		0,		0,		750,			1600,	0,		0,		MOD_MORTAR				},	// WP_MORTAR				// 35
-	{	999,			0,		1,		0,		0,		1000,	750,			1600,	0,		0,		0						},	// WP_LOCKPICK				// 36 
+	{	999,			0,		1,		0,		0,		1000,	750,			1600,	0,		0,		0						},	// WP_LOCKPICK				// 36
 	{	48,				1,		8,		48,		8,		2700,	DELAY_PISTOL,	200,	0,		0,		MOD_AKIMBO_COLT			},	// WP_AKIMBO_COLT			// 37
 	{	48,				1,		8,		48,		8,		2700,	DELAY_PISTOL,	200,	0,		0,		MOD_AKIMBO_LUGER		},	// WP_AKIMBO_LUGER			// 38
 	{	4,				1,		1,		4,		1,		3000,	DELAY_LOW,		400,	0,		0,		MOD_GPG40				},	// WP_GPG40					// 39
@@ -233,12 +231,12 @@ int weapAlts[] = {
 	WP_NONE,			// 27 WP_SATCHEL
 	WP_NONE,			// 28 WP_SATCHEL_DET
 	WP_NONE,			// 29 WP_TRIPMINE
-	
+
 	WP_NONE,			// 30 WP_SMOKE_BOMB
 	WP_MOBILE_MG42_SET,	// 31 WP_MOBILE_MG42
 	WP_K43_SCOPE,		// 32 WP_K43
 	WP_FG42SCOPE,		// 33 WP_FG42
-    WP_NONE,            // 34 WP_DUMMY_MG42
+	WP_NONE,            // 34 WP_DUMMY_MG42
 	WP_MORTAR_SET,		// 35 WP_MORTAR
 	WP_NONE,			// 36 WP_LOCKPICK Mad Doc - TDF
 	WP_NONE,			// 37 WP_AKIMBO_COLT
@@ -257,9 +255,8 @@ int weapAlts[] = {
 	WP_MOBILE_MG42,		// 49 WP_MOBILE_MG42_SET
 };
 
-
 // new (10/18/00)
-char *animStrings[] = {
+char* animStrings[] = {
 	"BOTH_DEATH1",
 	"BOTH_DEAD1",
 	"BOTH_DEAD1_WATER",
@@ -275,7 +272,7 @@ char *animStrings[] = {
 	"BOTH_CLIMB_DISMOUNT",
 
 	"BOTH_SALUTE",
-	
+
 	"BOTH_PAIN1",
 	"BOTH_PAIN2",
 	"BOTH_PAIN3",
@@ -415,9 +412,8 @@ char *animStrings[] = {
 	"LEGS_EXTRA10",
 };
 
-
 // old
-char *animStringsOld[] = {
+char* animStringsOld[] = {
 	"BOTH_DEATH1",
 	"BOTH_DEAD1",
 	"BOTH_DEATH2",
@@ -430,7 +426,7 @@ char *animStringsOld[] = {
 	"BOTH_CLIMB_DISMOUNT",
 
 	"BOTH_SALUTE",
-	
+
 	"BOTH_PAIN1",
 	"BOTH_PAIN2",
 	"BOTH_PAIN3",
@@ -544,12 +540,12 @@ An item fires all of its targets when it is picked up.  If the toucher can't car
 
 // JOSEPH 5-2-00
 //----(SA) the addition of the 'ammotype' field was added by me, not removed by id (SA)
-gitem_t	bg_itemlist[] = 
+gitem_t	bg_itemlist[] =
 {
 	{
 		NULL,
 		NULL,
-		{ 
+		{
 			0,
 			0,
 			0
@@ -564,48 +560,44 @@ gitem_t	bg_itemlist[] =
 		0,			// cliptype
 		"",			// precache
 		"",			// sounds
-//		{0,0,0,0,0}
-	},	// leave index 0 alone
+	//		{0,0,0,0,0}
+		},	// leave index 0 alone
 
-
-
-/*QUAKED item_treasure (1 1 0) (-8 -8 -8) (8 8 8) suspended
-Items the player picks up that are just used to tally a score at end-level
-"model" defaults to 'models/powerups/treasure/goldbar.md3'
-"noise" sound to play on pickup.  defaults to 'sound/pickup/treasure/gold.wav'
-"message" what to call the item when it's picked up.  defaults to "Treasure Item" (SA: temp)
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/treasure/goldbar.md3"
-*/
-/*
-"scriptName"
-*/
-	{
-		"item_treasure",	
-		"sound/pickup/treasure/gold.wav",
-		{	
-			"models/powerups/treasure/goldbar.md3",
-			0, 
-			0
+	/*QUAKED item_treasure (1 1 0) (-8 -8 -8) (8 8 8) suspended
+	Items the player picks up that are just used to tally a score at end-level
+	"model" defaults to 'models/powerups/treasure/goldbar.md3'
+	"noise" sound to play on pickup.  defaults to 'sound/pickup/treasure/gold.wav'
+	"message" what to call the item when it's picked up.  defaults to "Treasure Item" (SA: temp)
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/powerups/treasure/goldbar.md3"
+	*/
+	/*
+	"scriptName"
+	*/
+		{
+			"item_treasure",
+			"sound/pickup/treasure/gold.wav",
+			{
+				"models/powerups/treasure/goldbar.md3",
+				0,
+				0
+			},
+			NULL,	// (SA) placeholder
+			NULL,					// ammo icon
+			"Treasure Item",		// (SA) placeholder
+			5,
+			IT_TREASURE,
+			0,
+			0,
+			0,
+			"",
+			"",
+	//		{0,0,0,0,0}
 		},
-		NULL,	// (SA) placeholder
-		NULL,					// ammo icon
-		"Treasure Item",		// (SA) placeholder
-		5,
-		IT_TREASURE,
-		0,
-		0,
-		0,
-		"",
-		"",
-//		{0,0,0,0,0}
-	},
-
 
 	//
 	// ARMOR/HEALTH/STAMINA
 	//
-
 
 /*QUAKED item_health_small (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
 -------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
@@ -614,9 +606,9 @@ model="models/powerups/health/health_s.md3"
 	{
 		"item_health_small",
 		"sound/items/n_health.wav",
-		{	
-			"models/powerups/health/health_s.md3", 
-			0, 
+		{
+			"models/powerups/health/health_s.md3",
+			0,
 			0
 		},
 		NULL,
@@ -629,110 +621,110 @@ model="models/powerups/health/health_s.md3"
 		0,
 		"",
 		"",
-//		{10,5,5,5,5}
-	},
-
-/*QUAKED item_health (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/health/health_m.md3"
-*/
-	{
-		"item_health",
-		"sound/misc/health_pickup.wav",
-//		"sound/multiplayer/health_pickup.wav", 
-        {	
-			"models/multiplayer/medpack/medpack_pickup.md3", // JPW NERVE was	"models/powerups/health/health_m.md3",
-			0,												
-			0
+	//		{10,5,5,5,5}
 		},
-		NULL,
-		NULL,	// ammo icon
-		"Med Health",
-		20,
-		IT_HEALTH,
-		0,
-		0,
-		0,
-		"",
-		"",
-//		{50,25,20,15,15}
-	},
 
-/*QUAKED item_health_large (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/health/health_m.md3"
-*/
-	{
-		"item_health_large",
-		"sound/misc/health_pickup.wav",
-//		"sound/multiplayer/health_pickup.wav", 
-        {	
-			"models/multiplayer/medpack/medpack_pickup.md3", // JPW NERVE was	"models/powerups/health/health_m.md3",
-			0,												
-			0
+	/*QUAKED item_health (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/powerups/health/health_m.md3"
+	*/
+		{
+			"item_health",
+			"sound/misc/health_pickup.wav",
+			//		"sound/multiplayer/health_pickup.wav",
+					{
+						"models/multiplayer/medpack/medpack_pickup.md3", // JPW NERVE was	"models/powerups/health/health_m.md3",
+						0,
+						0
+					},
+					NULL,
+					NULL,	// ammo icon
+					"Med Health",
+					20,
+					IT_HEALTH,
+					0,
+					0,
+					0,
+					"",
+					"",
+	//		{50,25,20,15,15}
 		},
-		NULL,
-		NULL,	// ammo icon
-		"Med Health",
-		50,				// xkan, 12/20/2002 - increased to 50 from 30 and used it for SP.
-		IT_HEALTH,
-		0,
-		0,
-		0,
-		"",
-		"",
-//		{50,25,20,15,15}
-	},
 
-	{
-		"item_health_cabinet",
-		"sound/misc/health_pickup.wav",
-//		"sound/multiplayer/health_pickup.wav", 
-        {	
+	/*QUAKED item_health_large (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/powerups/health/health_m.md3"
+	*/
+		{
+			"item_health_large",
+			"sound/misc/health_pickup.wav",
+			//		"sound/multiplayer/health_pickup.wav",
+					{
+						"models/multiplayer/medpack/medpack_pickup.md3", // JPW NERVE was	"models/powerups/health/health_m.md3",
+						0,
+						0
+					},
+					NULL,
+					NULL,	// ammo icon
+					"Med Health",
+					50,				// xkan, 12/20/2002 - increased to 50 from 30 and used it for SP.
+					IT_HEALTH,
+					0,
+					0,
+					0,
+					"",
+					"",
+	//		{50,25,20,15,15}
+		},
+
+		{
+			"item_health_cabinet",
+			"sound/misc/health_pickup.wav",
+			//		"sound/multiplayer/health_pickup.wav",
+					{
+						0,
+						0,
+						0
+					},
+					NULL,
+					NULL,	// ammo icon
+					"Health",
+					0,
+					IT_WEAPON,
+					0,
+					0,
+					0,
+					"",
+					"",
+				},
+
+	/*QUAKED item_health_turkey (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	multi-stage health item.
+	gives 40 on first use, then gives 20 on "finishing up"
+
+	player will only eat what he needs.  health at 90, turkey fills up and leaves remains (leaving 15).  health at 5 you eat the whole thing.
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/powerups/health/health_t1.md3"
+	*/
+		{
+			"item_health_turkey",
+			"sound/items/hot_pickup.wav",
+			{
+				"models/powerups/health/health_t3.md3",	// just plate (should now be destructable)
+				"models/powerups/health/health_t2.md3",	// half eaten
+				"models/powerups/health/health_t1.md3"	// whole turkey
+			},
+			NULL,
+			NULL,	// ammo icon
+			"Hot Meal",
+			20,					// amount given in last stage
+			IT_HEALTH,
 			0,
-			0,												
-			0
+			0,
+			0,
+			"",
+			"",
+	//		{50,50,50,40,30}	// amount given in first stage based on gameskill level
 		},
-		NULL,
-		NULL,	// ammo icon
-		"Health",
-		0,
-		IT_WEAPON,
-		0,
-		0,
-		0,
-		"",
-		"",
-	},
-
-/*QUAKED item_health_turkey (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-multi-stage health item.
-gives 40 on first use, then gives 20 on "finishing up"
-
-player will only eat what he needs.  health at 90, turkey fills up and leaves remains (leaving 15).  health at 5 you eat the whole thing.
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/health/health_t1.md3"
-*/
-	{
-		"item_health_turkey",
-		"sound/items/hot_pickup.wav",
-		{	
-			"models/powerups/health/health_t3.md3",	// just plate (should now be destructable)
-			"models/powerups/health/health_t2.md3",	// half eaten
-        	"models/powerups/health/health_t1.md3"	// whole turkey
-		},
-		NULL,
-		NULL,	// ammo icon
-		"Hot Meal",
-		20,					// amount given in last stage
-		IT_HEALTH,
-		0,
-		0,
-		0,
-		"",
-		"",
-//		{50,50,50,40,30}	// amount given in first stage based on gameskill level
-	},
 
 	// xkan, 1/6/2002 - updated
 /*QUAKED item_health_breadandmeat (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
@@ -746,7 +738,7 @@ model="models/powerups/health/health_b1.md3"
 		"sound/items/cold_pickup.wav",
 		{	"models/powerups/health/health_b3.md3",	// just plate (should now be destructable)
 			"models/powerups/health/health_b2.md3",	// half eaten
-        	"models/powerups/health/health_b1.md3"	// whole turkey
+			"models/powerups/health/health_b1.md3"	// whole turkey
 			},
 		NULL,
 		NULL,	// ammo icon
@@ -758,10 +750,10 @@ model="models/powerups/health/health_b1.md3"
 		0,
 		"",
 		"",
-		//{30,30,20,15}	// amount given in first stage based on gameskill level
-	},
+	//{30,30,20,15}	// amount given in first stage based on gameskill level
+},
 
-	// xkan, 1/6/2002 - updated
+// xkan, 1/6/2002 - updated
 /*QUAKED item_health_wall (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
 defaults to 50 pts health
 you will probably want to check the 'suspended' box to keep it from falling to the ground
@@ -771,9 +763,9 @@ model="models/powerups/health/health_w.md3"
 	{
 		"item_health_wall",
 		"sound/items/n_health.wav",
-        {	
-			"models/powerups/health/health_w.md3", 
-			0, 
+		{
+			"models/powerups/health/health_w.md3",
+			0,
 			0
 		},
 		NULL,
@@ -786,16 +778,15 @@ model="models/powerups/health/health_w.md3"
 		0,
 		"",
 		"",
-//		{25,25,25,25,25}
-	},
+	//		{25,25,25,25,25}
+		},
 
 	//
 	// STAMINA
 	//
 
-
 	//
-	// WEAPONS 
+	// WEAPONS
 	//
 	// wolf weapons (SA)
 
@@ -804,11 +795,11 @@ model="models/powerups/health/health_w.md3"
 model="models/weapons2/knife/knife.md3"
 */
 	{
-		"weapon_knife", 
+		"weapon_knife",
 		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/knife/knife.md3", 
-			"models/multiplayer/knife/v_knife.md3", 
+		{
+			"models/multiplayer/knife/knife.md3",
+			"models/multiplayer/knife/v_knife.md3",
 			0
 		},
 
@@ -822,1675 +813,1663 @@ model="models/weapons2/knife/knife.md3"
 		WP_KNIFE,
 		"",						// precache
 		"",						// sounds
-//		{0,0,0,0,0}
-	},
-		
-/*QUAKED weapon_luger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/luger/luger.md3"
-*/
-	{
-		"weapon_luger", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/luger/luger.md3", 
-			"models/weapons2/luger/v_luger.md3", 
-			0
+	//		{0,0,0,0,0}
 		},
 
-		"",	// icon
-		"icons/ammo2",			// ammo icon
-		"Luger",				// pickup
-		50,
-		IT_WEAPON,
-		WP_LUGER,
-		WP_LUGER,
-		WP_LUGER,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_luger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/luger/luger.md3"
+	*/
+		{
+			"weapon_luger",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/luger/luger.md3",
+				"models/weapons2/luger/v_luger.md3",
+				0
+			},
 
-/*QUAKED weapon_akimboluger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/akimbo_luger/luger.md3"
-*/
-	{
-		"weapon_akimboluger", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/luger/luger.md3",
-			"models/weapons2/akimbo_luger/v_akimbo_luger.md3", 
-			0
+			"",	// icon
+			"icons/ammo2",			// ammo icon
+			"Luger",				// pickup
+			50,
+			IT_WEAPON,
+			WP_LUGER,
+			WP_LUGER,
+			WP_LUGER,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_colt_1",	// icon							// FIXME: need new icon
-		"icons/ammo2",			// ammo icon
-		"Akimbo Luger",			// pickup
-		50,
-		IT_WEAPON,
-		WP_AKIMBO_LUGER,
-		WP_LUGER,
-		WP_AKIMBO_LUGER,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_akimboluger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/akimbo_luger/luger.md3"
+	*/
+		{
+			"weapon_akimboluger",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/luger/luger.md3",
+				"models/weapons2/akimbo_luger/v_akimbo_luger.md3",
+				0
+			},
 
-/*QUAKED weapon_akimbosilencedluger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/akimbo_luger/luger.md3"
-*/
-	{
-		"weapon_akimbosilencedluger", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/luger/luger.md3",
-			"models/weapons2/akimbo_luger/v_akimbo_luger.md3", 
-			0
+			"icons/iconw_colt_1",	// icon							// FIXME: need new icon
+			"icons/ammo2",			// ammo icon
+			"Akimbo Luger",			// pickup
+			50,
+			IT_WEAPON,
+			WP_AKIMBO_LUGER,
+			WP_LUGER,
+			WP_AKIMBO_LUGER,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_colt_1",	// icon							// FIXME: need new icon
-		"icons/ammo2",			// ammo icon
-		"Silenced Akimbo Luger",			// pickup
-		50,
-		IT_WEAPON,
-		WP_AKIMBO_SILENCEDLUGER,
-		WP_LUGER,
-		WP_AKIMBO_LUGER,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_akimbosilencedluger (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/akimbo_luger/luger.md3"
+	*/
+		{
+			"weapon_akimbosilencedluger",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/luger/luger.md3",
+				"models/weapons2/akimbo_luger/v_akimbo_luger.md3",
+				0
+			},
 
-/*QUAKED weapon_thompson (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/thompson/thompson.md3"
-*/
-	{
-		"weapon_thompson", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/thompson/thompson.md3", 
-//			"models/multiplayer/mg42/v_mg42.md3",
-			"models/weapons2/thompson/v_thompson.md3",
-			0
+			"icons/iconw_colt_1",	// icon							// FIXME: need new icon
+			"icons/ammo2",			// ammo icon
+			"Silenced Akimbo Luger",			// pickup
+			50,
+			IT_WEAPON,
+			WP_AKIMBO_SILENCEDLUGER,
+			WP_LUGER,
+			WP_AKIMBO_LUGER,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_thompson_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Thompson",				// pickup
-		30,
-		IT_WEAPON,
-		WP_THOMPSON,
-		WP_THOMPSON,
-		WP_THOMPSON,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_thompson (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/thompson/thompson.md3"
+	*/
+		{
+			"weapon_thompson",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/thompson/thompson.md3",
+				//			"models/multiplayer/mg42/v_mg42.md3",
+							"models/weapons2/thompson/v_thompson.md3",
+							0
+						},
 
-	{
-		"weapon_dummy",
-		"",
-        {	
-            0, 
-			0, 
-			0
-        },
-
-		"",	                    // icon
-		"",		                // ammo icon
-		"BLANK",				// pickup
-		0,						// quantity
-		IT_WEAPON,				// item type
-		WP_DUMMY_MG42,			// giTag
-		WP_DUMMY_MG42,			// giAmmoIndex
-		WP_DUMMY_MG42,			// giClipIndex
-		"",					    // precache
-		"",					    // sounds
-	},
-
-
-/*QUAKED weapon_sten (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/sten/sten.md3"
-*/
-	{
-		"weapon_sten", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/sten/sten.md3", 
-			"models/weapons2/sten/v_sten.md3",
-			0
-		},
-		"icons/iconw_sten_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Sten",					// pickup
-		30,
-		IT_WEAPON,
-		WP_STEN,
-		WP_STEN,
-		WP_STEN,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_colt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/colt/colt.md3"
-*/
-	{
-		"weapon_colt", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/colt/colt.md3", 
-			"models/weapons2/colt/v_colt.md3", 
-			0
+						"icons/iconw_thompson_1",	// icon
+						"icons/ammo2",			// ammo icon
+						"Thompson",				// pickup
+						30,
+						IT_WEAPON,
+						WP_THOMPSON,
+						WP_THOMPSON,
+						WP_THOMPSON,
+						"",					// precache
+						"",					// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_colt_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Colt",					// pickup
-		50,
-		IT_WEAPON,
-		WP_COLT,
-		WP_COLT,
-		WP_COLT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_akimbocolt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/akimbo_colt/colt.md3"
-*/
-	{
-		"weapon_akimbocolt", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/colt/colt.md3", 
-			"models/weapons2/akimbo_colt/v_akimbo_colt.md3", 
-			0
-		},
-
-		"icons/iconw_colt_1",	// icon							// FIXME: need new icon
-		"icons/ammo2",			// ammo icon
-		"Akimbo Colt",			// pickup
-		50,
-		IT_WEAPON,
-		WP_AKIMBO_COLT,
-		WP_COLT,
-		WP_AKIMBO_COLT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_akimbosilencedcolt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/akimbo_colt/colt.md3"
-*/
-	{
-		"weapon_akimbosilencedcolt", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/colt/colt.md3", 
-			"models/weapons2/akimbo_colt/v_akimbo_colt.md3", 
-			0
-		},
-
-		"icons/iconw_colt_1",	// icon							// FIXME: need new icon
-		"icons/ammo2",			// ammo icon
-		"Silenced Akimbo Colt",			// pickup
-		50,
-		IT_WEAPON,
-		WP_AKIMBO_SILENCEDCOLT,
-		WP_COLT,
-		WP_AKIMBO_COLT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_mp40 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-"stand" values:
-	no value:	laying in a default position on it's side (default)
-	2:			upright, barrel pointing up, slightly angled (rack mount)
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models\weapons2\mp40\mp40.md3"
-*/
-	{
-		"weapon_mp40", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/mp40/mp40.md3", 
-			"models/weapons2/mp40/v_mp40.md3",
-			0
-		},
-
-		"icons/iconw_mp40_1",	// icon
-		"icons/ammo2",		// ammo icon
-		"MP40",				// pickup
-		30,
-		IT_WEAPON,
-		WP_MP40,
-		WP_MP40,
-		WP_MP40,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_panzerfaust (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/panzerfaust/pf.md3"
-*/
-	{
-		"weapon_panzerfaust",
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/panzerfaust/pf.md3", 
-			"models/weapons2/panzerfaust/v_pf.md3", 
-			0
-		},
-
-		"icons/iconw_panzerfaust_1",	// icon
-		"icons/ammo6",		// ammo icon
-		"Panzerfaust",				// pickup
-		1,
-		IT_WEAPON,
-		WP_PANZERFAUST,
-		WP_PANZERFAUST,
-		WP_PANZERFAUST,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-//----(SA)	removed the quaked for this.  we don't actually have a grenade launcher as such.  It's given implicitly
-//			by virtue of getting grenade ammo.  So we don't need to have them in maps
-/*
-weapon_grenadelauncher
-*/
-	{
-		"weapon_grenadelauncher",
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/grenade/grenade.md3",
-			"models/weapons2/grenade/v_grenade.md3",
-			0
-		},
-
-		"icons/iconw_grenade_1",	// icon
-		"icons/icona_grenade",	// ammo icon
-		"Grenade",				// pickup
-		6,
-		IT_WEAPON,
-		WP_GRENADE_LAUNCHER,
-		WP_GRENADE_LAUNCHER,
-		WP_GRENADE_LAUNCHER,
-		"",						// precache
-		"",				// sounds
-//		{0,0,0,0,0}
-	},
-
-/*
-weapon_grenadePineapple
-*/
-	{
-		"weapon_grenadepineapple",
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/grenade/pineapple.md3",
-			"models/weapons2/grenade/v_pineapple.md3",
-			0
-		},
-
-		"icons/iconw_pineapple_1",	// icon
-		"icons/icona_pineapple",	// ammo icon
-		"Pineapple",				// pickup
-		6,
-		IT_WEAPON,
-		WP_GRENADE_PINEAPPLE,
-		WP_GRENADE_PINEAPPLE,
-		WP_GRENADE_PINEAPPLE,
-		"",						// precache
-		"",				// sounds
-//		{0,0,0,0,0}
-	},
-
-/* JPW NERVE
-weapon_grenadesmoke
-*/
-	{
-		"weapon_grenadesmoke",
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/smokegrenade/smokegrenade.md3",
-			"models/multiplayer/smokegrenade/v_smokegrenade.md3",
-			0
-		},
-
-		"icons/iconw_smokegrenade_1",	// icon
-		"icons/ammo2",	// ammo icon
-		"smokeGrenade",				// pickup
-		50,
-		IT_WEAPON,
-		WP_SMOKE_MARKER,
-		WP_SMOKE_MARKER,
-		WP_SMOKE_MARKER,
-		"",						// precache
-		"",				// sounds
-//		{0,0,0,0,0}
-	},
-// jpw
-
-/* JPW NERVE
-weapon_smoketrail -- only used as a special effects emitter for smoke trails (artillery spotter etc)
-*/
-	{
-		"weapon_smoketrail",
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/smokegrenade/smokegrenade.md3",
-			"models/multiplayer/smokegrenade/v_smokegrenade.md3",
-			0
-		},
-
-		"icons/iconw_smokegrenade_1",	// icon
-		"icons/ammo2",	// ammo icon
-		"smokeTrail",				// pickup
-		50,
-		IT_WEAPON,
-		WP_SMOKETRAIL,
-		WP_SMOKETRAIL,
-		WP_SMOKETRAIL,
-		"",						// precache
-		"",				// sounds
-//		{0,0,0,0,0}
-	},
-// jpw
-
-// DHM - Nerve
-/*
-weapon_medic_heal
-*/
-	{
-		"weapon_medic_heal", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/medpack/medpack.md3", 
-			"models/multiplayer/medpack/v_medpack.md3", 
-			0
-		},
-
-		"icons/iconw_medheal_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"medicheal",			// pickup
-		50,
-		IT_WEAPON,
-		WP_MEDKIT,
-		WP_MEDKIT,
-		WP_MEDKIT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-// dhm
-
-/*
-weapon_dynamite
-*/
-	{
-		"weapon_dynamite", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/dynamite/dynamite_3rd.md3", // JPW NERVE
-			"models/weapons2/dynamite/v_dynamite.md3",  // JPW NERVE
-			0
-		},
-
-		"icons/iconw_dynamite_1",	// icon
-		"icons/ammo9",			// ammo icon
-		"Dynamite Weapon",		// pickup
-		7,
-		IT_WEAPON,
-		WP_DYNAMITE,
-		WP_DYNAMITE,
-		WP_DYNAMITE,
-		"models/multiplayer/dynamite/dynamite.md3 models/multiplayer/dynamite/dynamite_3rd.md3",	// precache // JPW NERVE
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_flamethrower (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/flamethrower/flamethrower.md3"
-*/
-	{
-		"weapon_flamethrower", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/flamethrower/flamethrower.md3",
-			"models/weapons2/flamethrower/v_flamethrower.md3",
-			"models/weapons2/flamethrower/pu_flamethrower.md3"
-		},
-
-		"icons/iconw_flamethrower_1",	// icon
-		"icons/ammo10",				// ammo icon
-		"Flamethrower",				// pickup
-		200,
-		IT_WEAPON,
-		WP_FLAMETHROWER,
-		WP_FLAMETHROWER,
-		WP_FLAMETHROWER,
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0,0}
-	},
-
-/*
-weapon_mortar (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_mapmortar",
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/weapons2/grenade/grenade.md3",
-			"models/weapons2/grenade/v_grenade.md3",
-			0
-		},
-		"icons/iconw_grenade_1",	// icon
-		"icons/icona_grenade",	// ammo icon
-		"nopickup(WP_MAPMORTAR)",		// pickup
-		6,
-		IT_WEAPON,
-		WP_MAPMORTAR,
-		WP_MAPMORTAR,
-		WP_MAPMORTAR,
-		"",						// precache
-		"sound/weapons/mortar/mortarf1.wav",				// sounds
-//		{0,0,0,0,0}
-	},
-
-
-// JPW NERVE -- class-specific multiplayer weapon, can't be picked up, dropped, or placed in map
-/* 
-weapon_class_special (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/ 
-	{
-		"weapon_class_special", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/pliers/pliers.md3", 
-			"models/multiplayer/pliers/v_pliers.md3", 
-			0
-		},
-
-		"icons/iconw_pliers_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Special",				// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_PLIERS,
-		WP_PLIERS,
-		WP_PLIERS,
-		"",						// precache
-		"",	// sounds
-//		{0,0,0,0,0}
-	},
-
-/* 
-weapon_arty (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_arty", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/syringe/syringe.md3", 
-			"models/multiplayer/syringe/v_syringe.md3", 
-			0
-		},
-
-		"icons/iconw_syringe_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Artillery",				// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_ARTY,
-		WP_ARTY,
-		WP_ARTY,
-		"",						// precache
-		"",	// sounds
-//		{0,0,0,0,0}
-	},
-
-/* 
-weapon_medic_syringe (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_medic_syringe", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/syringe/syringe.md3", 
-			"models/multiplayer/syringe/v_syringe.md3", 
-			0
-		},
-
-		"icons/iconw_syringe_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Syringe",				// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_MEDIC_SYRINGE,
-		WP_MEDIC_SYRINGE,
-		WP_MEDIC_SYRINGE,
-		"",						// precache
-		"sound/misc/vo_revive.wav",	// sounds
-//		{0,0,0,0,0}
-	},
-
-/* 
-weapon_medic_adrenaline (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_medic_adrenaline", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/syringe/syringe.md3", 
-			"models/multiplayer/syringe/v_syringe.md3", 
-			0
-		},
-
-		"icons/iconw_syringe_1",	// icon
-		"icons/ammo2",				// ammo icon
-		"Adrenaline Syringe",		// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_MEDIC_ADRENALINE,
-		WP_MEDIC_SYRINGE,
-		WP_MEDIC_SYRINGE,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-/* 
-weapon_magicammo (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_magicammo", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/ammopack/ammopack.md3", 
-			"models/multiplayer/ammopack/v_ammopack.md3", 
-			"models/multiplayer/ammopack/ammopack_pickup.md3"
-		},
-
-		"icons/iconw_ammopack_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Ammo Pack",				// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_AMMO,
-		WP_AMMO,
-		WP_AMMO,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-	{
-		"weapon_magicammo2",
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/binocs/v_binocs.md3",
-			"models/multiplayer/binocs/v_binocs.md3",
-			"models/multiplayer/binocs/v_binocs.md3",
-//			"models/multiplayer/ammopack/ammopack.md3", 
-//			"models/multiplayer/ammopack/v_ammopack.md3", 
-//			"models/multiplayer/ammopack/ammopack_pickup_s.md3"
-		},
-
-		"icons/iconw_ammopack_1",	// icon
-		"icons/ammo2",				// ammo icon
-		"Mega Ammo Pack",			// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_AMMO,
-		WP_AMMO,
-		WP_AMMO,
-		"",						// precache
-		"",						// sounds
-	},
-
-/* 
-weapon_binoculars (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_binoculars", 
-		"sound/misc/w_pkup.wav",
-        {	
+		{
+			"weapon_dummy",
 			"",
-			"models/multiplayer/binocs/v_binocs.md3",
-			0
+			{
+				0,
+				0,
+				0
+			},
+
+			"",	                    // icon
+			"",		                // ammo icon
+			"BLANK",				// pickup
+			0,						// quantity
+			IT_WEAPON,				// item type
+			WP_DUMMY_MG42,			// giTag
+			WP_DUMMY_MG42,			// giAmmoIndex
+			WP_DUMMY_MG42,			// giClipIndex
+			"",					    // precache
+			"",					    // sounds
 		},
 
-		"",	// icon
-		"",			// ammo icon
-		"Binoculars",				// pickup
-		50, // this should never be picked up
-		IT_WEAPON,
-		WP_BINOCULARS,
-		WP_BINOCULARS,
-		WP_BINOCULARS,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED weapon_k43 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model=""
-*/
-	{
-		"weapon_kar43", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/kar98/kar98_3rd.md3", 
-			"models/multiplayer/kar98/v_kar98.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+	/*QUAKED weapon_sten (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/sten/sten.md3"
+	*/
+		{
+			"weapon_sten",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/sten/sten.md3",
+				"models/weapons2/sten/v_sten.md3",
+				0
+			},
+			"icons/iconw_sten_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Sten",					// pickup
+			30,
+			IT_WEAPON,
+			WP_STEN,
+			WP_STEN,
+			WP_STEN,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mauser_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"K43 Rifle",			// pickup
-		50,
-		IT_WEAPON,
-		WP_K43,
-		WP_K43,
-		WP_K43,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_colt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/colt/colt.md3"
+	*/
+		{
+			"weapon_colt",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/colt/colt.md3",
+				"models/weapons2/colt/v_colt.md3",
+				0
+			},
 
-/*QUAKED weapon_kar43_scope (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model=""
-*/
-	{
-		"weapon_kar43_scope", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/kar98/kar98_3rd.md3", 
-			"models/multiplayer/kar98/v_kar98.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_colt_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Colt",					// pickup
+			50,
+			IT_WEAPON,
+			WP_COLT,
+			WP_COLT,
+			WP_COLT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mauser_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"K43 Rifle Scope",			// pickup
-		50,
-		IT_WEAPON,
-		WP_K43_SCOPE,
-		WP_K43,
-		WP_K43,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_akimbocolt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/akimbo_colt/colt.md3"
+	*/
+		{
+			"weapon_akimbocolt",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/colt/colt.md3",
+				"models/weapons2/akimbo_colt/v_akimbo_colt.md3",
+				0
+			},
 
-
-/*QUAKED weapon_kar98Rifle (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/mauser/mauser.md3"
-*/
-	{
-		"weapon_kar98Rifle", 
-		"sound/misc/w_pkup.wav",
-/*        {	
-			"models/weapons2/mauser/kar98.md3", 
-			"models/multiplayer/kar98/v_kar98.md3",
-			"models/multiplayer/mauser/kar98_pickup.md3"
+			"icons/iconw_colt_1",	// icon							// FIXME: need new icon
+			"icons/ammo2",			// ammo icon
+			"Akimbo Colt",			// pickup
+			50,
+			IT_WEAPON,
+			WP_AKIMBO_COLT,
+			WP_COLT,
+			WP_AKIMBO_COLT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_kar98_1",	// icon
-		"icons/ammo3",			// ammo icon*/
-        {	
-			"models/multiplayer/kar98/kar98_3rd.md3", 
-			"models/multiplayer/kar98/v_kar98.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+	/*QUAKED weapon_akimbosilencedcolt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/akimbo_colt/colt.md3"
+	*/
+		{
+			"weapon_akimbosilencedcolt",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/colt/colt.md3",
+				"models/weapons2/akimbo_colt/v_akimbo_colt.md3",
+				0
+			},
+
+			"icons/iconw_colt_1",	// icon							// FIXME: need new icon
+			"icons/ammo2",			// ammo icon
+			"Silenced Akimbo Colt",			// pickup
+			50,
+			IT_WEAPON,
+			WP_AKIMBO_SILENCEDCOLT,
+			WP_COLT,
+			WP_AKIMBO_COLT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_kar98_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"K43",					// pickup
-		50,
-		IT_WEAPON,
-		WP_KAR98,
-		WP_KAR98,
-		WP_KAR98,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_mp40 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	"stand" values:
+		no value:	laying in a default position on it's side (default)
+		2:			upright, barrel pointing up, slightly angled (rack mount)
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models\weapons2\mp40\mp40.md3"
+	*/
+		{
+			"weapon_mp40",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/mp40/mp40.md3",
+				"models/weapons2/mp40/v_mp40.md3",
+				0
+			},
 
-/*QUAKED weapon_gpg40 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/mauser/mauser.md3"
-*/
-	{
-		"weapon_gpg40", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/kar98/kar98_3rd.md3",
-			"models/multiplayer/kar98/v_kar98.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_mp40_1",	// icon
+			"icons/ammo2",		// ammo icon
+			"MP40",				// pickup
+			30,
+			IT_WEAPON,
+			WP_MP40,
+			WP_MP40,
+			WP_MP40,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_kar98_1",		// icon
-		"icons/ammo10",				// ammo icon
-		"GPG40",				// pickup
-		200,
-		IT_WEAPON,
-		WP_GPG40,
-		WP_GPG40,
-		WP_GPG40,
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_panzerfaust (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/panzerfaust/pf.md3"
+	*/
+		{
+			"weapon_panzerfaust",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/panzerfaust/pf.md3",
+				"models/weapons2/panzerfaust/v_pf.md3",
+				0
+			},
 
-/*QUAKED weapon_gpg40_allied (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/mauser/mauser.md3"
-*/
-	{
-		"weapon_gpg40_allied", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/m1_garand/m1_garand_3rd.md3",
-			"models/multiplayer/m1_garand/v_m1_garand.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_panzerfaust_1",	// icon
+			"icons/ammo6",		// ammo icon
+			"Panzerfaust",				// pickup
+			1,
+			IT_WEAPON,
+			WP_PANZERFAUST,
+			WP_PANZERFAUST,
+			WP_PANZERFAUST,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_m1_garand_1",		// icon
-		"icons/ammo10",				// ammo icon
-		"GPG40A",				// pickup
-		200,
-		IT_WEAPON,
-		WP_M7,
-		WP_M7,
-		WP_M7,
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0,0}
-	},
+	//----(SA)	removed the quaked for this.  we don't actually have a grenade launcher as such.  It's given implicitly
+	//			by virtue of getting grenade ammo.  So we don't need to have them in maps
+	/*
+	weapon_grenadelauncher
+	*/
+		{
+			"weapon_grenadelauncher",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/grenade/grenade.md3",
+				"models/weapons2/grenade/v_grenade.md3",
+				0
+			},
 
-/*QUAKED weapon_M1CarbineRifle (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/mauser/mauser.md3"
-*/
-	{
-		"weapon_M1CarbineRifle", 
-		"sound/misc/w_pkup.wav",
-/*        {	
-			"models/weapons2/mauser/mauser.md3", 
-			"models/weapons2/mauser/v_mauser.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
-		},*/
-        {	
-			"models/multiplayer/m1_garand/m1_garand_3rd.md3", 
-			"models/multiplayer/m1_garand/v_m1_garand.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_grenade_1",	// icon
+			"icons/icona_grenade",	// ammo icon
+			"Grenade",				// pickup
+			6,
+			IT_WEAPON,
+			WP_GRENADE_LAUNCHER,
+			WP_GRENADE_LAUNCHER,
+			WP_GRENADE_LAUNCHER,
+			"",						// precache
+			"",				// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_m1_garand_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"M1 Garand",		// pickup
-		50,
-		IT_WEAPON,
-		WP_CARBINE,
-		WP_CARBINE,
-		WP_CARBINE,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*
+	weapon_grenadePineapple
+	*/
+		{
+			"weapon_grenadepineapple",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/grenade/pineapple.md3",
+				"models/weapons2/grenade/v_pineapple.md3",
+				0
+			},
 
-/*
-weapon_garandRifle (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/garand/garand.md3"
-*/
-	{
-		"weapon_garandRifle",
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/m1_garand/m1_garand_3rd.md3",
-			"models/multiplayer/m1_garand/v_m1_garand.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_pineapple_1",	// icon
+			"icons/icona_pineapple",	// ammo icon
+			"Pineapple",				// pickup
+			6,
+			IT_WEAPON,
+			WP_GRENADE_PINEAPPLE,
+			WP_GRENADE_PINEAPPLE,
+			WP_GRENADE_PINEAPPLE,
+			"",						// precache
+			"",				// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mauser_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"Garand",						// pickup
-		50,
-		IT_WEAPON,
-		WP_GARAND,
-		WP_GARAND,
-		WP_GARAND,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0}
-	},
+	/* JPW NERVE
+	weapon_grenadesmoke
+	*/
+		{
+			"weapon_grenadesmoke",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/smokegrenade/smokegrenade.md3",
+				"models/multiplayer/smokegrenade/v_smokegrenade.md3",
+				0
+			},
 
-/*
-weapon_garandRifleScope (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/garand/garand.md3"
-*/
-	{
-		"weapon_garandRifleScope",
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/m1_garand/m1_garand_3rd.md3",
-			"models/multiplayer/m1_garand/v_m1_garand.md3",
-			"models/multiplayer/mauser/mauser_pickup.md3"
+			"icons/iconw_smokegrenade_1",	// icon
+			"icons/ammo2",	// ammo icon
+			"smokeGrenade",				// pickup
+			50,
+			IT_WEAPON,
+			WP_SMOKE_MARKER,
+			WP_SMOKE_MARKER,
+			WP_SMOKE_MARKER,
+			"",						// precache
+			"",				// sounds
+	//		{0,0,0,0,0}
+		},
+	// jpw
+
+	/* JPW NERVE
+	weapon_smoketrail -- only used as a special effects emitter for smoke trails (artillery spotter etc)
+	*/
+		{
+			"weapon_smoketrail",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/smokegrenade/smokegrenade.md3",
+				"models/multiplayer/smokegrenade/v_smokegrenade.md3",
+				0
+			},
+
+			"icons/iconw_smokegrenade_1",	// icon
+			"icons/ammo2",	// ammo icon
+			"smokeTrail",				// pickup
+			50,
+			IT_WEAPON,
+			WP_SMOKETRAIL,
+			WP_SMOKETRAIL,
+			WP_SMOKETRAIL,
+			"",						// precache
+			"",				// sounds
+	//		{0,0,0,0,0}
+		},
+	// jpw
+
+	// DHM - Nerve
+	/*
+	weapon_medic_heal
+	*/
+		{
+			"weapon_medic_heal",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/medpack/medpack.md3",
+				"models/multiplayer/medpack/v_medpack.md3",
+				0
+			},
+
+			"icons/iconw_medheal_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"medicheal",			// pickup
+			50,
+			IT_WEAPON,
+			WP_MEDKIT,
+			WP_MEDKIT,
+			WP_MEDKIT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+	// dhm
+
+	/*
+	weapon_dynamite
+	*/
+		{
+			"weapon_dynamite",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/dynamite/dynamite_3rd.md3", // JPW NERVE
+				"models/weapons2/dynamite/v_dynamite.md3",  // JPW NERVE
+				0
+			},
+
+			"icons/iconw_dynamite_1",	// icon
+			"icons/ammo9",			// ammo icon
+			"Dynamite Weapon",		// pickup
+			7,
+			IT_WEAPON,
+			WP_DYNAMITE,
+			WP_DYNAMITE,
+			WP_DYNAMITE,
+			"models/multiplayer/dynamite/dynamite.md3 models/multiplayer/dynamite/dynamite_3rd.md3",	// precache // JPW NERVE
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mauser_1",	// icon
-		"icons/ammo3",			// ammo icon
-		"M1 Garand Scope",						// pickup
-		50,
-		IT_WEAPON,
-		WP_GARAND_SCOPE,
-		WP_GARAND,
-		WP_GARAND,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0}
-	},
+	/*QUAKED weapon_flamethrower (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/flamethrower/flamethrower.md3"
+	*/
+		{
+			"weapon_flamethrower",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/flamethrower/flamethrower.md3",
+				"models/weapons2/flamethrower/v_flamethrower.md3",
+				"models/weapons2/flamethrower/pu_flamethrower.md3"
+			},
 
-/*QUAKED weapon_fg42 (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/fg42/fg42.md3"
-*/
-	{
-		"weapon_fg42", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/fg42/fg42.md3", 
-			"models/weapons2/fg42/v_fg42.md3", 
-			"models/weapons2/fg42/pu_fg42.md3"
+			"icons/iconw_flamethrower_1",	// icon
+			"icons/ammo10",				// ammo icon
+			"Flamethrower",				// pickup
+			200,
+			IT_WEAPON,
+			WP_FLAMETHROWER,
+			WP_FLAMETHROWER,
+			WP_FLAMETHROWER,
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_fg42_1",	// icon
-			"icons/ammo5",		// ammo icon
-		"FG42 Paratroop Rifle",		// pickup
-		10,
-		IT_WEAPON,
-		WP_FG42,
-		WP_FG42,
-		WP_FG42,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0}
-	},
-
-/*QUAKED weapon_fg42scope (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/fg42/fg42.md3"
-*/
-	{
-		"weapon_fg42scope",	//----(SA)	modified
-		"sound/misc/w_pkup.wav",
-        {	"models/weapons2/fg42/fg42.md3",
-			"models/weapons2/fg42/v_fg42.md3",
-			"models/weapons2/fg42/pu_fg42.md3"
+	/*
+	weapon_mortar (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_mapmortar",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/grenade/grenade.md3",
+				"models/weapons2/grenade/v_grenade.md3",
+				0
+			},
+			"icons/iconw_grenade_1",	// icon
+			"icons/icona_grenade",	// ammo icon
+			"nopickup(WP_MAPMORTAR)",		// pickup
+			6,
+			IT_WEAPON,
+			WP_MAPMORTAR,
+			WP_MAPMORTAR,
+			WP_MAPMORTAR,
+			"",						// precache
+			"sound/weapons/mortar/mortarf1.wav",				// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_fg42_1",	// icon
-		"icons/ammo5",				// ammo icon
-		"FG42 Scope",				// pickup		//----(SA)	modified
-		0,
-		IT_WEAPON,
-		WP_FG42SCOPE,	// this weap
-		WP_FG42,		// shares ammo w/
-		WP_FG42,		// shares clip w/
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0}
-	},
+	// JPW NERVE -- class-specific multiplayer weapon, can't be picked up, dropped, or placed in map
+	/*
+	weapon_class_special (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_class_special",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/pliers/pliers.md3",
+				"models/multiplayer/pliers/v_pliers.md3",
+				0
+			},
 
-/*
-weapon_mortar (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/bla?bla?/bla!.md3"
-*/
-	{
-		"weapon_mortar",
-		"sound/misc/w_pkup.wav",
-        {	"models/multiplayer/mortar/mortar_3rd.md3",
-			"models/multiplayer/mortar/v_mortar.md3",
-			0
+			"icons/iconw_pliers_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Special",				// pickup
+			50, // this should never be picked up
+			IT_WEAPON,
+			WP_PLIERS,
+			WP_PLIERS,
+			WP_PLIERS,
+			"",						// precache
+			"",	// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mortar_1",	// icon
-		"icons/ammo5",			// ammo icon
-		"Mortar",				// pickup		//----(SA)	modified
-		0,
-		IT_WEAPON,
-		WP_MORTAR,	// this weap
-		WP_MORTAR,		// shares ammo w/
-		WP_MORTAR,		// shares clip w/
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0}
-	},
+	/*
+	weapon_arty (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_arty",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/syringe/syringe.md3",
+				"models/multiplayer/syringe/v_syringe.md3",
+				0
+			},
 
-	{
-		"weapon_mortar_set",
-		"sound/misc/w_pkup.wav",
-        {	"models/multiplayer/mortar/mortar_3rd.md3",
-			"models/multiplayer/mortar/v_mortar.md3",
-			0
+			"icons/iconw_syringe_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Artillery",				// pickup
+			50, // this should never be picked up
+			IT_WEAPON,
+			WP_ARTY,
+			WP_ARTY,
+			WP_ARTY,
+			"",						// precache
+			"",	// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mortar_1",	// icon
-		"icons/ammo5",			// ammo icon
-		"Mounted Mortar",				// pickup		//----(SA)	modified
-		0,
-		IT_WEAPON,
-		WP_MORTAR_SET,	// this weap
-		WP_MORTAR,		// shares ammo w/
-		WP_MORTAR,		// shares clip w/
-		"",							// precache
-		"",							// sounds
-//		{0,0,0,0}
-	},
+	/*
+	weapon_medic_syringe (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_medic_syringe",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/syringe/syringe.md3",
+				"models/multiplayer/syringe/v_syringe.md3",
+				0
+			},
 
-/*
-weapon_landmine
-*/
-	{
-		"weapon_landmine", 
-		"",
-		{	
+			"icons/iconw_syringe_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Syringe",				// pickup
+			50, // this should never be picked up
+			IT_WEAPON,
+			WP_MEDIC_SYRINGE,
+			WP_MEDIC_SYRINGE,
+			WP_MEDIC_SYRINGE,
+			"",						// precache
+			"sound/misc/vo_revive.wav",	// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*
+	weapon_medic_adrenaline (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_medic_adrenaline",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/syringe/syringe.md3",
+				"models/multiplayer/syringe/v_syringe.md3",
+				0
+			},
+
+			"icons/iconw_syringe_1",	// icon
+			"icons/ammo2",				// ammo icon
+			"Adrenaline Syringe",		// pickup
+			50, // this should never be picked up
+			IT_WEAPON,
+			WP_MEDIC_ADRENALINE,
+			WP_MEDIC_SYRINGE,
+			WP_MEDIC_SYRINGE,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+	/*
+	weapon_magicammo (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_magicammo",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/ammopack/ammopack.md3",
+				"models/multiplayer/ammopack/v_ammopack.md3",
+				"models/multiplayer/ammopack/ammopack_pickup.md3"
+			},
+
+			"icons/iconw_ammopack_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Ammo Pack",				// pickup
+			50, // this should never be picked up
+			IT_WEAPON,
+			WP_AMMO,
+			WP_AMMO,
+			WP_AMMO,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+		{
+			"weapon_magicammo2",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/binocs/v_binocs.md3",
+				"models/multiplayer/binocs/v_binocs.md3",
+				"models/multiplayer/binocs/v_binocs.md3",
+				//			"models/multiplayer/ammopack/ammopack.md3",
+				//			"models/multiplayer/ammopack/v_ammopack.md3",
+				//			"models/multiplayer/ammopack/ammopack_pickup_s.md3"
+						},
+
+						"icons/iconw_ammopack_1",	// icon
+						"icons/ammo2",				// ammo icon
+						"Mega Ammo Pack",			// pickup
+						50, // this should never be picked up
+						IT_WEAPON,
+						WP_AMMO,
+						WP_AMMO,
+						WP_AMMO,
+						"",						// precache
+						"",						// sounds
+					},
+
+					/*
+					weapon_binoculars (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+					*/
+						{
+							"weapon_binoculars",
+							"sound/misc/w_pkup.wav",
+							{
+								"",
+								"models/multiplayer/binocs/v_binocs.md3",
+								0
+							},
+
+							"",	// icon
+							"",			// ammo icon
+							"Binoculars",				// pickup
+							50, // this should never be picked up
+							IT_WEAPON,
+							WP_BINOCULARS,
+							WP_BINOCULARS,
+							WP_BINOCULARS,
+							"",						// precache
+							"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_k43 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model=""
+	*/
+		{
+			"weapon_kar43",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/kar98/kar98_3rd.md3",
+				"models/multiplayer/kar98/v_kar98.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_mauser_1",	// icon
+			"icons/ammo3",			// ammo icon
+			"K43 Rifle",			// pickup
+			50,
+			IT_WEAPON,
+			WP_K43,
+			WP_K43,
+			WP_K43,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_kar43_scope (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model=""
+	*/
+		{
+			"weapon_kar43_scope",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/kar98/kar98_3rd.md3",
+				"models/multiplayer/kar98/v_kar98.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_mauser_1",	// icon
+			"icons/ammo3",			// ammo icon
+			"K43 Rifle Scope",			// pickup
+			50,
+			IT_WEAPON,
+			WP_K43_SCOPE,
+			WP_K43,
+			WP_K43,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_kar98Rifle (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/mauser/mauser.md3"
+	*/
+		{
+			"weapon_kar98Rifle",
+			"sound/misc/w_pkup.wav",
+			/*        {
+						"models/weapons2/mauser/kar98.md3",
+						"models/multiplayer/kar98/v_kar98.md3",
+						"models/multiplayer/mauser/kar98_pickup.md3"
+					},
+
+					"icons/iconw_kar98_1",	// icon
+					"icons/ammo3",			// ammo icon*/
+					{
+						"models/multiplayer/kar98/kar98_3rd.md3",
+						"models/multiplayer/kar98/v_kar98.md3",
+						"models/multiplayer/mauser/mauser_pickup.md3"
+					},
+
+					"icons/iconw_kar98_1",	// icon
+					"icons/ammo3",			// ammo icon
+					"K43",					// pickup
+					50,
+					IT_WEAPON,
+					WP_KAR98,
+					WP_KAR98,
+					WP_KAR98,
+					"",						// precache
+					"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_gpg40 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/mauser/mauser.md3"
+	*/
+		{
+			"weapon_gpg40",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/kar98/kar98_3rd.md3",
+				"models/multiplayer/kar98/v_kar98.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_kar98_1",		// icon
+			"icons/ammo10",				// ammo icon
+			"GPG40",				// pickup
+			200,
+			IT_WEAPON,
+			WP_GPG40,
+			WP_GPG40,
+			WP_GPG40,
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_gpg40_allied (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/mauser/mauser.md3"
+	*/
+		{
+			"weapon_gpg40_allied",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/m1_garand/m1_garand_3rd.md3",
+				"models/multiplayer/m1_garand/v_m1_garand.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_m1_garand_1",		// icon
+			"icons/ammo10",				// ammo icon
+			"GPG40A",				// pickup
+			200,
+			IT_WEAPON,
+			WP_M7,
+			WP_M7,
+			WP_M7,
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*QUAKED weapon_M1CarbineRifle (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/mauser/mauser.md3"
+	*/
+		{
+			"weapon_M1CarbineRifle",
+			"sound/misc/w_pkup.wav",
+			/*        {
+						"models/weapons2/mauser/mauser.md3",
+						"models/weapons2/mauser/v_mauser.md3",
+						"models/multiplayer/mauser/mauser_pickup.md3"
+					},*/
+					{
+						"models/multiplayer/m1_garand/m1_garand_3rd.md3",
+						"models/multiplayer/m1_garand/v_m1_garand.md3",
+						"models/multiplayer/mauser/mauser_pickup.md3"
+					},
+
+					"icons/iconw_m1_garand_1",	// icon
+					"icons/ammo3",			// ammo icon
+					"M1 Garand",		// pickup
+					50,
+					IT_WEAPON,
+					WP_CARBINE,
+					WP_CARBINE,
+					WP_CARBINE,
+					"",						// precache
+					"",						// sounds
+	//		{0,0,0,0,0}
+		},
+
+	/*
+	weapon_garandRifle (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/garand/garand.md3"
+	*/
+		{
+			"weapon_garandRifle",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/m1_garand/m1_garand_3rd.md3",
+				"models/multiplayer/m1_garand/v_m1_garand.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_mauser_1",	// icon
+			"icons/ammo3",			// ammo icon
+			"Garand",						// pickup
+			50,
+			IT_WEAPON,
+			WP_GARAND,
+			WP_GARAND,
+			WP_GARAND,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0}
+		},
+
+	/*
+	weapon_garandRifleScope (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/garand/garand.md3"
+	*/
+		{
+			"weapon_garandRifleScope",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/m1_garand/m1_garand_3rd.md3",
+				"models/multiplayer/m1_garand/v_m1_garand.md3",
+				"models/multiplayer/mauser/mauser_pickup.md3"
+			},
+
+			"icons/iconw_mauser_1",	// icon
+			"icons/ammo3",			// ammo icon
+			"M1 Garand Scope",						// pickup
+			50,
+			IT_WEAPON,
+			WP_GARAND_SCOPE,
+			WP_GARAND,
+			WP_GARAND,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0}
+		},
+
+	/*QUAKED weapon_fg42 (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/fg42/fg42.md3"
+	*/
+		{
+			"weapon_fg42",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/fg42/fg42.md3",
+				"models/weapons2/fg42/v_fg42.md3",
+				"models/weapons2/fg42/pu_fg42.md3"
+			},
+
+			"icons/iconw_fg42_1",	// icon
+				"icons/ammo5",		// ammo icon
+			"FG42 Paratroop Rifle",		// pickup
+			10,
+			IT_WEAPON,
+			WP_FG42,
+			WP_FG42,
+			WP_FG42,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0}
+		},
+
+	/*QUAKED weapon_fg42scope (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/fg42/fg42.md3"
+	*/
+		{
+			"weapon_fg42scope",	//----(SA)	modified
+			"sound/misc/w_pkup.wav",
+			{	"models/weapons2/fg42/fg42.md3",
+				"models/weapons2/fg42/v_fg42.md3",
+				"models/weapons2/fg42/pu_fg42.md3"
+			},
+
+			"icons/iconw_fg42_1",	// icon
+			"icons/ammo5",				// ammo icon
+			"FG42 Scope",				// pickup		//----(SA)	modified
+			0,
+			IT_WEAPON,
+			WP_FG42SCOPE,	// this weap
+			WP_FG42,		// shares ammo w/
+			WP_FG42,		// shares clip w/
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0}
+		},
+
+	/*
+	weapon_mortar (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/bla?bla?/bla!.md3"
+	*/
+		{
+			"weapon_mortar",
+			"sound/misc/w_pkup.wav",
+			{	"models/multiplayer/mortar/mortar_3rd.md3",
+				"models/multiplayer/mortar/v_mortar.md3",
+				0
+			},
+
+			"icons/iconw_mortar_1",	// icon
+			"icons/ammo5",			// ammo icon
+			"Mortar",				// pickup		//----(SA)	modified
+			0,
+			IT_WEAPON,
+			WP_MORTAR,	// this weap
+			WP_MORTAR,		// shares ammo w/
+			WP_MORTAR,		// shares clip w/
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0}
+		},
+
+		{
+			"weapon_mortar_set",
+			"sound/misc/w_pkup.wav",
+			{	"models/multiplayer/mortar/mortar_3rd.md3",
+				"models/multiplayer/mortar/v_mortar.md3",
+				0
+			},
+
+			"icons/iconw_mortar_1",	// icon
+			"icons/ammo5",			// ammo icon
+			"Mounted Mortar",				// pickup		//----(SA)	modified
+			0,
+			IT_WEAPON,
+			WP_MORTAR_SET,	// this weap
+			WP_MORTAR,		// shares ammo w/
+			WP_MORTAR,		// shares clip w/
+			"",							// precache
+			"",							// sounds
+	//		{0,0,0,0}
+		},
+
+	/*
+	weapon_landmine
+	*/
+		{
+			"weapon_landmine",
+			"",
+			{
+				"models/multiplayer/landmine/landmine.md3",
+				"models/multiplayer/landmine/v_landmine.md3",
+				0
+			},
+
+			"icons/iconw_landmine_1",	// icon
+			"icons/ammo9",			// ammo icon
+			"Landmine",		// pickup
+			7,
+			IT_WEAPON,
+			WP_LANDMINE,
+			WP_LANDMINE,
+			WP_LANDMINE,
 			"models/multiplayer/landmine/landmine.md3",
-			"models/multiplayer/landmine/v_landmine.md3",
-			0
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_landmine_1",	// icon
-		"icons/ammo9",			// ammo icon
-		"Landmine",		// pickup
-		7,
-		IT_WEAPON,
-		WP_LANDMINE,
-		WP_LANDMINE,
-		WP_LANDMINE,
-		"models/multiplayer/landmine/landmine.md3",
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*
+	weapon_satchel (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	*/
+		{
+			"weapon_satchel",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/satchel/satchel.md3",
+				"models/multiplayer/satchel/v_satchel.md3",
+				0
+			},
 
-/* 
-weapon_satchel (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
-*/
-	{
-		"weapon_satchel", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/multiplayer/satchel/satchel.md3",
-			"models/multiplayer/satchel/v_satchel.md3", 
-			0
+			"icons/iconw_satchel_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Satchel Charge",				// pickup
+			0,
+			IT_WEAPON,
+			WP_SATCHEL,
+			WP_SATCHEL,
+			WP_SATCHEL,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_satchel_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Satchel Charge",				// pickup
-		0,
-		IT_WEAPON,
-		WP_SATCHEL,
-		WP_SATCHEL,
-		WP_SATCHEL,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+		{
+			"weapon_satchelDetonator",
+			"",
+			{
+				"models/multiplayer/satchel/radio.md3",
+				"models/multiplayer/satchel/v_satchel.md3",
+				0
+			},
 
-	{
-		"weapon_satchelDetonator", 
-		"",
-        {	
-			"models/multiplayer/satchel/radio.md3",
-			"models/multiplayer/satchel/v_satchel.md3",
-			0
+			"icons/iconw_radio_1",	// icon
+			"icons/ammo2",				// ammo icon
+			"Satchel Charge Detonator",	// pickup
+			0,
+			IT_WEAPON,
+			WP_SATCHEL_DET,
+			WP_SATCHEL_DET,
+			WP_SATCHEL_DET,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_radio_1",	// icon
-		"icons/ammo2",				// ammo icon
-		"Satchel Charge Detonator",	// pickup
-		0,
-		IT_WEAPON,
-		WP_SATCHEL_DET,
-		WP_SATCHEL_DET,
-		WP_SATCHEL_DET,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+		{
+			"weapon_smokebomb",
+			"",
+			{
+				"models/multiplayer/smokebomb/smokebomb.md3",
+				"models/multiplayer/smokebomb/v_smokebomb.md3",
+				0
+			},
 
-	{
-		"weapon_smokebomb", 
-		"",
-        {	
-			"models/multiplayer/smokebomb/smokebomb.md3",
-			"models/multiplayer/smokebomb/v_smokebomb.md3",
-			0
+			"icons/iconw_dynamite_1",	// icon
+			"icons/ammo9",				// ammo icon
+			"Smoke Bomb",	// pickup
+			0,
+			IT_WEAPON,
+			WP_SMOKE_BOMB,
+			WP_SMOKE_BOMB,
+			WP_SMOKE_BOMB,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_dynamite_1",	// icon
-		"icons/ammo9",				// ammo icon
-		"Smoke Bomb",	// pickup
-		0,
-		IT_WEAPON,
-		WP_SMOKE_BOMB,
-		WP_SMOKE_BOMB,
-		WP_SMOKE_BOMB,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},		
+		{
+			"weapon_tripmine",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/dynamite/dynamite_3rd.md3",
+				"models/weapons2/dynamite/v_dynamite.md3",
+				0
+			},
 
-	{
-		"weapon_tripmine", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/dynamite/dynamite_3rd.md3",
-			"models/weapons2/dynamite/v_dynamite.md3",
-			0
+			"icons/iconw_dynamite_1",	// icon
+			"icons/ammo9",			// ammo icon
+			"Tripmine",		// pickup
+			7,
+			IT_WEAPON,
+			WP_TRIPMINE,
+			WP_TRIPMINE,
+			WP_TRIPMINE,
+			"models/multiplayer/dynamite/dynamite.md3 models/multiplayer/dynamite/dynamite_3rd.md3",
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_dynamite_1",	// icon
-		"icons/ammo9",			// ammo icon
-		"Tripmine",		// pickup
-		7,
-		IT_WEAPON,
-		WP_TRIPMINE,
-		WP_TRIPMINE,
-		WP_TRIPMINE,
-		"models/multiplayer/dynamite/dynamite.md3 models/multiplayer/dynamite/dynamite_3rd.md3",
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	/*QUAKED weapon_mobile_mg42 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended spin - respawn
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/multiplayer/mg42/v_mg42.md3"
+	*/
+		{
+			"weapon_mobile_mg42",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/mg42/mg42_3rd.md3",
+				"models/multiplayer/mg42/v_mg42.md3",
+				0
+			},
 
-/*QUAKED weapon_mobile_mg42 (.3 .3 1) (-16 -16 -16) (16 16 16) suspended spin - respawn
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/multiplayer/mg42/v_mg42.md3"
-*/
-	{
-		"weapon_mobile_mg42", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/mg42/mg42_3rd.md3", 
-			"models/multiplayer/mg42/v_mg42.md3",
-			0
+			"icons/iconw_mg42_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Mobile MG42",				// pickup
+			30,
+			IT_WEAPON,
+			WP_MOBILE_MG42,
+			WP_MOBILE_MG42,
+			WP_MOBILE_MG42,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mg42_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Mobile MG42",				// pickup
-		30,
-		IT_WEAPON,
-		WP_MOBILE_MG42,
-		WP_MOBILE_MG42,
-		WP_MOBILE_MG42,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0,0}
-	},
+		{
+			"weapon_mobile_mg42_set",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/mg42/mg42_3rd.md3",
+				"models/multiplayer/mg42/v_mg42.md3",
+				0
+			},
 
-	{
-		"weapon_mobile_mg42_set", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/mg42/mg42_3rd.md3", 
-			"models/multiplayer/mg42/v_mg42.md3",
-			0
+			"icons/iconw_mg42_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Mobile MG42 Bipod",	// pickup
+			30,
+			IT_WEAPON,
+			WP_MOBILE_MG42_SET,
+			WP_MOBILE_MG42,
+			WP_MOBILE_MG42,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_mg42_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Mobile MG42 Bipod",	// pickup
-		30,
-		IT_WEAPON,
-		WP_MOBILE_MG42_SET,
-		WP_MOBILE_MG42,
-		WP_MOBILE_MG42,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0,0}
-	},
+		{
+			"weapon_silencer",
+			"sound/misc/w_pkup.wav",
+			{	"models/weapons2/silencer/silencer.md3",	//----(SA)	changed 10/25
+				"models/weapons2/silencer/v_silencer.md3",
+				"models/weapons2/silencer/pu_silencer.md3"
+			},
 
-	{
-		"weapon_silencer", 
-		"sound/misc/w_pkup.wav",
-        {	"models/weapons2/silencer/silencer.md3",	//----(SA)	changed 10/25
-			"models/weapons2/silencer/v_silencer.md3", 
-			"models/weapons2/silencer/pu_silencer.md3"
+			"icons/iconw_silencer_1",	// icon
+			"icons/ammo5",		// ammo icon
+	//		"Silencer",		// pickup
+			"sp5 pistol",
+			10,
+			IT_WEAPON,
+			WP_SILENCER,
+			WP_LUGER,
+			WP_LUGER,
+			"",					// precache
+			"",					// sounds
+	//		{0,0,0,0}
 		},
 
-		"icons/iconw_silencer_1",	// icon
-		"icons/ammo5",		// ammo icon
-//		"Silencer",		// pickup
-		"sp5 pistol",
-		10,
-		IT_WEAPON,
-		WP_SILENCER,
-		WP_LUGER,
-		WP_LUGER,
-		"",					// precache
-		"",					// sounds
-//		{0,0,0,0}
-	},
+	/*QUAKED weapon_colt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/weapons2/colt/colt.md3"
+	*/
+		{
+			"weapon_silencedcolt",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/weapons2/colt/colt.md3",
+				"models/multiplayer/silencedcolt/v_silencedcolt.md3",
+				0
+			},
 
-/*QUAKED weapon_colt (.3 .3 1) (-16 -16 -16) (16 16 16) suspended
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/weapons2/colt/colt.md3"
-*/
-	{
-		"weapon_silencedcolt", 
-		"sound/misc/w_pkup.wav",
-        {	
-			"models/weapons2/colt/colt.md3", 
-			"models/multiplayer/silencedcolt/v_silencedcolt.md3", 
-			0
+			"icons/iconw_colt_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"Silenced Colt",					// pickup
+			50,
+			IT_WEAPON,
+			WP_SILENCED_COLT,
+			WP_COLT,
+			WP_COLT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
 		},
 
-		"icons/iconw_colt_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"Silenced Colt",					// pickup
-		50,
-		IT_WEAPON,
-		WP_SILENCED_COLT,
-		WP_COLT,
-		WP_COLT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
+	// DHM - Nerve
+	/*
+	weapon_medic_heal
+	*/
+		{
+			"weapon_medic_heal",
+			"sound/misc/w_pkup.wav",
+			{
+				"models/multiplayer/medpack/medpack.md3",
+				"models/multiplayer/medpack/v_medpack.md3",
+				0
+			},
 
-// DHM - Nerve
-/*
-weapon_medic_heal
-*/
-	{
-		"weapon_medic_heal", 
-		"sound/misc/w_pkup.wav",
-		{	
-			"models/multiplayer/medpack/medpack.md3", 
-			"models/multiplayer/medpack/v_medpack.md3", 
-			0
+			"icons/iconw_medheal_1",	// icon
+			"icons/ammo2",			// ammo icon
+			"medicheal",			// pickup
+			50,
+			IT_WEAPON,
+			WP_MEDKIT,
+			WP_MEDKIT,
+			WP_MEDKIT,
+			"",						// precache
+			"",						// sounds
+	//		{0,0,0,0,0}
+		},
+	// dhm
+
+	/*QUAKED ammo_syringe (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+	used by: medic
+
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/ammo/syringe/syringe.md3
+	*/
+		{
+			"ammo_syringe",
+			"sound/misc/am_pkup.wav",
+			{ "models/ammo/syringe/syringe.md3",
+			0, 0},
+			"",// icon
+			NULL,				// ammo icon
+			"syringe",			// pickup			//----(SA)	changed
+			1,
+			IT_AMMO,
+			WP_MEDIC_SYRINGE,
+			WP_MEDIC_SYRINGE,
+			WP_MEDIC_SYRINGE,
+			"",					// precache
+			"",					// sounds
 		},
 
-		"icons/iconw_medheal_1",	// icon
-		"icons/ammo2",			// ammo icon
-		"medicheal",			// pickup
-		50,
-		IT_WEAPON,
-		WP_MEDKIT,
-		WP_MEDKIT,
-		WP_MEDKIT,
-		"",						// precache
-		"",						// sounds
-//		{0,0,0,0,0}
-	},
-// dhm
+		/*QUAKED ammo_smoke_grenade (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+		used by: engineer
 
+		-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+		model="models/ammo/smoke_grenade/smoke_grenade.md3"
+		*/
+			{
+				"ammo_smoke_grenade",
+				"sound/misc/am_pkup.wav",
+				{ "models/ammo/smoke_grenade/smoke_grenade.md3",
+				0, 0 },
+				"",// icon
+				NULL,				// ammo icon
+				"smoke grenade",	// pickup			//----(SA)	changed
+				1,
+				IT_AMMO,
+				WP_SMOKE_BOMB,
+				WP_SMOKE_BOMB,
+				WP_SMOKE_BOMB,
+				"",					// precache
+				"",					// sounds
+			},
 
-/*QUAKED ammo_syringe (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: medic
+			/*QUAKED ammo_dynamite (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+			used by: engineer
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/syringe/syringe.md3
-*/
-	{
-		"ammo_syringe",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/syringe/syringe.md3",
-		0, 0},
-		"",// icon
-		NULL,				// ammo icon
-		"syringe",			// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_MEDIC_SYRINGE,
-		WP_MEDIC_SYRINGE,
-		WP_MEDIC_SYRINGE,
-		"",					// precache
-		"",					// sounds
-	},
+			-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+			model="models/ammo/dynamite/dynamite.md3"
+			*/
+				{
+					"ammo_dynamite",
+					"sound/misc/am_pkup.wav",
+					{ "models/ammo/dynamite/dynamite.md3",
+					0, 0},
+					"",// icon
+					NULL,				// ammo icon
+					"dynamite",	// pickup			//----(SA)	changed
+					1,
+					IT_AMMO,
+					WP_DYNAMITE,
+					WP_DYNAMITE,
+					WP_DYNAMITE,
+					"",					// precache
+					"",					// sounds
+				},
 
+				/*QUAKED ammo_disguise (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+				used by: covertops
 
+				-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+				model="models/ammo/disguise/disguise.md3"
+				*/
+					{
+						"ammo_disguise",
+						"sound/misc/am_pkup.wav",
+						{ "models/ammo/disguise/disguise.md3",
+						0, 0},
+						"",// icon
+						NULL,				// ammo icon
+						"disguise",	// pickup			//----(SA)	changed
+						1,
+						IT_AMMO,
+						-1, // ignored
+						-1, // ignored
+						-1, // ignored
+						"",					// precache
+						"",					// sounds
+					},
 
-/*QUAKED ammo_smoke_grenade (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: engineer
+					/*QUAKED ammo_airstrike (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+					used by: LT
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/smoke_grenade/smoke_grenade.md3"
-*/
-	{
-		"ammo_smoke_grenade",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/smoke_grenade/smoke_grenade.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"smoke grenade",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_SMOKE_BOMB,
-		WP_SMOKE_BOMB,
-		WP_SMOKE_BOMB,
-		"",					// precache
-		"",					// sounds
-	},
+					-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+					model="models/ammo/airstrike/airstrike.md3"
+					*/
+						{
+							"ammo_airstrike",
+							"sound/misc/am_pkup.wav",
+							{ "models/ammo/disguise/disguise.md3",
+							0, 0},
+							"",// icon
+							NULL,				// ammo icon
+							"airstrike canister",	// pickup			//----(SA)	changed
+							1,
+							IT_AMMO,
+							WP_SMOKE_MARKER,
+							WP_SMOKE_MARKER,
+							WP_SMOKE_MARKER,
+							"",					// precache
+							"",					// sounds
+						},
 
-/*QUAKED ammo_dynamite (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: engineer
+						/*QUAKED ammo_landmine (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+						used by: LT
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/dynamite/dynamite.md3"
-*/
-	{
-		"ammo_dynamite",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/dynamite/dynamite.md3", 
-		0, 0},
-		"",// icon
-		NULL,				// ammo icon
-		"dynamite",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_DYNAMITE,
-		WP_DYNAMITE,
-		WP_DYNAMITE,
-		"",					// precache
-		"",					// sounds
-	},
+						-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+						model="models/ammo/landmine/landmine.md3"
+						*/
+							{
+								"ammo_landmine",
+								"sound/misc/am_pkup.wav",
+								{ "models/ammo/landmine/landmine.md3",
+								0, 0 },
+								"",// icon
+								NULL,				// ammo icon
+								"landmine",	// pickup			//----(SA)	changed
+								1,
+								IT_AMMO,
+								WP_LANDMINE,
+								WP_LANDMINE,
+								WP_LANDMINE,
+								"",					// precache
+								"",					// sounds
+							},
 
+							/*QUAKED ammo_satchel_charge (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+							used by: LT
 
-/*QUAKED ammo_disguise (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: covertops
+							-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+							model="models/ammo/satchel/satchel.md3"
+							*/
+								{
+									"ammo_satchel_charge",
+									"sound/misc/am_pkup.wav",
+									{ "models/ammo/satchel/satchel.md3",
+									0, 0 },
+									"",// icon
+									NULL,				// ammo icon
+									"satchel charge",	// pickup			//----(SA)	changed
+									1,
+									IT_AMMO,
+									WP_SATCHEL,
+									WP_SATCHEL,
+									WP_SATCHEL,
+									"",					// precache
+									"",					// sounds
+								},
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/disguise/disguise.md3"
-*/
-	{
-		"ammo_disguise",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/disguise/disguise.md3", 
-		0, 0},
-		"",// icon
-		NULL,				// ammo icon
-		"disguise",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		-1, // ignored
-		-1, // ignored
-		-1, // ignored
-		"",					// precache
-		"",					// sounds
-	},
+								//
+								// AMMO ITEMS
+								//
 
-/*QUAKED ammo_airstrike (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: LT
+							/*QUAKED ammo_9mm_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+							used by: Luger pistol, MP40 machinegun
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/airstrike/airstrike.md3"
-*/
-	{
-		"ammo_airstrike",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/disguise/disguise.md3", 
-		0, 0},
-		"",// icon
-		NULL,				// ammo icon
-		"airstrike canister",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_SMOKE_MARKER,
-		WP_SMOKE_MARKER,
-		WP_SMOKE_MARKER,
-		"",					// precache
-		"",					// sounds
-	},
+							-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+							model="models/powerups/ammo/am9mm_s.md3"
+							*/
+								{
+									"ammo_9mm_small",
+									"sound/misc/am_pkup.wav",
+									{ "models/powerups/ammo/am9mm_s.md3",
+										0, 0 },
+									"",// icon
+									NULL,				// ammo icon
+									"9mm Rounds",		// pickup
+									8,
+									IT_AMMO,
+									WP_LUGER,
+									WP_LUGER,
+									WP_LUGER,
+									"",					// precache
+									"",					// sounds
+									//		{32,24,16,16}
+										},
+										/*QUAKED ammo_9mm (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+										used by: Luger pistol, MP40 machinegun
 
-/*QUAKED ammo_landmine (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: LT
+										-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+										model="models/powerups/ammo/am9mm_m.md3"
+										*/
+											{
+												"ammo_9mm",
+												"sound/misc/am_pkup.wav",
+												{ "models/powerups/ammo/am9mm_m.md3",
+												0, 0 },
+												"",// icon
+												NULL,				// ammo icon
+												"9mm",			// pickup			//----(SA)	changed
+												16,
+												IT_AMMO,
+												WP_LUGER,
+												WP_LUGER,
+												WP_LUGER,
+												"",					// precache
+												"",					// sounds
+												//		{64,48,32,32}
+													},
+													/*QUAKED ammo_9mm_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+													used by: Luger pistol, MP40 machinegun
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/landmine/landmine.md3"
-*/
-	{
-		"ammo_landmine",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/landmine/landmine.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"landmine",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_LANDMINE,
-		WP_LANDMINE,
-		WP_LANDMINE,
-		"",					// precache
-		"",					// sounds
-	},
+													-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+													model="models/powerups/ammo/am9mm_l.md3"
+													*/
+														{
+															"ammo_9mm_large",
+															"sound/misc/am_pkup.wav",
+															{ "models/powerups/ammo/am9mm_l.md3",
+															0, 0 },
+															"",// icon
+															NULL,				// ammo icon
+															"9mm Box",			// pickup
+															24,
+															IT_AMMO,
+															WP_LUGER,
+															WP_LUGER,
+															WP_LUGER,
+															"",					// precache
+															"",					// sounds
+															//		{96,64,48,48}
+																},
 
-/*QUAKED ammo_satchel_charge (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: LT
+																/*QUAKED ammo_45cal_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																used by: Thompson, Colt
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/ammo/satchel/satchel.md3"
-*/
-	{
-		"ammo_satchel_charge",
-		"sound/misc/am_pkup.wav",
-        { "models/ammo/satchel/satchel.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"satchel charge",	// pickup			//----(SA)	changed
-		1,
-		IT_AMMO,
-		WP_SATCHEL,
-		WP_SATCHEL,
-		WP_SATCHEL,
-		"",					// precache
-		"",					// sounds
-	},
+																-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																model="models/powerups/ammo/am45cal_s.md3"
+																*/
+																	{
+																		"ammo_45cal_small",
+																		"sound/misc/am_pkup.wav",
+																		{ "models/powerups/ammo/am45cal_s.md3",
+																		0, 0 },
+																		"",// icon
+																		NULL,				// ammo icon
+																		".45cal Rounds",	// pickup
+																		8,
+																		IT_AMMO,
+																		WP_COLT,
+																		WP_COLT,
+																		WP_COLT,
+																		"",					// precache
+																		"",					// sounds
+																		//		{30,20,15,15}
+																			},
+																			/*QUAKED ammo_45cal (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																			used by: Thompson, Colt
 
-	//
-	// AMMO ITEMS
-	//
+																			-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																			model="models/powerups/ammo/am45cal_m.md3"
+																			*/
+																				{
+																					"ammo_45cal",
+																					"sound/misc/am_pkup.wav",
+																					{ "models/powerups/ammo/am45cal_m.md3",
+																					0, 0 },
+																					"",// icon
+																					NULL,				// ammo icon
+																					".45cal",		// pickup			//----(SA)	changed
+																					16,
+																					IT_AMMO,
+																					WP_COLT,
+																					WP_COLT,
+																					WP_COLT,
+																					"",					// precache
+																					"",					// sounds
+																					//		{60,45,30,30}
+																						},
+																						/*QUAKED ammo_45cal_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																						used by: Thompson, Colt
 
- 
+																						-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																						model="models/powerups/ammo/am45cal_l.md3"
+																						*/
+																							{
+																								"ammo_45cal_large",
+																								"sound/misc/am_pkup.wav",
+																								{ "models/powerups/ammo/am45cal_l.md3",
+																								0, 0 },
+																								"",// icon
+																								NULL,				// ammo icon
+																								".45cal Box",		// pickup
+																								24,
+																								IT_AMMO,
+																								WP_COLT,
+																								WP_COLT,
+																								WP_COLT,
+																								"",					// precache
+																								"",					// sounds
+																								//		{90,60,45,45}
+																									},
 
-/*QUAKED ammo_9mm_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Luger pistol, MP40 machinegun
+																									/*QUAKED ammo_30cal_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																									used by: Garand rifle
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am9mm_s.md3"
-*/
-	{
-		"ammo_9mm_small",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am9mm_s.md3", 
-			0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"9mm Rounds",		// pickup
-		8,
-		IT_AMMO,
-		WP_LUGER,
-		WP_LUGER,
-		WP_LUGER,
-		"",					// precache
-		"",					// sounds
-//		{32,24,16,16}
-	},
-/*QUAKED ammo_9mm (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Luger pistol, MP40 machinegun
+																									-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																									model="models/powerups/ammo/am30cal_s.md3"
+																									*/
+																										{
+																											"ammo_30cal_small",
+																											"sound/misc/am_pkup.wav",
+																											{ "models/powerups/ammo/am30cal_s.md3",
+																											0, 0},
+																											"",	// icon
+																											NULL,						// ammo icon
+																											".30cal Rounds",			// pickup
+																											8,
+																											IT_AMMO,
+																											WP_GARAND,
+																											WP_GARAND,
+																											WP_GARAND,
+																											"",							// precache
+																											"",							// sounds
+																											//		{5,2,2,2}
+																												},
+																												/*QUAKED ammo_30cal (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																												used by: Garand rifle
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am9mm_m.md3"
-*/
-	{
-		"ammo_9mm",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am9mm_m.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"9mm",			// pickup			//----(SA)	changed
-		16,
-		IT_AMMO,
-		WP_LUGER,
-		WP_LUGER,
-		WP_LUGER,
-		"",					// precache
-		"",					// sounds
-//		{64,48,32,32}
-	},
-/*QUAKED ammo_9mm_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Luger pistol, MP40 machinegun
+																												-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																												model="models/powerups/ammo/am30cal_m.md3"
+																												*/
+																													{
+																														"ammo_30cal",
+																														"sound/misc/am_pkup.wav",
+																														{ "models/powerups/ammo/am30cal_m.md3",
+																														0, 0 },
+																														"",	// icon
+																														NULL,						// ammo icon
+																														".30cal",				// pickup			//----(SA)	changed
+																														16,
+																														IT_AMMO,
+																														WP_GARAND,
+																														WP_GARAND,
+																														WP_GARAND,
+																														"",							// precache
+																														"",							// sounds
+																														//		{5,5,5,5	}
+																															},
+																															/*QUAKED ammo_30cal_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
+																															used by: Garand rifle
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am9mm_l.md3"
-*/
-	{
-		"ammo_9mm_large",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am9mm_l.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		"9mm Box",			// pickup
-		24,
-		IT_AMMO,
-		WP_LUGER,
-		WP_LUGER,
-		WP_LUGER,
-		"",					// precache
-		"",					// sounds
-//		{96,64,48,48}
-	},
+																															-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																															model="models/powerups/ammo/am30cal_l.md3"
+																															*/
+																																{
+																																	"ammo_30cal_large",
+																																	"sound/misc/am_pkup.wav",
+																																	{ "models/powerups/ammo/am30cal_l.md3",
+																																	0, 0 },
+																																	"",	// icon
+																																	NULL,						// ammo icon
+																																	".30cal Box",				// pickup
+																																	24,
+																																	IT_AMMO,
+																																	WP_GARAND,
+																																	WP_GARAND,
+																																	WP_GARAND,
+																																	"",							// precache
+																																	"",							// sounds
+																																	//		{10,10,10,5}
+																																		},
 
+																																		//
+																																		// POWERUP ITEMS
+																																		//
 
-/*QUAKED ammo_45cal_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Thompson, Colt
+																																	/*QUAKED team_CTF_redflag (1 0 0) (-16 -16 -16) (16 16 16)
+																																	Only in CTF games
+																																	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+																																	model="models/flags/r_flag.md3"
+																																	*/
+																																		{
+																																			"team_CTF_redflag",
+																																			"",
+																																			{
+																																				0,
+																																				0,
+																																				0
+																																			},
+																																			"",	// icon
+																																			NULL,				// ammo icon
+																																			"Objective",		// pickup
+																																			0,
+																																			IT_TEAM,
+																																			PW_REDFLAG,
+																																			0,
+																																			0,
+																																			"",					// precache
+																																			"",	// sounds
+	//		{0,0,0,0,0}
+		},
 
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am45cal_s.md3"
-*/
-	{
-		"ammo_45cal_small",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am45cal_s.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		".45cal Rounds",	// pickup
-		8,
-		IT_AMMO,
-		WP_COLT,
-		WP_COLT,
-		WP_COLT,
-		"",					// precache
-		"",					// sounds
-//		{30,20,15,15}
-	},
-/*QUAKED ammo_45cal (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Thompson, Colt
-
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am45cal_m.md3"
-*/
-	{
-		"ammo_45cal",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am45cal_m.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		".45cal",		// pickup			//----(SA)	changed
-		16,
-		IT_AMMO,
-		WP_COLT,
-		WP_COLT,
-		WP_COLT,
-		"",					// precache
-		"",					// sounds
-//		{60,45,30,30}
-	},
-/*QUAKED ammo_45cal_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Thompson, Colt
-
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am45cal_l.md3"
-*/
-	{
-		"ammo_45cal_large",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am45cal_l.md3", 
-		0, 0 },
-		"",// icon
-		NULL,				// ammo icon
-		".45cal Box",		// pickup
-		24,
-		IT_AMMO,
-		WP_COLT,
-		WP_COLT,
-		WP_COLT,
-		"",					// precache
-		"",					// sounds
-//		{90,60,45,45}
-	},
-
-/*QUAKED ammo_30cal_small (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Garand rifle
-
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am30cal_s.md3"
-*/
-	{
-		"ammo_30cal_small",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am30cal_s.md3", 
-		0, 0},
-		"",	// icon
-		NULL,						// ammo icon
-		".30cal Rounds",			// pickup
-		8,
-		IT_AMMO,
-		WP_GARAND,
-		WP_GARAND,
-		WP_GARAND,
-		"",							// precache
-		"",							// sounds
-//		{5,2,2,2}
-	},
-/*QUAKED ammo_30cal (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Garand rifle
-
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am30cal_m.md3"
-*/
-	{
-		"ammo_30cal",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am30cal_m.md3", 
-		0, 0 },
-		"",	// icon
-		NULL,						// ammo icon
-		".30cal",				// pickup			//----(SA)	changed
-		16,
-		IT_AMMO,
-		WP_GARAND,
-		WP_GARAND,
-		WP_GARAND,
-		"",							// precache
-		"",							// sounds
-//		{5,5,5,5	}
-	},
-/*QUAKED ammo_30cal_large (.3 .3 1) (-16 -16 -16) (16 16 16) SUSPENDED SPIN - RESPAWN
-used by: Garand rifle
-
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/powerups/ammo/am30cal_l.md3"
-*/
-	{
-		"ammo_30cal_large",
-		"sound/misc/am_pkup.wav",
-        { "models/powerups/ammo/am30cal_l.md3", 
-		0, 0 },
-		"",	// icon
-		NULL,						// ammo icon
-		".30cal Box",				// pickup
-		24,
-		IT_AMMO,
-		WP_GARAND,
-		WP_GARAND,
-		WP_GARAND,
-		"",							// precache
-		"",							// sounds
-//		{10,10,10,5}
-	},
-
-	
-	//
-	// POWERUP ITEMS
-	//
-
-
-/*QUAKED team_CTF_redflag (1 0 0) (-16 -16 -16) (16 16 16)
-Only in CTF games
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/flags/r_flag.md3"
-*/
-	{
-		"team_CTF_redflag",
-		"",
-        { 
+	/*QUAKED team_CTF_blueflag (0 0 1) (-16 -16 -16) (16 16 16)
+	Only in CTF games
+	-------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
+	model="models/flags/b_flag.md3"
+	*/
+		{
+			"team_CTF_blueflag",
+			"",
+			{
+				0,
+				0,
+				0
+			},
+			"",	// icon
+			NULL,				// ammo icon
+			"Blue Flag",		// pickup
+			0,
+			IT_TEAM,
+			PW_BLUEFLAG,
 			0,
 			0,
-			0
+			"",					// precache
+			"",	// sounds
+	//		{0,0,0,0,0}
 		},
-		"",	// icon
-		NULL,				// ammo icon
-		"Objective",		// pickup
-		0,
-		IT_TEAM,
-		PW_REDFLAG,
-		0,
-		0,
-		"",					// precache
-		"",	// sounds
-//		{0,0,0,0,0}
-	},
-
-/*QUAKED team_CTF_blueflag (0 0 1) (-16 -16 -16) (16 16 16)
-Only in CTF games
--------- MODEL FOR RADIANT ONLY - DO NOT SET THIS AS A KEY --------
-model="models/flags/b_flag.md3"
-*/
-	{
-		"team_CTF_blueflag",
-		"",
-        { 
-			0,
-			0,
-			0
-		},
-		"",	// icon
-		NULL,				// ammo icon
-		"Blue Flag",		// pickup
-		0,
-		IT_TEAM,
-		PW_BLUEFLAG,
-		0,
-		0,
-		"",					// precache
-		"",	// sounds
-//		{0,0,0,0,0}
-	},
 
 	//---- (SA) Wolf keys
 
@@ -2505,7 +2484,7 @@ model="models/powerups/xp_key/key.md3"
 	{
 		"key_key1",
 		"sound/misc/w_pkup.wav",	//"sound/pickup/keys/skull.wav",
-        {
+		{
 			"models/powerups/xp_key/key.md3",
 			0, 0
 		},
@@ -2524,8 +2503,8 @@ model="models/powerups/xp_key/key.md3"
 
 */
 
-	// end of list marker
-	{NULL}
+// end of list marker
+{NULL}
 };
 // END JOSEPH
 
@@ -2536,20 +2515,19 @@ int		bg_numItems = sizeof(bg_itemlist) / sizeof(bg_itemlist[0]) - 1;
 BG_FindItemForHoldable
 ==============
 */
-gitem_t	*BG_FindItemForHoldable( holdable_t pw ) {
+gitem_t* BG_FindItemForHoldable(holdable_t pw) {
 	int		i;
 
-	for ( i = 0 ; i < bg_numItems ; i++ ) {
-		if ( bg_itemlist[i].giType == IT_HOLDABLE && bg_itemlist[i].giTag == pw ) {
+	for (i = 0; i < bg_numItems; i++) {
+		if (bg_itemlist[i].giType == IT_HOLDABLE && bg_itemlist[i].giTag == pw) {
 			return &bg_itemlist[i];
 		}
 	}
 
-//	Com_Error( ERR_DROP, "HoldableItem not found" );
+	//	Com_Error( ERR_DROP, "HoldableItem not found" );
 
 	return NULL;
 }
-
 
 /*
 ===============
@@ -2557,16 +2535,16 @@ BG_FindItemForWeapon
 
 ===============
 */
-gitem_t	*BG_FindItemForWeapon( weapon_t weapon ) {
-	gitem_t	*it;
-	
-	for ( it = bg_itemlist + 1 ; it->classname ; it++) {
-		if ( it->giType == IT_WEAPON && it->giTag == weapon ) {
+gitem_t* BG_FindItemForWeapon(weapon_t weapon) {
+	gitem_t* it;
+
+	for (it = bg_itemlist + 1; it->classname; it++) {
+		if (it->giType == IT_WEAPON && it->giTag == weapon) {
 			return it;
 		}
 	}
 
-	Com_Error( ERR_DROP, "Couldn't find item for weapon %i", weapon);
+	Com_Error(ERR_DROP, "Couldn't find item for weapon %i", weapon);
 	return NULL;
 }
 
@@ -2574,17 +2552,16 @@ gitem_t	*BG_FindItemForWeapon( weapon_t weapon ) {
 
 #define DEATHMATCH_SHARED_AMMO 0
 
-
 /*
 ==============
 BG_FindClipForWeapon
 ==============
 */
-weapon_t BG_FindClipForWeapon( weapon_t weapon) {
-	gitem_t	*it;
-	
-	for ( it = bg_itemlist + 1 ; it->classname ; it++) {
-		if ( it->giType == IT_WEAPON && it->giTag == weapon ) {
+weapon_t BG_FindClipForWeapon(weapon_t weapon) {
+	gitem_t* it;
+
+	for (it = bg_itemlist + 1; it->classname; it++) {
+		if (it->giType == IT_WEAPON && it->giTag == weapon) {
 			return it->giClipIndex;
 		}
 	}
@@ -2592,18 +2569,16 @@ weapon_t BG_FindClipForWeapon( weapon_t weapon) {
 	return 0;
 }
 
-
-
 /*
 ==============
 BG_FindAmmoForWeapon
 ==============
 */
-weapon_t BG_FindAmmoForWeapon( weapon_t weapon ) {
-	gitem_t	*it;
-	
-	for ( it = bg_itemlist + 1 ; it->classname ; it++) {
-		if ( it->giType == IT_WEAPON && it->giTag == weapon ) {
+weapon_t BG_FindAmmoForWeapon(weapon_t weapon) {
+	gitem_t* it;
+
+	for (it = bg_itemlist + 1; it->classname; it++) {
+		if (it->giType == IT_WEAPON && it->giTag == weapon) {
 			return it->giAmmoIndex;
 		}
 	}
@@ -2616,21 +2591,21 @@ BG_AkimboFireSequence
 	returns 'true' if it's the left hand's turn to fire, 'false' if it's the right hand's turn
 ==============
 */
-qboolean BG_AkimboFireSequence( int weapon, int akimboClip, int mainClip ) {
-	if( !BG_IsAkimboWeapon( weapon ) )
+qboolean BG_AkimboFireSequence(int weapon, int akimboClip, int mainClip) {
+	if (!BG_IsAkimboWeapon(weapon))
 		return qfalse;
 
-	if( !akimboClip )
+	if (!akimboClip)
 		return qfalse;
 
 	// no ammo in main weapon, must be akimbo turn
-	if( !mainClip )
+	if (!mainClip)
 		return qtrue;
 
 	// at this point, both have ammo
 
 	// now check 'cycle'   // (removed old method 11/5/2001)
-	if( (akimboClip + mainClip) & 1) { 
+	if ((akimboClip + mainClip) & 1) {
 		return qfalse;
 	}
 
@@ -2642,11 +2617,11 @@ qboolean BG_AkimboFireSequence( int weapon, int akimboClip, int mainClip ) {
 BG_IsAkimboWeapon
 ==============
 */
-qboolean BG_IsAkimboWeapon( int weaponNum ) {
-	if( weaponNum == WP_AKIMBO_COLT ||
+qboolean BG_IsAkimboWeapon(int weaponNum) {
+	if (weaponNum == WP_AKIMBO_COLT ||
 		weaponNum == WP_AKIMBO_SILENCEDCOLT ||
 		weaponNum == WP_AKIMBO_LUGER ||
-		weaponNum == WP_AKIMBO_SILENCEDLUGER )
+		weaponNum == WP_AKIMBO_SILENCEDLUGER)
 		return qtrue;
 	else
 		return qfalse;
@@ -2657,11 +2632,11 @@ qboolean BG_IsAkimboWeapon( int weaponNum ) {
 BG_IsAkimboSideArm
 ==============
 */
-qboolean BG_IsAkimboSideArm( int weaponNum, playerState_t *ps ) {
-	switch( weaponNum )
+qboolean BG_IsAkimboSideArm(int weaponNum, playerState_t* ps) {
+	switch (weaponNum)
 	{
-	case WP_COLT:	if( ps->weapon == WP_AKIMBO_COLT || ps->weapon == WP_AKIMBO_SILENCEDCOLT  )		return qtrue;	break;
-	case WP_LUGER:	if( ps->weapon == WP_AKIMBO_LUGER || ps->weapon == WP_AKIMBO_SILENCEDLUGER )	return qtrue;	break;
+	case WP_COLT:	if (ps->weapon == WP_AKIMBO_COLT || ps->weapon == WP_AKIMBO_SILENCEDCOLT)		return qtrue;	break;
+	case WP_LUGER:	if (ps->weapon == WP_AKIMBO_LUGER || ps->weapon == WP_AKIMBO_SILENCEDLUGER)	return qtrue;	break;
 	}
 	return qfalse;
 }
@@ -2671,8 +2646,8 @@ qboolean BG_IsAkimboSideArm( int weaponNum, playerState_t *ps ) {
 BG_AkimboSidearm
 ==============
 */
-int BG_AkimboSidearm( int weaponNum ) {
-	switch( weaponNum )
+int BG_AkimboSidearm(int weaponNum) {
+	switch (weaponNum)
 	{
 	case WP_AKIMBO_COLT:			return WP_COLT;				break;
 	case WP_AKIMBO_SILENCEDCOLT:	return WP_COLT;	break;
@@ -2697,7 +2672,6 @@ BG_AkimboForSideArm
 	default:				return WP_NONE;					break;
 	}
 }*/
-
 
 //----(SA) Added keys
 /*
@@ -2724,60 +2698,57 @@ BG_FindItemForKey
 }*/
 //----(SA) end
 
-
 //----(SA) added
 /*
 ==============
 BG_FindItemForAmmo
 ==============
 */
-gitem_t *BG_FindItemForAmmo(int ammo)
+gitem_t* BG_FindItemForAmmo(int ammo)
 {
 	int		i = 0;
 
-	for (;i < bg_numItems; i++)
+	for (; i < bg_numItems; i++)
 	{
-		if ( bg_itemlist[i].giType == IT_AMMO && bg_itemlist[i].giAmmoIndex == ammo )
+		if (bg_itemlist[i].giType == IT_AMMO && bg_itemlist[i].giAmmoIndex == ammo)
 			return &bg_itemlist[i];
 	}
-	Com_Error( ERR_DROP, "Item not found for ammo: %d", ammo );
+	Com_Error(ERR_DROP, "Item not found for ammo: %d", ammo);
 	return NULL;
 }
 //----(SA) end
-
 
 /*
 ===============
 BG_FindItem
 ===============
 */
-gitem_t	*BG_FindItem( const char *pickupName ) {
-	gitem_t	*it;
-	
-	for ( it = bg_itemlist + 1 ; it->classname ; it++ ) {
-		if ( !Q_stricmp( it->pickup_name, pickupName ) )
+gitem_t* BG_FindItem(const char* pickupName) {
+	gitem_t* it;
+
+	for (it = bg_itemlist + 1; it->classname; it++) {
+		if (!Q_stricmp(it->pickup_name, pickupName))
 			return it;
 	}
 
 	return NULL;
 }
 
-gitem_t	*BG_FindItemForClassName( const char *className ) {
-	gitem_t	*it;
-	
-	for ( it = bg_itemlist + 1 ; it->classname ; it++ ) {
-		if ( !Q_stricmp( it->classname, className ) )
+gitem_t* BG_FindItemForClassName(const char* className) {
+	gitem_t* it;
+
+	for (it = bg_itemlist + 1; it->classname; it++) {
+		if (!Q_stricmp(it->classname, className))
 			return it;
 	}
 
 	return NULL;
 }
-
 
 // DHM - Nerve :: returns qtrue if a weapon is indeed used in multiplayer
 // Gordon: FIXME: er, we shouldnt really need this, just remove all the weapons we dont actually want :)
-qboolean BG_WeaponInWolfMP( int weapon ) {
-	switch ( weapon ) {
+qboolean BG_WeaponInWolfMP(int weapon) {
+	switch (weapon) {
 	case WP_KNIFE:
 	case WP_LUGER:
 	case WP_COLT:
@@ -2809,7 +2780,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_LANDMINE:
 	case WP_SATCHEL:
 	case WP_SATCHEL_DET:
-//	case WP_TRIPMINE:    // bye bye tripmines ;(
+		//	case WP_TRIPMINE:    // bye bye tripmines ;(
 	case WP_SMOKE_BOMB:
 	case WP_MOBILE_MG42:
 	case WP_MOBILE_MG42_SET:
@@ -2819,7 +2790,7 @@ qboolean BG_WeaponInWolfMP( int weapon ) {
 	case WP_K43_SCOPE:
 	case WP_MORTAR:
 	case WP_MORTAR_SET:
-	//case WP_LOCKPICK:
+		//case WP_LOCKPICK:
 	case WP_AKIMBO_LUGER:
 	case WP_AKIMBO_SILENCEDLUGER:
 	case WP_AKIMBO_COLT:
@@ -2838,24 +2809,23 @@ Items can be picked up without actually touching their physical bounds to make
 grabbing them easier
 ============
 */
-qboolean BG_PlayerTouchesItem( playerState_t *ps, entityState_t *item, int atTime ) {
+qboolean BG_PlayerTouchesItem(playerState_t* ps, entityState_t* item, int atTime) {
 	vec3_t		origin;
 
-	BG_EvaluateTrajectory( &item->pos, atTime, origin, qfalse, item->effect2Time );
+	BG_EvaluateTrajectory(&item->pos, atTime, origin, qfalse, item->effect2Time);
 
 	// we are ignoring ducked differences here
-	if ( ps->origin[0] - origin[0] > 36
+	if (ps->origin[0] - origin[0] > 36
 		|| ps->origin[0] - origin[0] < -36
 		|| ps->origin[1] - origin[1] > 36
 		|| ps->origin[1] - origin[1] < -36
 		|| ps->origin[2] - origin[2] > 36
-		|| ps->origin[2] - origin[2] < -36 ) {
+		|| ps->origin[2] - origin[2] < -36) {
 		return qfalse;
 	}
-	
+
 	return qtrue;
 }
-
 
 /*
 =================================
@@ -2866,42 +2836,42 @@ BG_AddMagicAmmo:
 WARNING: when numOfClips is 0, DO NOT CHANGE ANYTHING under ps.
 =================================
 */
-int BG_GrenadesForClass( int cls, int* skills ) {
-	switch( cls ) {
-		case PC_MEDIC:
-			if( skills[SK_FIRST_AID] >= 1 ) {
-				return 2;
-			}
-			return 1;
-		case PC_SOLDIER:
-			return 4;
-		case PC_ENGINEER:
-			return 8;
-		case PC_FIELDOPS:
-			if( skills[SK_SIGNALS] >= 1 ) {
-				return 2;
-			}
-			return 1;
-		case PC_COVERTOPS:
+int BG_GrenadesForClass(int cls, int* skills) {
+	switch (cls) {
+	case PC_MEDIC:
+		if (skills[SK_FIRST_AID] >= 1) {
 			return 2;
+		}
+		return 1;
+	case PC_SOLDIER:
+		return 4;
+	case PC_ENGINEER:
+		return 8;
+	case PC_FIELDOPS:
+		if (skills[SK_SIGNALS] >= 1) {
+			return 2;
+		}
+		return 1;
+	case PC_COVERTOPS:
+		return 2;
 	}
 
 	return 0;
 }
 
-weapon_t BG_GrenadeTypeForTeam( team_t team ) {
-	switch( team ) {
-		case TEAM_AXIS:
-			return WP_GRENADE_LAUNCHER;
-		case TEAM_ALLIES:
-			return WP_GRENADE_PINEAPPLE;
-		default:
-			return WP_NONE;
+weapon_t BG_GrenadeTypeForTeam(team_t team) {
+	switch (team) {
+	case TEAM_AXIS:
+		return WP_GRENADE_LAUNCHER;
+	case TEAM_ALLIES:
+		return WP_GRENADE_PINEAPPLE;
+	default:
+		return WP_NONE;
 	}
 }
 
 // Gordon: setting numOfClips = 0 allows you to check if the client needs ammo, but doesnt give any
-qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfClips ) {
+qboolean BG_AddMagicAmmo(playerState_t* ps, int* skill, int teamNum, int numOfClips) {
 	int			i, weapon;
 	int			ammoAdded = qfalse;
 	int			maxammo;
@@ -2909,92 +2879,94 @@ qboolean BG_AddMagicAmmo( playerState_t *ps, int *skill, int teamNum, int numOfC
 	int			weapNumOfClips;
 
 	// Gordon: handle grenades first
-	i = BG_GrenadesForClass( ps->stats[STAT_PLAYER_CLASS], skill );
-	weapon = BG_GrenadeTypeForTeam( teamNum );
+	i = BG_GrenadesForClass(ps->stats[STAT_PLAYER_CLASS], skill);
+	weapon = BG_GrenadeTypeForTeam(teamNum);
 
 	clip = BG_FindClipForWeapon(weapon);
-	if( ps->ammoclip[clip] < i ) {
-
+	if (ps->ammoclip[clip] < i) {
 		// Gordon: early out
-		if( !numOfClips ) {
+		if (!numOfClips) {
 			return qtrue;
 		}
 
 		ps->ammoclip[clip] += numOfClips;
-		
+
 		ammoAdded = qtrue;
 
 		COM_BitSet(ps->weapons, weapon);
 
-		if( ps->ammoclip[clip] > i) {
+		if (ps->ammoclip[clip] > i) {
 			ps->ammoclip[clip] = i;
 		}
 	}
 
-	if( COM_BitCheck( ps->weapons, WP_MEDIC_SYRINGE ) ) {
-		i = skill[ SK_FIRST_AID ] >= 2 ? 12 : 10;
+	if (COM_BitCheck(ps->weapons, WP_MEDIC_SYRINGE)) {
+		i = skill[SK_FIRST_AID] >= 2 ? 12 : 10;
 
-		clip = BG_FindClipForWeapon( WP_MEDIC_SYRINGE );
+		clip = BG_FindClipForWeapon(WP_MEDIC_SYRINGE);
 
-		if( ps->ammoclip[ clip ] < i ) {
-			if( !numOfClips ) {
+		if (ps->ammoclip[clip] < i) {
+			if (!numOfClips) {
 				return qtrue;
 			}
 
-			ps->ammoclip[ clip ] += numOfClips;
-			
+			ps->ammoclip[clip] += numOfClips;
+
 			ammoAdded = qtrue;
 
-			if( ps->ammoclip[ clip ] > i) {
-				ps->ammoclip[ clip ] = i;
+			if (ps->ammoclip[clip] > i) {
+				ps->ammoclip[clip] = i;
 			}
 		}
 	}
 
 	// Gordon: now other weapons
-	for(i = 0; reloadableWeapons[i] >= 0; i++) {
+	for (i = 0; reloadableWeapons[i] >= 0; i++) {
 		weapon = reloadableWeapons[i];
 		if (COM_BitCheck(ps->weapons, weapon)) {
-			maxammo = BG_MaxAmmoForWeapon( weapon, skill );
+			maxammo = BG_MaxAmmoForWeapon(weapon, skill);
 
 			// Handle weapons that just use clip, and not ammo
-			if( weapon == WP_FLAMETHROWER ) {
-				clip = BG_FindAmmoForWeapon( weapon );
-				if( ps->ammoclip[clip] < maxammo ) {
+			if (weapon == WP_FLAMETHROWER) {
+				clip = BG_FindAmmoForWeapon(weapon);
+				if (ps->ammoclip[clip] < maxammo) {
 					// early out
-					if(!numOfClips) {
+					if (!numOfClips) {
 						return qtrue;
 					}
 
 					ammoAdded = qtrue;
 					ps->ammoclip[clip] = maxammo;
 				}
-			} else if( weapon == WP_PANZERFAUST ) {	//%	|| weapon == WP_MORTAR ) {
-				clip = BG_FindAmmoForWeapon( weapon );
-				if( ps->ammoclip[clip] < maxammo ) {
+			}
+			else if (weapon == WP_PANZERFAUST) {	//%	|| weapon == WP_MORTAR ) {
+				clip = BG_FindAmmoForWeapon(weapon);
+				if (ps->ammoclip[clip] < maxammo) {
 					// early out
-					if(!numOfClips) {
+					if (!numOfClips) {
 						return qtrue;
 					}
 
 					ammoAdded = qtrue;
 					ps->ammoclip[clip] += numOfClips;
-					if( ps->ammoclip[clip] >= maxammo ) {
+					if (ps->ammoclip[clip] >= maxammo) {
 						ps->ammoclip[clip] = maxammo;
 					}
 				}
-			} else {
+			}
+			else {
 				clip = BG_FindAmmoForWeapon(weapon);
-				if( ps->ammo[clip] < maxammo ) {
+				if (ps->ammo[clip] < maxammo) {
 					// early out
-					if(!numOfClips) {
+					if (!numOfClips) {
 						return qtrue;
 					}
 					ammoAdded = qtrue;
 
-					if( BG_IsAkimboWeapon( weapon ) ) {
+					if (BG_IsAkimboWeapon(weapon)) {
 						weapNumOfClips = numOfClips * 2; // double clips babeh!
-					} else {
+					}
+					else {
 						weapNumOfClips = numOfClips;
 					}
 
@@ -3022,73 +2994,73 @@ qboolean BG_CanUseWeapon(int classNum, int teamNum, weapon_t weapon) {
 	qboolean isSinglePlayer = BG_IsSinglePlayerGame() ? qtrue : qfalse;
 
 	switch (classNum) {
-		case PC_ENGINEER:
-			if (weapon == WP_PLIERS
-				|| weapon == WP_DYNAMITE
-				|| weapon == WP_LANDMINE)
-				return qtrue;
-			else if (weapon == WP_MP40 
-					|| weapon == WP_KAR98)
-				return (teamNum == TEAM_AXIS);
-			else if (weapon == WP_THOMPSON
-					|| weapon == WP_CARBINE)
-				return (teamNum == TEAM_ALLIES);
-		case PC_FIELDOPS:	
-			// TAT 1/11/2003 - in SP, field op can only use handgun, check after switch below
-			if (isSinglePlayer && teamNum == TEAM_ALLIES)
-				break;
-
-			if (weapon == WP_STEN)
-				return qtrue;
-			else if (weapon == WP_MP40)
-				return (teamNum == TEAM_AXIS);
-			else if (weapon == WP_THOMPSON)
-				return (teamNum == TEAM_ALLIES);
-			break;
-		case PC_SOLDIER:
-			if (weapon == WP_STEN
-				|| weapon == WP_PANZERFAUST
-				|| weapon == WP_FLAMETHROWER
-				// Gordon: shouldn't this only be for cvt ops?
-				|| weapon == WP_FG42
-				|| weapon == WP_MOBILE_MG42
-				|| weapon == WP_MOBILE_MG42_SET
-				|| weapon == WP_MORTAR
-				|| weapon == WP_MORTAR_SET )
-				return qtrue;
-			else if (weapon == WP_MP40)
-				return (teamNum == TEAM_AXIS);
-			else if (weapon == WP_THOMPSON)
-				return (teamNum == TEAM_ALLIES);
+	case PC_ENGINEER:
+		if (weapon == WP_PLIERS
+			|| weapon == WP_DYNAMITE
+			|| weapon == WP_LANDMINE)
+			return qtrue;
+		else if (weapon == WP_MP40
+			|| weapon == WP_KAR98)
+			return (teamNum == TEAM_AXIS);
+		else if (weapon == WP_THOMPSON
+			|| weapon == WP_CARBINE)
+			return (teamNum == TEAM_ALLIES);
+	case PC_FIELDOPS:
+		// TAT 1/11/2003 - in SP, field op can only use handgun, check after switch below
+		if (isSinglePlayer && teamNum == TEAM_ALLIES)
 			break;
 
-		case PC_MEDIC:		
-			if (weapon == WP_MEDIC_SYRINGE
-				|| weapon == WP_MEDKIT)
-				return qtrue;
+		if (weapon == WP_STEN)
+			return qtrue;
+		else if (weapon == WP_MP40)
+			return (teamNum == TEAM_AXIS);
+		else if (weapon == WP_THOMPSON)
+			return (teamNum == TEAM_ALLIES);
+		break;
+	case PC_SOLDIER:
+		if (weapon == WP_STEN
+			|| weapon == WP_PANZERFAUST
+			|| weapon == WP_FLAMETHROWER
+			// Gordon: shouldn't this only be for cvt ops?
+			|| weapon == WP_FG42
+			|| weapon == WP_MOBILE_MG42
+			|| weapon == WP_MOBILE_MG42_SET
+			|| weapon == WP_MORTAR
+			|| weapon == WP_MORTAR_SET)
+			return qtrue;
+		else if (weapon == WP_MP40)
+			return (teamNum == TEAM_AXIS);
+		else if (weapon == WP_THOMPSON)
+			return (teamNum == TEAM_ALLIES);
+		break;
 
-			// TAT 1/11/2003 - in SP, medic can only use handgun, check after switch below
-			else if (isSinglePlayer && teamNum == TEAM_ALLIES)
-				break;
+	case PC_MEDIC:
+		if (weapon == WP_MEDIC_SYRINGE
+			|| weapon == WP_MEDKIT)
+			return qtrue;
 
-			else if (weapon == WP_MP40)
-				return (teamNum == TEAM_AXIS);
-			else if (weapon == WP_THOMPSON)
-				return (teamNum == TEAM_ALLIES);
+		// TAT 1/11/2003 - in SP, medic can only use handgun, check after switch below
+		else if (isSinglePlayer && teamNum == TEAM_ALLIES)
 			break;
-		case PC_COVERTOPS:
-			if (weapon == WP_STEN
-				|| weapon == WP_SMOKE_BOMB
-				|| weapon == WP_SATCHEL
-				|| weapon == WP_AMMO
-				// Gordon: this is a cvt ops weapon in single player too, right?
-				|| weapon == WP_FG42)
-				return qtrue;
-			else if (weapon == WP_K43)
-				return (teamNum == TEAM_AXIS);
-			else if (weapon == WP_GARAND)
-				return (teamNum == TEAM_ALLIES);
-			break;
+
+		else if (weapon == WP_MP40)
+			return (teamNum == TEAM_AXIS);
+		else if (weapon == WP_THOMPSON)
+			return (teamNum == TEAM_ALLIES);
+		break;
+	case PC_COVERTOPS:
+		if (weapon == WP_STEN
+			|| weapon == WP_SMOKE_BOMB
+			|| weapon == WP_SATCHEL
+			|| weapon == WP_AMMO
+			// Gordon: this is a cvt ops weapon in single player too, right?
+			|| weapon == WP_FG42)
+			return qtrue;
+		else if (weapon == WP_K43)
+			return (teamNum == TEAM_AXIS);
+		else if (weapon == WP_GARAND)
+			return (teamNum == TEAM_ALLIES);
+		break;
 	}
 
 	if (weapon == WP_NONE
@@ -3110,23 +3082,23 @@ Returns false if the item should not be picked up.
 This needs to be the same for client side prediction and server use.
 ================
 */
-qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps, int *skill, int teamNum ) {
-	gitem_t	*item;
+qboolean	BG_CanItemBeGrabbed(const entityState_t* ent, const playerState_t* ps, int* skill, int teamNum) {
+	gitem_t* item;
 
-	if ( ent->modelindex < 1 || ent->modelindex >= bg_numItems ) {
-		Com_Error( ERR_DROP, "BG_CanItemBeGrabbed: index out of range" );
+	if (ent->modelindex < 1 || ent->modelindex >= bg_numItems) {
+		Com_Error(ERR_DROP, "BG_CanItemBeGrabbed: index out of range");
 	}
 
 	item = &bg_itemlist[ent->modelindex];
 
-	switch( item->giType ) {
+	switch (item->giType) {
 	case IT_WEAPON:
-		if( item->giTag == WP_AMMO ) {
+		if (item->giTag == WP_AMMO) {
 			// magic ammo for any two-handed weapon
 			// xkan, 11/21/2002 - only pick up if ammo is not full, numClips is 0, so ps will
-			// NOT be changed (I know, it places the burden on the programmer, rather than the 
+			// NOT be changed (I know, it places the burden on the programmer, rather than the
 			// compiler, to ensure that).
-			return BG_AddMagicAmmo( (playerState_t *)ps, skill, teamNum, 0);	// Arnout: had to cast const away
+			return BG_AddMagicAmmo((playerState_t*)ps, skill, teamNum, 0);	// Arnout: had to cast const away
 		}
 
 		return qtrue;
@@ -3139,13 +3111,14 @@ qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps,
 
 	case IT_HEALTH:
 		// Gordon: ps->teamNum is really class.... thx whoever decided on that...
-		if( ps->teamNum == PC_MEDIC ) {
+		if (ps->teamNum == PC_MEDIC) {
 			// Gordon: medics can go up to 12% extra on max health as they have perm. regen
-			if( ps->stats[STAT_HEALTH] >= (int)(ps->stats[STAT_MAX_HEALTH] * 1.12) ) {
+			if (ps->stats[STAT_HEALTH] >= (int)(ps->stats[STAT_MAX_HEALTH] * 1.12)) {
 				return qfalse;
 			}
-		} else {
-			if( ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH] ) {
+		}
+		else {
+			if (ps->stats[STAT_HEALTH] >= ps->stats[STAT_MAX_HEALTH]) {
 				return qfalse;
 			}
 		}
@@ -3154,7 +3127,7 @@ qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps,
 	case IT_TEAM: // team items, such as flags
 
 		// density tracks how many uses left
-		if((ent->density < 1) || (((ps->persistant[PERS_TEAM] == TEAM_AXIS) ? ps->powerups[PW_BLUEFLAG] : ps->powerups[PW_REDFLAG]) != 0) )
+		if ((ent->density < 1) || (((ps->persistant[PERS_TEAM] == TEAM_AXIS) ? ps->powerups[PW_BLUEFLAG] : ps->powerups[PW_REDFLAG]) != 0))
 			return qfalse;
 
 		// DHM - Nerve :: otherEntity2 is now used instead of modelindex2
@@ -3166,7 +3139,8 @@ qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps,
 				(item->giTag == PW_REDFLAG && ent->otherEntityNum2 /*ent->modelindex2*/) ||
 				(item->giTag == PW_REDFLAG && ps->powerups[PW_BLUEFLAG]))
 				return qtrue;
-		} else if (ps->persistant[PERS_TEAM] == TEAM_ALLIES) {
+		}
+		else if (ps->persistant[PERS_TEAM] == TEAM_ALLIES) {
 			if (item->giTag == PW_REDFLAG ||
 				(item->giTag == PW_BLUEFLAG && ent->otherEntityNum2 /*ent->modelindex2*/) ||
 				(item->giTag == PW_BLUEFLAG && ps->powerups[PW_REDFLAG]))
@@ -3175,7 +3149,6 @@ qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps,
 
 		return qfalse;
 
-	
 	case IT_HOLDABLE:
 		return qtrue;
 
@@ -3186,8 +3159,7 @@ qboolean	BG_CanItemBeGrabbed( const entityState_t *ent, const playerState_t *ps,
 		return qtrue;	// keys are always picked up
 
 	case IT_BAD:
-		Com_Error( ERR_DROP, "BG_CanItemBeGrabbed: IT_BAD" );
-
+		Com_Error(ERR_DROP, "BG_CanItemBeGrabbed: IT_BAD");
 	}
 	return qfalse;
 }
@@ -3200,51 +3172,50 @@ void BG_CalculateSpline_r(splinePath_t* spline, vec3_t out1, vec3_t out2, float 
 	int count = spline->numControls + 2;
 	vec3_t dist;
 
-	VectorCopy( spline->point.origin, points[0] );
-	for( i = 0; i < spline->numControls; i++ ) {
-		VectorCopy( spline->controls[i].origin, points[i+1] );
+	VectorCopy(spline->point.origin, points[0]);
+	for (i = 0; i < spline->numControls; i++) {
+		VectorCopy(spline->controls[i].origin, points[i + 1]);
 	}
-	if(!spline->next) {
+	if (!spline->next) {
 		return;
-//		Com_Error( ERR_DROP, "Spline (%s) with no target referenced", spline->point.name );
+		//		Com_Error( ERR_DROP, "Spline (%s) with no target referenced", spline->point.name );
 	}
-	VectorCopy( spline->next->point.origin, points[i+1] );
+	VectorCopy(spline->next->point.origin, points[i + 1]);
 
-
-	while(count > 2) {
-		for( i = 0; i < count-1; i++ ) {
-			VectorSubtract( points[i+1], points[i], dist );
+	while (count > 2) {
+		for (i = 0; i < count - 1; i++) {
+			VectorSubtract(points[i + 1], points[i], dist);
 			VectorMA(points[i], tension, dist, points[i]);
 		}
 		count--;
 	}
 
-	VectorCopy( points[0], out1 );
-	VectorCopy( points[1], out2 );
+	VectorCopy(points[0], out1);
+	VectorCopy(points[1], out2);
 }
 
-qboolean BG_TraverseSpline( float* deltaTime, splinePath_t** pSpline) {
+qboolean BG_TraverseSpline(float* deltaTime, splinePath_t** pSpline) {
 	float dist;
 
-	while( (*deltaTime) > 1 ) {
+	while ((*deltaTime) > 1) {
 		(*deltaTime) -= 1;
 		dist = (*pSpline)->length * (*deltaTime);
 
-		if(!(*pSpline)->next || !(*pSpline)->next->length) {
+		if (!(*pSpline)->next || !(*pSpline)->next->length) {
 			return qfalse;
-//			Com_Error( ERR_DROP, "Spline path end passed (%s)", (*pSpline)->point.name );
+			//			Com_Error( ERR_DROP, "Spline path end passed (%s)", (*pSpline)->point.name );
 		}
 
 		(*pSpline) = (*pSpline)->next;
 		*deltaTime = dist / (*pSpline)->length;
 	}
 
-	while( (*deltaTime) < 0 ) {
+	while ((*deltaTime) < 0) {
 		dist = -((*pSpline)->length * (*deltaTime));
 
-		if(!(*pSpline)->prev || !(*pSpline)->prev->length) {
+		if (!(*pSpline)->prev || !(*pSpline)->prev->length) {
 			return qfalse;
-//			Com_Error( ERR_DROP, "Spline path end passed (%s)", (*pSpline)->point.name );
+			//			Com_Error( ERR_DROP, "Spline path end passed (%s)", (*pSpline)->point.name );
 		}
 
 		(*pSpline) = (*pSpline)->prev;
@@ -3261,20 +3232,20 @@ BG_RaySphereIntersection
 ================
 */
 
-qboolean BG_RaySphereIntersection( float radius, vec3_t origin, splineSegment_t* path, float *t0, float *t1 ) {
+qboolean BG_RaySphereIntersection(float radius, vec3_t origin, splineSegment_t* path, float* t0, float* t1) {
 	vec3_t v;
 	float b, c, d;
 
-	VectorSubtract( path->start, origin, v );
-	
-	b = 2 * DotProduct( v, path->v_norm );
-	c = DotProduct( v, v ) - (radius * radius);
+	VectorSubtract(path->start, origin, v);
+
+	b = 2 * DotProduct(v, path->v_norm);
+	c = DotProduct(v, v) - (radius * radius);
 
 	d = (b * b) - (4 * c);
-	if( d < 0 ) {
+	if (d < 0) {
 		return qfalse;
 	}
-	d = sqrt( d );
+	d = sqrt(d);
 
 	*t0 = (-b + d) * 0.5f;
 	*t1 = (-b - d) * 0.5f;
@@ -3282,105 +3253,115 @@ qboolean BG_RaySphereIntersection( float radius, vec3_t origin, splineSegment_t*
 	return qtrue;
 }
 
-void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float *deltaTime, vec3_t result, qboolean backwards) {
+void BG_LinearPathOrigin2(float radius, splinePath_t** pSpline, float* deltaTime, vec3_t result, qboolean backwards) {
 	qboolean first = qtrue;
 	float t = 0.f;
 	int i = floor((*deltaTime) * (MAX_SPLINE_SEGMENTS));
 	float frac;
-//	int x = 0;
-//	splinePath_t* start = *pSpline;
+	//	int x = 0;
+	//	splinePath_t* start = *pSpline;
 
-	if(i >= MAX_SPLINE_SEGMENTS) {
+	if (i >= MAX_SPLINE_SEGMENTS) {
 		i = MAX_SPLINE_SEGMENTS - 1;
 		frac = 1.f;
-	} else {
+	}
+	else {
 		frac = (((*deltaTime) * (MAX_SPLINE_SEGMENTS)) - i);
 	}
 
-	while(qtrue) {
+	while (qtrue) {
 		float t0, t1;
 
-		while(qtrue) {
-			if(BG_RaySphereIntersection( radius, result, &(*pSpline)->segments[i], &t0, &t1 )) {
+		while (qtrue) {
+			if (BG_RaySphereIntersection(radius, result, &(*pSpline)->segments[i], &t0, &t1)) {
 				qboolean found = qfalse;
-				
+
 				t0 /= (*pSpline)->segments[i].length;
 				t1 /= (*pSpline)->segments[i].length;
 
-				if(first) {
-					if(radius < 0) {
-						if(t0 < frac && (t0 >= 0.f && t0 <= 1.f)) {
+				if (first) {
+					if (radius < 0) {
+						if (t0 < frac && (t0 >= 0.f && t0 <= 1.f)) {
 							t = t0;
-							found = qtrue;
-						} else if (t1 < frac) {
-							t = t1;
 							found = qtrue;
 						}
-					} else {
-						if(t0 > frac && (t0 >= 0.f && t0 <= 1.f)) {
-							t = t0;
-							found = qtrue;
-						} else if (t1 > frac) {
+						else if (t1 < frac) {
 							t = t1;
 							found = qtrue;
 						}
 					}
-				} else {
-					if(radius < 0) {
-						if(t0 < t1 && (t0 >= 0.f && t0 <= 1.f)) {
+					else {
+						if (t0 > frac && (t0 >= 0.f && t0 <= 1.f)) {
 							t = t0;
 							found = qtrue;
-						} else {
+						}
+						else if (t1 > frac) {
 							t = t1;
 							found = qtrue;
 						}
-					} else {
-						if(t0 > t1 && (t0 >= 0.f && t0 <= 1.f)) {
+					}
+				}
+				else {
+					if (radius < 0) {
+						if (t0 < t1 && (t0 >= 0.f && t0 <= 1.f)) {
 							t = t0;
 							found = qtrue;
-						} else {
+						}
+						else {
+							t = t1;
+							found = qtrue;
+						}
+					}
+					else {
+						if (t0 > t1 && (t0 >= 0.f && t0 <= 1.f)) {
+							t = t0;
+							found = qtrue;
+						}
+						else {
 							t = t1;
 							found = qtrue;
 						}
 					}
 				}
 
-				if( found ) {
-					if(t >= 0.f && t <= 1.f) {
+				if (found) {
+					if (t >= 0.f && t <= 1.f) {
 						*deltaTime = (i / (float)(MAX_SPLINE_SEGMENTS)) + (t / (float)(MAX_SPLINE_SEGMENTS));
-						VectorMA( (*pSpline)->segments[i].start, t * (*pSpline)->segments[i].length, (*pSpline)->segments[i].v_norm, result );
+						VectorMA((*pSpline)->segments[i].start, t * (*pSpline)->segments[i].length, (*pSpline)->segments[i].v_norm, result);
 						return;
 					}
 				}
 				found = qfalse;
 			}
-			
+
 			first = qfalse;
-			if(radius < 0) {
+			if (radius < 0) {
 				i--;
-				if(i < 0) {
+				if (i < 0) {
 					i = MAX_SPLINE_SEGMENTS - 1;
 					break;
 				}
-			} else {
+			}
+			else {
 				i++;
-				if(i >= MAX_SPLINE_SEGMENTS) {
+				if (i >= MAX_SPLINE_SEGMENTS) {
 					i = 0;
 					break;
 				}
 			}
 		}
 
-		if( radius < 0 ) {
-			if(!(*pSpline)->prev) {
+		if (radius < 0) {
+			if (!(*pSpline)->prev) {
 				return;
-//				Com_Error( ERR_DROP, "End of spline reached (%s)\n", start->point.name );
+				//				Com_Error( ERR_DROP, "End of spline reached (%s)\n", start->point.name );
 			}
 			*pSpline = (*pSpline)->prev;
-		} else {
-			if(!(*pSpline)->next) {
+		}
+		else {
+			if (!(*pSpline)->next) {
 				return;
-//				Com_Error( ERR_DROP, "End of spline reached (%s)\n", start->point.name );
+				//				Com_Error( ERR_DROP, "End of spline reached (%s)\n", start->point.name );
 			}
 			*pSpline = (*pSpline)->next;
 		}
@@ -3392,18 +3373,18 @@ void BG_ComputeSegments(splinePath_t* pSpline) {
 	float granularity = 1 / ((float)(MAX_SPLINE_SEGMENTS));
 	vec3_t	vec[4];
 
-	for( i = 0; i < MAX_SPLINE_SEGMENTS; i++ ) {
-		BG_CalculateSpline_r( pSpline, vec[0], vec[1], i * granularity );
-		VectorSubtract( vec[1], vec[0], pSpline->segments[i].start );
-		VectorMA(vec[0], i * granularity, pSpline->segments[i].start, pSpline->segments[i].start );
+	for (i = 0; i < MAX_SPLINE_SEGMENTS; i++) {
+		BG_CalculateSpline_r(pSpline, vec[0], vec[1], i * granularity);
+		VectorSubtract(vec[1], vec[0], pSpline->segments[i].start);
+		VectorMA(vec[0], i * granularity, pSpline->segments[i].start, pSpline->segments[i].start);
 
-		BG_CalculateSpline_r( pSpline, vec[2], vec[3], (i + 1) * granularity );
-		VectorSubtract( vec[3], vec[2], vec[0] );
-		VectorMA(vec[2], (i + 1) * granularity, vec[0], vec[0] );
+		BG_CalculateSpline_r(pSpline, vec[2], vec[3], (i + 1) * granularity);
+		VectorSubtract(vec[3], vec[2], vec[0]);
+		VectorMA(vec[2], (i + 1) * granularity, vec[0], vec[0]);
 
-		VectorSubtract( vec[0], pSpline->segments[i].start, pSpline->segments[i].v_norm );
-		pSpline->segments[i].length = VectorLength( pSpline->segments[i].v_norm );
-		VectorNormalize( pSpline->segments[i].v_norm );
+		VectorSubtract(vec[0], pSpline->segments[i].start, pSpline->segments[i].v_norm);
+		pSpline->segments[i].length = VectorLength(pSpline->segments[i].v_norm);
+		VectorNormalize(pSpline->segments[i].v_norm);
 	}
 }
 
@@ -3413,7 +3394,7 @@ BG_EvaluateTrajectory
 
 ================
 */
-void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result, qboolean isAngle, int splinePath ) {
+void BG_EvaluateTrajectory(const trajectory_t* tr, int atTime, vec3_t result, qboolean isAngle, int splinePath) {
 	float		deltaTime;
 	float		phase;
 	vec3_t		v;
@@ -3423,240 +3404,253 @@ void BG_EvaluateTrajectory( const trajectory_t *tr, int atTime, vec3_t result, q
 	qboolean backwards = qfalse;
 	float deltaTime2;
 
-	switch( tr->trType ) {
+	switch (tr->trType) {
 	case TR_STATIONARY:
 	case TR_INTERPOLATE:
-	case TR_GRAVITY_PAUSED:	//----(SA)	
-		VectorCopy( tr->trBase, result );
+	case TR_GRAVITY_PAUSED:	//----(SA)
+		VectorCopy(tr->trBase, result);
 		break;
 	case TR_LINEAR:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, result);
 		break;
 	case TR_SINE:
-		deltaTime = ( atTime - tr->trTime ) / (float) tr->trDuration;
-		phase = sin( deltaTime * M_PI * 2 );
-		VectorMA( tr->trBase, phase, tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) / (float)tr->trDuration;
+		phase = sin(deltaTime * M_PI * 2);
+		VectorMA(tr->trBase, phase, tr->trDelta, result);
 		break;
-//----(SA)	removed
+		//----(SA)	removed
 	case TR_LINEAR_STOP:
-		if ( atTime > tr->trTime + tr->trDuration ) {
+		if (atTime > tr->trTime + tr->trDuration) {
 			atTime = tr->trTime + tr->trDuration;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		if ( deltaTime < 0 ) {
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		if (deltaTime < 0) {
 			deltaTime = 0;
 		}
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, result);
 		break;
 	case TR_GRAVITY:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, result);
 		result[2] -= 0.5 * DEFAULT_GRAVITY * deltaTime * deltaTime;		// FIXME: local gravity...
 		break;
-	// Ridah
+		// Ridah
 	case TR_GRAVITY_LOW:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, result);
 		result[2] -= 0.5 * (DEFAULT_GRAVITY * 0.3) * deltaTime * deltaTime;		// FIXME: local gravity...
 		break;
-	// done.
-//----(SA)	
+		// done.
+	//----(SA)
 	case TR_GRAVITY_FLOAT:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, result);
 		result[2] -= 0.5 * (DEFAULT_GRAVITY * 0.2) * deltaTime;
 		break;
-//----(SA)	end
-	// RF, acceleration
+		//----(SA)	end
+			// RF, acceleration
 	case TR_ACCELERATE:		// trDelta is the ultimate speed
-		if ( atTime > tr->trTime + tr->trDuration ) {
+		if (atTime > tr->trTime + tr->trDuration) {
 			atTime = tr->trTime + tr->trDuration;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
 		// phase is the acceleration constant
-		phase = VectorLength( tr->trDelta ) / (tr->trDuration*0.001);
+		phase = VectorLength(tr->trDelta) / (tr->trDuration * 0.001);
 		// trDelta at least gives us the acceleration direction
-		VectorNormalize2( tr->trDelta, result );
+		VectorNormalize2(tr->trDelta, result);
 		// get distance travelled at current time
-		VectorMA( tr->trBase, phase * 0.5 * deltaTime * deltaTime, result, result );
+		VectorMA(tr->trBase, phase * 0.5 * deltaTime * deltaTime, result, result);
 		break;
 	case TR_DECCELERATE:	// trDelta is the starting speed
-		if ( atTime > tr->trTime + tr->trDuration ) {
+		if (atTime > tr->trTime + tr->trDuration) {
 			atTime = tr->trTime + tr->trDuration;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
 		// phase is the breaking constant
-		phase = VectorLength( tr->trDelta ) / (tr->trDuration*0.001);
+		phase = VectorLength(tr->trDelta) / (tr->trDuration * 0.001);
 		// trDelta at least gives us the acceleration direction
-		VectorNormalize2( tr->trDelta, result );
+		VectorNormalize2(tr->trDelta, result);
 		// get distance travelled at current time (without breaking)
-		VectorMA( tr->trBase, deltaTime, tr->trDelta, v );
+		VectorMA(tr->trBase, deltaTime, tr->trDelta, v);
 		// subtract breaking force
-		VectorMA( v, -phase * 0.5 * deltaTime * deltaTime, result, result );
+		VectorMA(v, -phase * 0.5 * deltaTime * deltaTime, result, result);
 		break;
 	case TR_SPLINE:
-		if(!(pSpline = BG_GetSplineData( splinePath, &backwards ))) {
+		if (!(pSpline = BG_GetSplineData(splinePath, &backwards))) {
 			return;
 		}
 
 		deltaTime = tr->trDuration ? (atTime - tr->trTime) / ((float)tr->trDuration) : 0;
 
-		if(deltaTime < 0.f) {
+		if (deltaTime < 0.f) {
 			deltaTime = 0.f;
-		} else if(deltaTime > 1.f) {
+		}
+		else if (deltaTime > 1.f) {
 			deltaTime = 1.f;
 		}
 
-		if(backwards) {
+		if (backwards) {
 			deltaTime = 1 - deltaTime;
 		}
 
-/*		if(pSpline->isStart) {
-			deltaTime = 1 - sin((1 - deltaTime) * M_PI * 0.5f);
-		} else if(pSpline->isEnd) {
-			deltaTime = sin(deltaTime * M_PI * 0.5f);
-		}*/
+		/*		if(pSpline->isStart) {
+					deltaTime = 1 - sin((1 - deltaTime) * M_PI * 0.5f);
+				} else if(pSpline->isEnd) {
+					deltaTime = sin(deltaTime * M_PI * 0.5f);
+				}*/
 
 		deltaTime2 = deltaTime;
 
-		BG_CalculateSpline_r( pSpline, vec[0], vec[1], deltaTime );
+		BG_CalculateSpline_r(pSpline, vec[0], vec[1], deltaTime);
 
-		if(isAngle) {
+		if (isAngle) {
 			qboolean dampin = qfalse;
 			qboolean dampout = qfalse;
 			float base1;
 
-			if(tr->trBase[0]) {
-//				int pos = 0;
+			if (tr->trBase[0]) {
+				//				int pos = 0;
 				vec3_t result2;
 				splinePath_t* pSp2 = pSpline;
 
 				deltaTime2 += tr->trBase[0] / pSpline->length;
 
-				if(BG_TraverseSpline( &deltaTime2, &pSp2 )) {
+				if (BG_TraverseSpline(&deltaTime2, &pSp2)) {
+					VectorSubtract(vec[1], vec[0], result);
+					VectorMA(vec[0], deltaTime, result, result);
 
-					VectorSubtract( vec[1], vec[0], result );
-					VectorMA(vec[0], deltaTime, result, result);	
+					BG_CalculateSpline_r(pSp2, vec[0], vec[1], deltaTime2);
 
-					BG_CalculateSpline_r( pSp2, vec[0], vec[1], deltaTime2 );
-
-					VectorSubtract( vec[1], vec[0], result2 );
+					VectorSubtract(vec[1], vec[0], result2);
 					VectorMA(vec[0], deltaTime2, result2, result2);
 
-					if(	tr->trBase[0] < 0 ) {
-						VectorSubtract( result, result2, result );
-					} else {
-						VectorSubtract( result2, result, result );
+					if (tr->trBase[0] < 0) {
+						VectorSubtract(result, result2, result);
 					}
-				} else {
-					VectorSubtract( vec[1], vec[0], result );
+					else {
+						VectorSubtract(result2, result, result);
+					}
 				}
-			} else {
-				VectorSubtract( vec[1], vec[0], result );
+				else {
+					VectorSubtract(vec[1], vec[0], result);
+				}
+			}
+			else {
+				VectorSubtract(vec[1], vec[0], result);
 			}
 
-			vectoangles( result, result );
+			vectoangles(result, result);
 
 			base1 = tr->trBase[1];
-			if(base1 >= 10000 || base1 < -10000) {
+			if (base1 >= 10000 || base1 < -10000) {
 				dampin = qtrue;
-				if(base1 < 0) {
+				if (base1 < 0) {
 					base1 += 10000;
-				} else {
+				}
+				else {
 					base1 -= 10000;
 				}
 			}
 
-			if(base1 >= 1000 || base1 < -1000) {
+			if (base1 >= 1000 || base1 < -1000) {
 				dampout = qtrue;
-				if(base1 < 0) {
+				if (base1 < 0) {
 					base1 += 1000;
-				} else {
+				}
+				else {
 					base1 -= 1000;
 				}
 			}
 
-			if(dampin && dampout) {
+			if (dampin && dampout) {
 				result[ROLL] = base1 + ((sin(((deltaTime * 2) - 1) * M_PI * 0.5f) + 1) * 0.5f * tr->trBase[2]);
-			} else if(dampin) {
+			}
+			else if (dampin) {
 				result[ROLL] = base1 + (sin(deltaTime * M_PI * 0.5f) * tr->trBase[2]);
-			} else if(dampout) {
+			}
+			else if (dampout) {
 				result[ROLL] = base1 + ((1 - sin((1 - deltaTime) * M_PI * 0.5f)) * tr->trBase[2]);
-			} else {
+			}
+			else {
 				result[ROLL] = base1 + (deltaTime * tr->trBase[2]);
 			}
-		} else {
-			VectorSubtract( vec[1], vec[0], result );
-			VectorMA(vec[0], deltaTime, result, result);	
+		}
+		else {
+			VectorSubtract(vec[1], vec[0], result);
+			VectorMA(vec[0], deltaTime, result, result);
 		}
 
 		break;
 	case TR_LINEAR_PATH:
-		if(!(pSpline = BG_GetSplineData( splinePath, &backwards ))) {
+		if (!(pSpline = BG_GetSplineData(splinePath, &backwards))) {
 			return;
 		}
 
 		deltaTime = tr->trDuration ? (atTime - tr->trTime) / ((float)tr->trDuration) : 0;
 
-		if(deltaTime < 0.f) {
+		if (deltaTime < 0.f) {
 			deltaTime = 0.f;
-		} else if(deltaTime > 1.f) {
+		}
+		else if (deltaTime > 1.f) {
 			deltaTime = 1.f;
 		}
 
-		if(backwards) {
+		if (backwards) {
 			deltaTime = 1 - deltaTime;
 		}
 
-		if(isAngle) {
+		if (isAngle) {
 			int pos = floor(deltaTime * (MAX_SPLINE_SEGMENTS));
 			float frac;
 
-			if(pos >= MAX_SPLINE_SEGMENTS) {
+			if (pos >= MAX_SPLINE_SEGMENTS) {
 				pos = MAX_SPLINE_SEGMENTS - 1;
 				frac = pSpline->segments[pos].length;
-			} else {
+			}
+			else {
 				frac = ((deltaTime * (MAX_SPLINE_SEGMENTS)) - pos) * pSpline->segments[pos].length;
 			}
 
-			if(tr->trBase[0]) {
-				VectorMA( pSpline->segments[pos].start, frac, pSpline->segments[pos].v_norm, result );
-				VectorCopy( result, v );
+			if (tr->trBase[0]) {
+				VectorMA(pSpline->segments[pos].start, frac, pSpline->segments[pos].v_norm, result);
+				VectorCopy(result, v);
 
-				BG_LinearPathOrigin2( tr->trBase[0], &pSpline, &deltaTime, v, backwards );
-				if(	tr->trBase[0] < 0 ) {
-					VectorSubtract( v, result, result );
-				} else {
-					VectorSubtract( result, v, result );
+				BG_LinearPathOrigin2(tr->trBase[0], &pSpline, &deltaTime, v, backwards);
+				if (tr->trBase[0] < 0) {
+					VectorSubtract(v, result, result);
+				}
+				else {
+					VectorSubtract(result, v, result);
 				}
 
-				vectoangles( result, result );
-			} else {
-				vectoangles( pSpline->segments[pos].v_norm, result );
+				vectoangles(result, result);
 			}
-
-		} else {
+			else {
+				vectoangles(pSpline->segments[pos].v_norm, result);
+			}
+		}
+		else {
 			int pos = floor(deltaTime * (MAX_SPLINE_SEGMENTS));
 			float frac;
 
-			if(pos >= MAX_SPLINE_SEGMENTS) {
+			if (pos >= MAX_SPLINE_SEGMENTS) {
 				pos = MAX_SPLINE_SEGMENTS - 1;
 				frac = pSpline->segments[pos].length;
-			} else {
+			}
+			else {
 				frac = ((deltaTime * (MAX_SPLINE_SEGMENTS)) - pos) * pSpline->segments[pos].length;
 			}
 
-			VectorMA( pSpline->segments[pos].start, frac, pSpline->segments[pos].v_norm, result );
+			VectorMA(pSpline->segments[pos].start, frac, pSpline->segments[pos].v_norm, result);
 		}
 
 		break;
 	default:
-		Com_Error( ERR_DROP, "BG_EvaluateTrajectory: unknown trType: %i", tr->trTime );
+		Com_Error(ERR_DROP, "BG_EvaluateTrajectory: unknown trType: %i", tr->trTime);
 		break;
 	}
 }
-
 
 /*
 ================
@@ -3665,74 +3659,74 @@ BG_EvaluateTrajectoryDelta
 For determining velocity at a given time
 ================
 */
-void BG_EvaluateTrajectoryDelta( const trajectory_t *tr, int atTime, vec3_t result, qboolean isAngle, int splineData ) {
+void BG_EvaluateTrajectoryDelta(const trajectory_t* tr, int atTime, vec3_t result, qboolean isAngle, int splineData) {
 	float	deltaTime;
 	float	phase;
 
-	switch( tr->trType ) {
+	switch (tr->trType) {
 	case TR_STATIONARY:
 	case TR_INTERPOLATE:
-		VectorClear( result );
+		VectorClear(result);
 		break;
 	case TR_LINEAR:
-		VectorCopy( tr->trDelta, result );
+		VectorCopy(tr->trDelta, result);
 		break;
 	case TR_SINE:
-		deltaTime = ( atTime - tr->trTime ) / (float) tr->trDuration;
-		phase = cos( deltaTime * M_PI * 2 );	// derivative of sin = cos
+		deltaTime = (atTime - tr->trTime) / (float)tr->trDuration;
+		phase = cos(deltaTime * M_PI * 2);	// derivative of sin = cos
 		phase *= 0.5;
-		VectorScale( tr->trDelta, phase, result );
+		VectorScale(tr->trDelta, phase, result);
 		break;
-//----(SA)	removed
+		//----(SA)	removed
 	case TR_LINEAR_STOP:
-		if ( atTime > tr->trTime + tr->trDuration ) {
-			VectorClear( result );
+		if (atTime > tr->trTime + tr->trDuration) {
+			VectorClear(result);
 			return;
 		}
-		VectorCopy( tr->trDelta, result );
+		VectorCopy(tr->trDelta, result);
 		break;
 	case TR_GRAVITY:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorCopy( tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorCopy(tr->trDelta, result);
 		result[2] -= DEFAULT_GRAVITY * deltaTime;		// FIXME: local gravity...
 		break;
-	// Ridah
+		// Ridah
 	case TR_GRAVITY_LOW:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorCopy( tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorCopy(tr->trDelta, result);
 		result[2] -= (DEFAULT_GRAVITY * 0.3) * deltaTime;		// FIXME: local gravity...
 		break;
-	// done.
-//----(SA)	
+		// done.
+	//----(SA)
 	case TR_GRAVITY_FLOAT:
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorCopy( tr->trDelta, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorCopy(tr->trDelta, result);
 		result[2] -= (DEFAULT_GRAVITY * 0.2) * deltaTime;
 		break;
-//----(SA)	end
-	// RF, acceleration
+		//----(SA)	end
+			// RF, acceleration
 	case TR_ACCELERATE:	// trDelta is eventual speed
-		if ( atTime > tr->trTime + tr->trDuration ) {
-			VectorClear( result );
+		if (atTime > tr->trTime + tr->trDuration) {
+			VectorClear(result);
 			return;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorScale( tr->trDelta, deltaTime * deltaTime, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorScale(tr->trDelta, deltaTime * deltaTime, result);
 		break;
 	case TR_DECCELERATE:	// trDelta is breaking force
-		if ( atTime > tr->trTime + tr->trDuration ) {
-			VectorClear( result );
+		if (atTime > tr->trTime + tr->trDuration) {
+			VectorClear(result);
 			return;
 		}
-		deltaTime = ( atTime - tr->trTime ) * 0.001;	// milliseconds to seconds
-		VectorScale( tr->trDelta, deltaTime, result );
+		deltaTime = (atTime - tr->trTime) * 0.001;	// milliseconds to seconds
+		VectorScale(tr->trDelta, deltaTime, result);
 		break;
 	case TR_SPLINE:
 	case TR_LINEAR_PATH:
-		VectorClear( result );
+		VectorClear(result);
 		break;
 	default:
-		Com_Error( ERR_DROP, "BG_EvaluateTrajectoryDelta: unknown trType: %i", tr->trTime );
+		Com_Error(ERR_DROP, "BG_EvaluateTrajectoryDelta: unknown trType: %i", tr->trTime);
 		break;
 	}
 }
@@ -3747,51 +3741,51 @@ BG_GetMarkDir
   dir is the direction of the projectile or trace that has resulted in a surface being hit
 ============
 */
-void BG_GetMarkDir( const vec3_t dir, const vec3_t normal, vec3_t out ) {
+void BG_GetMarkDir(const vec3_t dir, const vec3_t normal, vec3_t out) {
 	vec3_t	ndir, lnormal;
 	float	minDot = 0.3;
 	int x = 0;
 
-	if( dir[0] < 0.001 && dir[1] < 0.001 ) {
-		VectorCopy( dir, out );
+	if (dir[0] < 0.001 && dir[1] < 0.001) {
+		VectorCopy(dir, out);
 		return;
 	}
 
-	if( VectorLengthSquared( normal ) < SQR(1.f) ) {	// this is needed to get rid of (0,0,0) normals (happens with entities?)
-		VectorSet( lnormal, 0.f, 0.f, 1.f );
-	} else {
+	if (VectorLengthSquared(normal) < SQR(1.f)) {	// this is needed to get rid of (0,0,0) normals (happens with entities?)
+		VectorSet(lnormal, 0.f, 0.f, 1.f);
+	}
+	else {
 		//VectorCopy( normal, lnormal );
 		//VectorNormalizeFast( lnormal );
-		VectorNormalize2( normal, lnormal );
+		VectorNormalize2(normal, lnormal);
 	}
 
-	VectorNegate( dir, ndir );
-	VectorNormalize( ndir );
-	if( normal[2] > .8f ) {
+	VectorNegate(dir, ndir);
+	VectorNormalize(ndir);
+	if (normal[2] > .8f) {
 		minDot = .7f;
 	}
 
 	// make sure it makrs the impact surface
-	while( DotProduct( ndir, lnormal ) < minDot && x < 10 ) {
-		VectorMA( ndir, .5, lnormal, ndir );
-		VectorNormalize( ndir );
+	while (DotProduct(ndir, lnormal) < minDot && x < 10) {
+		VectorMA(ndir, .5, lnormal, ndir);
+		VectorNormalize(ndir);
 
 		x++;
 	}
 
 #ifdef GAMEDLL
-	if( x >= 10 ) {
-		if( g_developer.integer ) {
-			Com_Printf( "BG_GetMarkDir loops: %i\n", x );
+	if (x >= 10) {
+		if (g_developer.integer) {
+			Com_Printf("BG_GetMarkDir loops: %i\n", x);
 		}
 	}
 #endif // GAMEDLL
 
-	VectorCopy( ndir, out );
+	VectorCopy(ndir, out);
 }
 
-
-char *eventnames[] = {
+char* eventnames[] = {
 	"EV_NONE",
 	"EV_FOOTSTEP",
 	"EV_FOOTSTEP_METAL",
@@ -3933,15 +3927,14 @@ Handles the sequence numbers
 ===============
 */
 
-void	trap_Cvar_VariableStringBuffer( const char *var_name, char *buffer, int bufsize );
+void	trap_Cvar_VariableStringBuffer(const char* var_name, char* buffer, int bufsize);
 
-void BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerState_t *ps ) {
-
+void BG_AddPredictableEventToPlayerstate(int newEvent, int eventParm, playerState_t* ps) {
 #ifdef _DEBUG
 	{
 		char buf[256];
 		trap_Cvar_VariableStringBuffer("showevents", buf, sizeof(buf));
-		if ( atof(buf) != 0 ) {
+		if (atof(buf) != 0) {
 #ifdef QAGAME
 			Com_Printf(" game event svt %5d -> %5d: num = %20s parm %d\n", ps->pmove_framecount/*ps->commandTime*/, ps->eventSequence, eventnames[newEvent], eventParm);
 #else
@@ -3950,8 +3943,8 @@ void BG_AddPredictableEventToPlayerstate( int newEvent, int eventParm, playerSta
 		}
 	}
 #endif
-	ps->events[ps->eventSequence & (MAX_EVENTS-1)] = newEvent;
-	ps->eventParms[ps->eventSequence & (MAX_EVENTS-1)] = eventParm;
+	ps->events[ps->eventSequence & (MAX_EVENTS - 1)] = newEvent;
+	ps->eventParms[ps->eventSequence & (MAX_EVENTS - 1)] = eventParm;
 	ps->eventSequence++;
 }
 
@@ -3982,29 +3975,31 @@ This is done after each set of usercmd_t on the server,
 and after local prediction on the client
 ========================
 */
-void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean snap ) {
+void BG_PlayerStateToEntityState(playerState_t* ps, entityState_t* s, qboolean snap) {
 	int		i;
 
-	if(ps->pm_type == PM_INTERMISSION || ps->pm_type == PM_SPECTATOR) {// || ps->pm_flags & PMF_LIMBO ) { // JPW NERVE limbo
+	if (ps->pm_type == PM_INTERMISSION || ps->pm_type == PM_SPECTATOR) {// || ps->pm_flags & PMF_LIMBO ) { // JPW NERVE limbo
 		s->eType = ET_INVISIBLE;
-	} else if ( ps->stats[STAT_HEALTH] <= GIB_HEALTH ) {
+	}
+	else if (ps->stats[STAT_HEALTH] <= GIB_HEALTH) {
 		s->eType = ET_INVISIBLE;
-	} else {
+	}
+	else {
 		s->eType = ET_PLAYER;
 	}
 
 	s->number = ps->clientNum;
 
 	s->pos.trType = TR_INTERPOLATE;
-	VectorCopy( ps->origin, s->pos.trBase );
-	if ( snap ) {
-		SnapVector( s->pos.trBase );
+	VectorCopy(ps->origin, s->pos.trBase);
+	if (snap) {
+		SnapVector(s->pos.trBase);
 	}
 
 	s->apos.trType = TR_INTERPOLATE;
-	VectorCopy( ps->viewangles, s->apos.trBase );
-	if ( snap ) {
-		SnapVector( s->apos.trBase );
+	VectorCopy(ps->viewangles, s->apos.trBase);
+	if (snap) {
+		SnapVector(s->apos.trBase);
 	}
 
 	if (ps->movementDir > 128)
@@ -4012,50 +4007,53 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 	else
 		s->angles2[YAW] = ps->movementDir;
 
-	s->legsAnim		= ps->legsAnim;
-	s->torsoAnim	= ps->torsoAnim;
-	s->clientNum	= ps->clientNum;	// ET_PLAYER looks here instead of at number
-										// so corpses can also reference the proper config
-	// Ridah, let clients know if this person is using a mounted weapon
-	// so they don't show any client muzzle flashes
+	s->legsAnim = ps->legsAnim;
+	s->torsoAnim = ps->torsoAnim;
+	s->clientNum = ps->clientNum;	// ET_PLAYER looks here instead of at number
+	// so corpses can also reference the proper config
+// Ridah, let clients know if this person is using a mounted weapon
+// so they don't show any client muzzle flashes
 
-	if( ps->eFlags & EF_MOUNTEDTANK ) {
+	if (ps->eFlags & EF_MOUNTEDTANK) {
 		ps->eFlags &= ~EF_MG42_ACTIVE;
 		ps->eFlags &= ~EF_AAGUN_ACTIVE;
-	} else {
-		SETUP_MOUNTEDGUN_STATUS( ps );
+	}
+	else {
+		SETUP_MOUNTEDGUN_STATUS(ps);
 	}
 
 	s->eFlags = ps->eFlags;
 
-	if ( ps->stats[STAT_HEALTH] <= 0 ) {
+	if (ps->stats[STAT_HEALTH] <= 0) {
 		s->eFlags |= EF_DEAD;
-	} else {
+	}
+	else {
 		s->eFlags &= ~EF_DEAD;
 	}
 
-// from MP
-	if ( ps->externalEvent ) {
+	// from MP
+	if (ps->externalEvent) {
 		s->event = ps->externalEvent;
 		s->eventParm = ps->externalEventParm;
-	} else if ( ps->entityEventSequence < ps->eventSequence ) {
+	}
+	else if (ps->entityEventSequence < ps->eventSequence) {
 		int		seq;
 
-		if ( ps->entityEventSequence < ps->eventSequence - MAX_EVENTS) {
+		if (ps->entityEventSequence < ps->eventSequence - MAX_EVENTS) {
 			ps->entityEventSequence = ps->eventSequence - MAX_EVENTS;
 		}
-		seq = ps->entityEventSequence & (MAX_EVENTS-1);
-		s->event = ps->events[ seq ] | ( ( ps->entityEventSequence & 3 ) << 8 );
-		s->eventParm = ps->eventParms[ seq ];
+		seq = ps->entityEventSequence & (MAX_EVENTS - 1);
+		s->event = ps->events[seq] | ((ps->entityEventSequence & 3) << 8);
+		s->eventParm = ps->eventParms[seq];
 		ps->entityEventSequence++;
 	}
-// end
-	// Ridah, now using a circular list of events for all entities
-	// add any new events that have been added to the playerState_t
-	// (possibly overwriting entityState_t events)
+	// end
+		// Ridah, now using a circular list of events for all entities
+		// add any new events that have been added to the playerState_t
+		// (possibly overwriting entityState_t events)
 	for (i = ps->oldEventSequence; i != ps->eventSequence; i++) {
-		s->events[s->eventSequence & (MAX_EVENTS-1)] = ps->events[i & (MAX_EVENTS-1)];
-		s->eventParms[s->eventSequence & (MAX_EVENTS-1)] = ps->eventParms[i & (MAX_EVENTS-1)];
+		s->events[s->eventSequence & (MAX_EVENTS - 1)] = ps->events[i & (MAX_EVENTS - 1)];
+		s->eventParms[s->eventSequence & (MAX_EVENTS - 1)] = ps->eventParms[i & (MAX_EVENTS - 1)];
 		s->eventSequence++;
 	}
 	ps->oldEventSequence = ps->eventSequence;
@@ -4064,14 +4062,14 @@ void BG_PlayerStateToEntityState( playerState_t *ps, entityState_t *s, qboolean 
 	s->groundEntityNum = ps->groundEntityNum;
 
 	s->powerups = 0;
-	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
-		if ( ps->powerups[ i ] ) {
+	for (i = 0; i < MAX_POWERUPS; i++) {
+		if (ps->powerups[i]) {
 			s->powerups |= 1 << i;
 		}
 	}
 
 	s->nextWeapon = ps->nextWeapon;	// Ridah
-//	s->loopSound = ps->loopSound;
+	//	s->loopSound = ps->loopSound;
 	s->teamNum = ps->teamNum;
 	s->aiState = ps->aiState;		// xkan, 1/10/2003
 }
@@ -4084,69 +4082,74 @@ This is done after each set of usercmd_t on the server,
 and after local prediction on the client
 ========================
 */
-void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s, int time, qboolean snap ) {
+void BG_PlayerStateToEntityStateExtraPolate(playerState_t* ps, entityState_t* s, int time, qboolean snap) {
 	int		i;
 
-	if(ps->pm_type == PM_INTERMISSION || ps->pm_type == PM_SPECTATOR) {// || ps->pm_flags & PMF_LIMBO ) { // JPW NERVE limbo
+	if (ps->pm_type == PM_INTERMISSION || ps->pm_type == PM_SPECTATOR) {// || ps->pm_flags & PMF_LIMBO ) { // JPW NERVE limbo
 		s->eType = ET_INVISIBLE;
-	} else if ( ps->stats[STAT_HEALTH] <= GIB_HEALTH ) {
+	}
+	else if (ps->stats[STAT_HEALTH] <= GIB_HEALTH) {
 		s->eType = ET_INVISIBLE;
-	} else {
+	}
+	else {
 		s->eType = ET_PLAYER;
 	}
 
 	s->number = ps->clientNum;
 
 	s->pos.trType = TR_LINEAR_STOP;
-	VectorCopy( ps->origin, s->pos.trBase );
-	if ( snap ) {
-		SnapVector( s->pos.trBase );
+	VectorCopy(ps->origin, s->pos.trBase);
+	if (snap) {
+		SnapVector(s->pos.trBase);
 	}
 	// set the trDelta for flag direction and linear prediction
-	VectorCopy( ps->velocity, s->pos.trDelta );
+	VectorCopy(ps->velocity, s->pos.trDelta);
 	// set the time for linear prediction
 	s->pos.trTime = time;
 	// set maximum extra polation time
 	s->pos.trDuration = 50; // 1000 / sv_fps (default = 20)
 
 	s->apos.trType = TR_INTERPOLATE;
-	VectorCopy( ps->viewangles, s->apos.trBase );
-	if ( snap ) {
-		SnapVector( s->apos.trBase );
+	VectorCopy(ps->viewangles, s->apos.trBase);
+	if (snap) {
+		SnapVector(s->apos.trBase);
 	}
 
 	s->angles2[YAW] = ps->movementDir;
 	s->legsAnim = ps->legsAnim;
 	s->torsoAnim = ps->torsoAnim;
 	s->clientNum = ps->clientNum;		// ET_PLAYER looks here instead of at number
-										// so corpses can also reference the proper config
+	// so corpses can also reference the proper config
 
-	if( ps->eFlags & EF_MOUNTEDTANK ) {
+	if (ps->eFlags & EF_MOUNTEDTANK) {
 		ps->eFlags &= ~EF_MG42_ACTIVE;
 		ps->eFlags &= ~EF_AAGUN_ACTIVE;
-	} else {
-		SETUP_MOUNTEDGUN_STATUS( ps );
+	}
+	else {
+		SETUP_MOUNTEDGUN_STATUS(ps);
 	}
 
 	s->eFlags = ps->eFlags;
-	if ( ps->stats[STAT_HEALTH] <= 0 ) {
+	if (ps->stats[STAT_HEALTH] <= 0) {
 		s->eFlags |= EF_DEAD;
-	} else {
+	}
+	else {
 		s->eFlags &= ~EF_DEAD;
 	}
 
-	if ( ps->externalEvent ) {
+	if (ps->externalEvent) {
 		s->event = ps->externalEvent;
 		s->eventParm = ps->externalEventParm;
-	} else if ( ps->entityEventSequence < ps->eventSequence ) {
+	}
+	else if (ps->entityEventSequence < ps->eventSequence) {
 		int		seq;
 
-		if ( ps->entityEventSequence < ps->eventSequence - MAX_EVENTS) {
+		if (ps->entityEventSequence < ps->eventSequence - MAX_EVENTS) {
 			ps->entityEventSequence = ps->eventSequence - MAX_EVENTS;
 		}
-		seq = ps->entityEventSequence & (MAX_EVENTS-1);
-		s->event = ps->events[ seq ] | ( ( ps->entityEventSequence & 3 ) << 8 );
-		s->eventParm = ps->eventParms[ seq ];
+		seq = ps->entityEventSequence & (MAX_EVENTS - 1);
+		s->event = ps->events[seq] | ((ps->entityEventSequence & 3) << 8);
+		s->eventParm = ps->eventParms[seq];
 		ps->entityEventSequence++;
 	}
 
@@ -4154,8 +4157,8 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 	// add any new events that have been added to the playerState_t
 	// (possibly overwriting entityState_t events)
 	for (i = ps->oldEventSequence; i != ps->eventSequence; i++) {
-		s->events[s->eventSequence & (MAX_EVENTS-1)] = ps->events[i & (MAX_EVENTS-1)];
-		s->eventParms[s->eventSequence & (MAX_EVENTS-1)] = ps->eventParms[i & (MAX_EVENTS-1)];
+		s->events[s->eventSequence & (MAX_EVENTS - 1)] = ps->events[i & (MAX_EVENTS - 1)];
+		s->eventParms[s->eventSequence & (MAX_EVENTS - 1)] = ps->eventParms[i & (MAX_EVENTS - 1)];
 		s->eventSequence++;
 	}
 	ps->oldEventSequence = ps->eventSequence;
@@ -4164,8 +4167,8 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 	s->groundEntityNum = ps->groundEntityNum;
 
 	s->powerups = 0;
-	for ( i = 0 ; i < MAX_POWERUPS ; i++ ) {
-		if ( ps->powerups[ i ] ) {
+	for (i = 0; i < MAX_POWERUPS; i++) {
+		if (ps->powerups[i]) {
 			s->powerups |= 1 << i;
 		}
 	}
@@ -4175,49 +4178,49 @@ void BG_PlayerStateToEntityStateExtraPolate( playerState_t *ps, entityState_t *s
 	s->aiState = ps->aiState;		// xkan, 1/10/2003
 }
 
-// Gordon: some weapons are duplicated for code puposes.... just want to treat them as a single 
-weapon_t BG_DuplicateWeapon( weapon_t weap ) {
-	switch( weap ) {
-		case WP_M7:		return WP_GPG40;
-		case WP_GARAND_SCOPE:		return WP_GARAND;
-		case WP_K43_SCOPE:			return WP_K43;
-		case WP_GRENADE_PINEAPPLE:	return WP_GRENADE_LAUNCHER;
-		default:					return weap;
+// Gordon: some weapons are duplicated for code puposes.... just want to treat them as a single
+weapon_t BG_DuplicateWeapon(weapon_t weap) {
+	switch (weap) {
+	case WP_M7:		return WP_GPG40;
+	case WP_GARAND_SCOPE:		return WP_GARAND;
+	case WP_K43_SCOPE:			return WP_K43;
+	case WP_GRENADE_PINEAPPLE:	return WP_GRENADE_LAUNCHER;
+	default:					return weap;
 	}
 }
 
-gitem_t* BG_ValidStatWeapon( weapon_t weap ) {
+gitem_t* BG_ValidStatWeapon(weapon_t weap) {
 	weapon_t weap2;
 
-	switch(weap) {
-		case WP_MEDKIT: 
-		case WP_PLIERS:
-		case WP_SMOKETRAIL:
-		case WP_MEDIC_SYRINGE:
-		case WP_SMOKE_BOMB:
-		case WP_AMMO:
-			return NULL;
-		default:
-			break;
+	switch (weap) {
+	case WP_MEDKIT:
+	case WP_PLIERS:
+	case WP_SMOKETRAIL:
+	case WP_MEDIC_SYRINGE:
+	case WP_SMOKE_BOMB:
+	case WP_AMMO:
+		return NULL;
+	default:
+		break;
 	}
 
-	if(!BG_WeaponInWolfMP(weap)) {
+	if (!BG_WeaponInWolfMP(weap)) {
 		return NULL;
 	}
 
-	weap2 = BG_DuplicateWeapon( weap );
-	if( weap != weap2 ) {
+	weap2 = BG_DuplicateWeapon(weap);
+	if (weap != weap2) {
 		return NULL;
 	}
 
-	return BG_FindItemForWeapon( weap );
+	return BG_FindItemForWeapon(weap);
 }
 
-weapon_t BG_WeaponForMOD( int MOD ) {
+weapon_t BG_WeaponForMOD(int MOD) {
 	weapon_t i;
 
-	for(i = 0; i < WP_NUM_WEAPONS; i++) {
-		if(GetAmmoTableData(i)->mod == MOD) {
+	for (i = 0; i < WP_NUM_WEAPONS; i++) {
+		if (GetAmmoTableData(i)->mod == MOD) {
 			return i;
 		}
 	}
@@ -4281,9 +4284,6 @@ const char* rankNames_Allies[NUM_EXPERIENCE_LEVELS] = {
 	"General",
 };
 
-
-
-
 const char* miniRankNames_Axis[NUM_EXPERIENCE_LEVELS] = {
 	"Stz",
 	"Otz",
@@ -4317,12 +4317,12 @@ const char* miniRankNames_Allies[NUM_EXPERIENCE_LEVELS] = {
 BG_Find_PathCorner
 =============
 */
-pathCorner_t *BG_Find_PathCorner (const char *match)
+pathCorner_t* BG_Find_PathCorner(const char* match)
 {
 	int i;
 
-	for (i = 0 ; i < numPathCorners; i++) {
-		if (!Q_stricmp (pathCorners[i].name, match))
+	for (i = 0; i < numPathCorners; i++) {
+		if (!Q_stricmp(pathCorners[i].name, match))
 			return &pathCorners[i];
 	}
 
@@ -4335,12 +4335,12 @@ BG_AddPathCorner
 =============
 */
 void BG_AddPathCorner(const char* name, vec3_t origin) {
-	if(numPathCorners >= MAX_PATH_CORNERS ) {
-		Com_Error( ERR_DROP, "MAX PATH CORNERS (%i) hit", MAX_PATH_CORNERS );
+	if (numPathCorners >= MAX_PATH_CORNERS) {
+		Com_Error(ERR_DROP, "MAX PATH CORNERS (%i) hit", MAX_PATH_CORNERS);
 	}
 
-	VectorCopy( origin, pathCorners[numPathCorners].origin );
-	Q_strncpyz( pathCorners[numPathCorners].name, name, 64 );
+	VectorCopy(origin, pathCorners[numPathCorners].origin);
+	Q_strncpyz(pathCorners[numPathCorners].name, name, 64);
 	numPathCorners++;
 }
 
@@ -4349,11 +4349,11 @@ void BG_AddPathCorner(const char* name, vec3_t origin) {
 BG_Find_Spline
 =============
 */
-splinePath_t *BG_Find_Spline (const char *match) {
+splinePath_t* BG_Find_Spline(const char* match) {
 	int i;
 
-	for (i = 0 ; i < numSplinePaths; i++) {
-		if (!Q_stricmp (splinePaths[i].point.name, match))
+	for (i = 0; i < numSplinePaths; i++) {
+		if (!Q_stricmp(splinePaths[i].point.name, match))
 			return &splinePaths[i];
 	}
 
@@ -4362,18 +4362,18 @@ splinePath_t *BG_Find_Spline (const char *match) {
 
 splinePath_t* BG_AddSplinePath(const char* name, const char* target, vec3_t origin) {
 	splinePath_t* spline;
-	if(numSplinePaths >= MAX_SPLINE_PATHS) {
-		Com_Error( ERR_DROP, "MAX SPLINES (%i) hit", MAX_SPLINE_PATHS );
+	if (numSplinePaths >= MAX_SPLINE_PATHS) {
+		Com_Error(ERR_DROP, "MAX SPLINES (%i) hit", MAX_SPLINE_PATHS);
 	}
 
 	spline = &splinePaths[numSplinePaths];
 
-	memset( spline, 0, sizeof( splinePath_t ) );
+	memset(spline, 0, sizeof(splinePath_t));
 
-	VectorCopy( origin, spline->point.origin );
+	VectorCopy(origin, spline->point.origin);
 
-	Q_strncpyz( spline->point.name,	name,						64 );
-	Q_strncpyz( spline->strTarget,	target ? target : "",		64 );
+	Q_strncpyz(spline->point.name, name, 64);
+	Q_strncpyz(spline->strTarget, target ? target : "", 64);
 
 	spline->numControls = 0;
 
@@ -4383,11 +4383,11 @@ splinePath_t* BG_AddSplinePath(const char* name, const char* target, vec3_t orig
 }
 
 void BG_AddSplineControl(splinePath_t* spline, const char* name) {
-	if(spline->numControls >= MAX_SPLINE_CONTROLS) {
-		Com_Error( ERR_DROP, "MAX SPLINE CONTROLS (%i) hit", MAX_SPLINE_CONTROLS );
+	if (spline->numControls >= MAX_SPLINE_CONTROLS) {
+		Com_Error(ERR_DROP, "MAX SPLINE CONTROLS (%i) hit", MAX_SPLINE_CONTROLS);
 	}
 
-	Q_strncpyz( spline->controls[spline->numControls].name, name, 64 );
+	Q_strncpyz(spline->controls[spline->numControls].name, name, 64);
 
 	spline->numControls++;
 }
@@ -4396,30 +4396,30 @@ float BG_SplineLength(splinePath_t* pSpline) {
 	float i;
 	float granularity = 0.01f;
 	float dist = 0;
-//	float tension;
+	//	float tension;
 	vec3_t	vec[2];
 	vec3_t lastPoint;
 	vec3_t result;
 
-	for(i = 0; i <= 1.f; i += granularity ) {
-/*		if(pSpline->isStart) {
-			tension = 1 - sin((1 - i) * M_PI * 0.5f);
-		} else if(pSpline->isEnd) {
-			tension = sin(i * M_PI * 0.5f);
-		} else {
-			tension = i;
-		}*/
+	for (i = 0; i <= 1.f; i += granularity) {
+		/*		if(pSpline->isStart) {
+					tension = 1 - sin((1 - i) * M_PI * 0.5f);
+				} else if(pSpline->isEnd) {
+					tension = sin(i * M_PI * 0.5f);
+				} else {
+					tension = i;
+				}*/
 
-		BG_CalculateSpline_r( pSpline, vec[0], vec[1], i );
-		VectorSubtract( vec[1], vec[0], result );
+		BG_CalculateSpline_r(pSpline, vec[0], vec[1], i);
+		VectorSubtract(vec[1], vec[0], result);
 		VectorMA(vec[0], i, result, result);
 
-		if( i != 0 ) {
-			VectorSubtract( result, lastPoint, vec[0] );
-			dist += VectorLength( vec[0] );
+		if (i != 0) {
+			VectorSubtract(result, lastPoint, vec[0]);
+			dist += VectorLength(vec[0]);
 		}
 
-		VectorCopy( result, lastPoint );
+		VectorCopy(result, lastPoint);
 	}
 
 	return dist;
@@ -4428,28 +4428,28 @@ float BG_SplineLength(splinePath_t* pSpline) {
 void BG_BuildSplinePaths() {
 	int i, j;
 	pathCorner_t* pnt;
-	splinePath_t *spline, *st;
+	splinePath_t* spline, * st;
 
-	for( i = 0; i < numSplinePaths; i++ ) {
+	for (i = 0; i < numSplinePaths; i++) {
 		spline = &splinePaths[i];
 
-		if(*spline->strTarget) {
-			for( j = 0; j < spline->numControls; j++) {
-				pnt = BG_Find_PathCorner( spline->controls[j].name );
-		
-				if( !pnt ) {
-					Com_Printf( "^1Cant find control point (%s) for spline (%s)\n", spline->controls[j].name, spline->point.name );
+		if (*spline->strTarget) {
+			for (j = 0; j < spline->numControls; j++) {
+				pnt = BG_Find_PathCorner(spline->controls[j].name);
+
+				if (!pnt) {
+					Com_Printf("^1Cant find control point (%s) for spline (%s)\n", spline->controls[j].name, spline->point.name);
 					// Gordon: Just changing to a warning for now, easier for region compiles...
 					continue;
-
-				} else {			
-					VectorCopy( pnt->origin, spline->controls[j].origin );
+				}
+				else {
+					VectorCopy(pnt->origin, spline->controls[j].origin);
 				}
 			}
 
-			st = BG_Find_Spline( spline->strTarget );
-			if( !st ) {
-				Com_Printf( "^1Cant find target point (%s) for spline (%s)\n", spline->strTarget, spline->point.name );
+			st = BG_Find_Spline(spline->strTarget);
+			if (!st) {
+				Com_Printf("^1Cant find target point (%s) for spline (%s)\n", spline->strTarget, spline->point.name);
 				// Gordon: Just changing to a warning for now, easier for region compiles...
 				continue;
 			}
@@ -4457,74 +4457,75 @@ void BG_BuildSplinePaths() {
 			spline->next = st;
 
 			spline->length = BG_SplineLength(spline);
-			BG_ComputeSegments( spline );
+			BG_ComputeSegments(spline);
 		}
 	}
 
-	for( i = 0; i < numSplinePaths; i++ ) {
+	for (i = 0; i < numSplinePaths; i++) {
 		spline = &splinePaths[i];
 
-		if(spline->next) {
+		if (spline->next) {
 			spline->next->prev = spline;
 		}
 	}
 }
 
-splinePath_t* BG_GetSplineData( int number, qboolean* backwards ) {
-	if( number < 0 ) {
+splinePath_t* BG_GetSplineData(int number, qboolean* backwards) {
+	if (number < 0) {
 		*backwards = qtrue;
 		number = -number;
-	} else {
+	}
+	else {
 		*backwards = qfalse;
 	}
 	number--;
 
-	if( number < 0 || number >= numSplinePaths ) {
+	if (number < 0 || number >= numSplinePaths) {
 		return NULL;
 	}
 
 	return &splinePaths[number];
 }
 
-int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill ) {
-	switch( weaponNum ) {
+int BG_MaxAmmoForWeapon(weapon_t weaponNum, int* skill) {
+	switch (weaponNum) {
 		//case WP_KNIFE:
-		case WP_LUGER:
-		case WP_COLT:
-		case WP_STEN:
-		case WP_SILENCER:
-		case WP_CARBINE:
-		case WP_KAR98:
-		case WP_SILENCED_COLT:
-			if( skill[SK_LIGHT_WEAPONS] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		case WP_MP40:
-		case WP_THOMPSON:
-			if( skill[SK_FIRST_AID] >= 1 || skill[SK_LIGHT_WEAPONS] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		case WP_M7:
-		case WP_GPG40:
-			if( skill[SK_EXPLOSIVES_AND_CONSTRUCTION] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + 4 );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		case WP_GRENADE_PINEAPPLE:
-		case WP_GRENADE_LAUNCHER:
-			// FIXME: this is class dependant, not ammo table
-			if( skill[SK_EXPLOSIVES_AND_CONSTRUCTION] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + 4 );
-			else if( skill[SK_FIRST_AID] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + 1 );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
+	case WP_LUGER:
+	case WP_COLT:
+	case WP_STEN:
+	case WP_SILENCER:
+	case WP_CARBINE:
+	case WP_KAR98:
+	case WP_SILENCED_COLT:
+		if (skill[SK_LIGHT_WEAPONS] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	case WP_MP40:
+	case WP_THOMPSON:
+		if (skill[SK_FIRST_AID] >= 1 || skill[SK_LIGHT_WEAPONS] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	case WP_M7:
+	case WP_GPG40:
+		if (skill[SK_EXPLOSIVES_AND_CONSTRUCTION] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + 4);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	case WP_GRENADE_PINEAPPLE:
+	case WP_GRENADE_LAUNCHER:
+		// FIXME: this is class dependant, not ammo table
+		if (skill[SK_EXPLOSIVES_AND_CONSTRUCTION] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + 4);
+		else if (skill[SK_FIRST_AID] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + 1);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
 		/*case WP_MOBILE_MG42:
 		case WP_PANZERFAUST:
 		case WP_FLAMETHROWER:
@@ -4540,31 +4541,31 @@ int BG_MaxAmmoForWeapon( weapon_t weaponNum, int *skill ) {
 			else
 				return( GetAmmoTableData(weaponNum)->maxammo );
 			break;*/
-		case WP_MEDIC_SYRINGE:
-			if( skill[SK_FIRST_AID] >= 2 )
-				return( GetAmmoTableData(weaponNum)->maxammo + 2 );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		case WP_GARAND:
-		case WP_K43:
-		case WP_FG42:
-			if( skill[SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS] >= 1 || skill[SK_LIGHT_WEAPONS] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		case WP_GARAND_SCOPE:
-		case WP_K43_SCOPE:
-		case WP_FG42SCOPE:
-			if( skill[SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS] >= 1 )
-				return( GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip );
-			else
-				return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
-		default:
-			return( GetAmmoTableData(weaponNum)->maxammo );
-			break;
+	case WP_MEDIC_SYRINGE:
+		if (skill[SK_FIRST_AID] >= 2)
+			return(GetAmmoTableData(weaponNum)->maxammo + 2);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	case WP_GARAND:
+	case WP_K43:
+	case WP_FG42:
+		if (skill[SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS] >= 1 || skill[SK_LIGHT_WEAPONS] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	case WP_GARAND_SCOPE:
+	case WP_K43_SCOPE:
+	case WP_FG42SCOPE:
+		if (skill[SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS] >= 1)
+			return(GetAmmoTableData(weaponNum)->maxammo + GetAmmoTableData(weaponNum)->maxclip);
+		else
+			return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
+	default:
+		return(GetAmmoTableData(weaponNum)->maxammo);
+		break;
 	}
 }
 
@@ -4606,35 +4607,33 @@ void BG_RotatePoint(vec3_t point, const vec3_t matrix[3]) {
 	point[2] = DotProduct(matrix[2], tvec);
 }
 
-
-
 /*
 ================
 BG_AdjustAAGunMuzzleForBarrel
 ================
 */
-void BG_AdjustAAGunMuzzleForBarrel( vec_t* origin, vec_t* forward, vec_t* right, vec_t* up, int barrel ) {
-	switch( barrel ) {
-		case 0:
-			VectorMA( origin, 64,	forward,	origin );
-			VectorMA( origin, 20,	right,		origin );
-			VectorMA( origin, 40,	up,			origin );
-			break;
-		case 1:
-			VectorMA( origin, 64,	forward,	origin );
-			VectorMA( origin, 20,	right,		origin );
-			VectorMA( origin, 20,	up,			origin );
-			break;
-		case 2:
-			VectorMA( origin, 64,	forward,	origin );
-			VectorMA( origin, -20,	right,		origin );
-			VectorMA( origin, 40,	up,			origin );
-			break;
-		case 3:
-			VectorMA( origin, 64,	forward,	origin );
-			VectorMA( origin, -20,	right,		origin );
-			VectorMA( origin, 20,	up,			origin );
-			break;
+void BG_AdjustAAGunMuzzleForBarrel(vec_t* origin, vec_t* forward, vec_t* right, vec_t* up, int barrel) {
+	switch (barrel) {
+	case 0:
+		VectorMA(origin, 64, forward, origin);
+		VectorMA(origin, 20, right, origin);
+		VectorMA(origin, 40, up, origin);
+		break;
+	case 1:
+		VectorMA(origin, 64, forward, origin);
+		VectorMA(origin, 20, right, origin);
+		VectorMA(origin, 20, up, origin);
+		break;
+	case 2:
+		VectorMA(origin, 64, forward, origin);
+		VectorMA(origin, -20, right, origin);
+		VectorMA(origin, 40, up, origin);
+		break;
+	case 3:
+		VectorMA(origin, 64, forward, origin);
+		VectorMA(origin, -20, right, origin);
+		VectorMA(origin, 20, up, origin);
+		break;
 	}
 }
 
@@ -4643,15 +4642,15 @@ void BG_AdjustAAGunMuzzleForBarrel( vec_t* origin, vec_t* forward, vec_t* right,
 PC_SourceWarning
 =================
 */
-void PC_SourceWarning(int handle, char *format, ...) {
+void PC_SourceWarning(int handle, char* format, ...) {
 	int line;
 	char filename[128];
 	va_list argptr;
 	static char string[4096];
 
-	va_start (argptr, format);
-	Q_vsnprintf (string, sizeof(string), format, argptr);
-	va_end (argptr);
+	va_start(argptr, format);
+	Q_vsnprintf(string, sizeof(string), format, argptr);
+	va_end(argptr);
 
 	filename[0] = '\0';
 	line = 0;
@@ -4665,22 +4664,22 @@ void PC_SourceWarning(int handle, char *format, ...) {
 PC_SourceError
 =================
 */
-void PC_SourceError(int handle, char *format, ...) {
+void PC_SourceError(int handle, char* format, ...) {
 	int line;
 	char filename[128];
 	va_list argptr;
 	static char string[4096];
 
-	va_start (argptr, format);
-	Q_vsnprintf (string, sizeof(string), format, argptr);
-	va_end (argptr);
+	va_start(argptr, format);
+	Q_vsnprintf(string, sizeof(string), format, argptr);
+	va_end(argptr);
 
 	filename[0] = '\0';
 	line = 0;
 	trap_PC_SourceFileAndLine(handle, filename, &line);
 
 #ifdef GAMEDLL
-	Com_Error( ERR_DROP, S_COLOR_RED "ERROR: %s, line %d: %s\n", filename, line, string);
+	Com_Error(ERR_DROP, S_COLOR_RED "ERROR: %s, line %d: %s\n", filename, line, string);
 #else
 	Com_Printf(S_COLOR_RED "ERROR: %s, line %d: %s\n", filename, line, string);
 #endif
@@ -4691,7 +4690,7 @@ void PC_SourceError(int handle, char *format, ...) {
 PC_Float_Parse
 =================
 */
-qboolean PC_Float_Parse(int handle, float *f) {
+qboolean PC_Float_Parse(int handle, float* f) {
 	pc_token_t token;
 	int negative = qfalse;
 
@@ -4718,7 +4717,7 @@ qboolean PC_Float_Parse(int handle, float *f) {
 PC_Color_Parse
 =================
 */
-qboolean PC_Color_Parse(int handle, vec4_t *c) {
+qboolean PC_Color_Parse(int handle, vec4_t* c) {
 	int i;
 	float f;
 
@@ -4736,7 +4735,7 @@ qboolean PC_Color_Parse(int handle, vec4_t *c) {
 PC_Vec_Parse
 =================
 */
-qboolean PC_Vec_Parse(int handle, vec3_t *c) {
+qboolean PC_Vec_Parse(int handle, vec3_t* c) {
 	int i;
 	float f;
 
@@ -4754,7 +4753,7 @@ qboolean PC_Vec_Parse(int handle, vec3_t *c) {
 PC_Int_Parse
 =================
 */
-qboolean PC_Int_Parse(int handle, int *i) {
+qboolean PC_Int_Parse(int handle, int* i) {
 	pc_token_t token;
 	int negative = qfalse;
 
@@ -4771,7 +4770,7 @@ qboolean PC_Int_Parse(int handle, int *i) {
 	}
 	*i = token.intvalue;
 	if (negative)
-		*i = - *i;
+		*i = -*i;
 	return qtrue;
 }
 
@@ -4786,9 +4785,9 @@ const char* PC_String_Parse(int handle) {
 	pc_token_t token;
 	if (!trap_PC_ReadToken(handle, &token))
 		return NULL;
-	
-	Q_strncpyz( buf, token.string, MAX_TOKEN_CHARS );
-    return buf;
+
+	Q_strncpyz(buf, token.string, MAX_TOKEN_CHARS);
+	return buf;
 }
 #else
 /*
@@ -4796,13 +4795,13 @@ const char* PC_String_Parse(int handle) {
 PC_String_Parse
 =================
 */
-qboolean PC_String_Parse(int handle, const char **out) {
+qboolean PC_String_Parse(int handle, const char** out) {
 	pc_token_t token;
 	if (!trap_PC_ReadToken(handle, &token))
 		return qfalse;
-	
+
 	*(out) = String_Alloc(token.string);
-    return qtrue;
+	return qtrue;
 }
 #endif
 
@@ -4813,14 +4812,14 @@ PC_String_ParseNoAlloc
 Same as one above, but uses a static buff and not the string memory pool
 =================
 */
-qboolean PC_String_ParseNoAlloc(int handle, char *out, size_t size) {
+qboolean PC_String_ParseNoAlloc(int handle, char* out, size_t size) {
 	pc_token_t token;
 
-	if( !trap_PC_ReadToken(handle, &token) )
+	if (!trap_PC_ReadToken(handle, &token))
 		return qfalse;
-	
-	Q_strncpyz( out, token.string, size );
-    return qtrue;
+
+	Q_strncpyz(out, token.string, size);
+	return qtrue;
 }
 
 const char* bg_fireteamNames[MAX_FIRETEAMS / 2] = {
@@ -4833,25 +4832,25 @@ const char* bg_fireteamNames[MAX_FIRETEAMS / 2] = {
 };
 
 const voteType_t voteToggles[] =
-	{
-		{ "vote_allow_comp",			CV_SVF_COMP },
-		{ "vote_allow_gametype",		CV_SVF_GAMETYPE },
-		{ "vote_allow_kick",			CV_SVF_KICK },
-		{ "vote_allow_map",				CV_SVF_MAP },
-		{ "vote_allow_matchreset",		CV_SVF_MATCHRESET },
-		{ "vote_allow_mutespecs",		CV_SVF_MUTESPECS },
-		{ "vote_allow_nextmap",			CV_SVF_NEXTMAP },
-		{ "vote_allow_pub",				CV_SVF_PUB },
-		{ "vote_allow_referee",			CV_SVF_REFEREE },
-		{ "vote_allow_shuffleteamsxp",	CV_SVF_SHUFFLETEAMS },
-		{ "vote_allow_swapteams",		CV_SVF_SWAPTEAMS },
-		{ "vote_allow_friendlyfire",	CV_SVF_FRIENDLYFIRE },
-		{ "vote_allow_timelimit",		CV_SVF_TIMELIMIT },
-		{ "vote_allow_warmupdamage",	CV_SVF_WARMUPDAMAGE },
-		{ "vote_allow_antilag",			CV_SVF_ANTILAG },
-		{ "vote_allow_balancedteams",	CV_SVF_BALANCEDTEAMS },
-		{ "vote_allow_muting",			CV_SVF_MUTING }
-	};
+{
+	{ "vote_allow_comp",			CV_SVF_COMP },
+	{ "vote_allow_gametype",		CV_SVF_GAMETYPE },
+	{ "vote_allow_kick",			CV_SVF_KICK },
+	{ "vote_allow_map",				CV_SVF_MAP },
+	{ "vote_allow_matchreset",		CV_SVF_MATCHRESET },
+	{ "vote_allow_mutespecs",		CV_SVF_MUTESPECS },
+	{ "vote_allow_nextmap",			CV_SVF_NEXTMAP },
+	{ "vote_allow_pub",				CV_SVF_PUB },
+	{ "vote_allow_referee",			CV_SVF_REFEREE },
+	{ "vote_allow_shuffleteamsxp",	CV_SVF_SHUFFLETEAMS },
+	{ "vote_allow_swapteams",		CV_SVF_SWAPTEAMS },
+	{ "vote_allow_friendlyfire",	CV_SVF_FRIENDLYFIRE },
+	{ "vote_allow_timelimit",		CV_SVF_TIMELIMIT },
+	{ "vote_allow_warmupdamage",	CV_SVF_WARMUPDAMAGE },
+	{ "vote_allow_antilag",			CV_SVF_ANTILAG },
+	{ "vote_allow_balancedteams",	CV_SVF_BALANCEDTEAMS },
+	{ "vote_allow_muting",			CV_SVF_MUTING }
+};
 
 int numVotesAvailable = sizeof(voteToggles) / sizeof(voteType_t);
 
@@ -4887,73 +4886,71 @@ const weap_ws_t aWeaponInfo[WS_MAX] = {
 // Multiview: Convert weaponstate to simpler format
 int BG_simpleWeaponState(int ws)
 {
-	switch(ws)
+	switch (ws)
 	{
-		case WEAPON_READY:
-		case WEAPON_READYING:
-		case WEAPON_RELAXING:
-			return(WSTATE_IDLE);
-		case WEAPON_RAISING:
-		case WEAPON_DROPPING:
-		case WEAPON_DROPPING_TORELOAD:
-			return(WSTATE_SWITCH);
-		case WEAPON_FIRING:
-		case WEAPON_FIRINGALT:
-			return(WSTATE_FIRE);
-		case WEAPON_RELOADING:
-			return(WSTATE_RELOAD);
+	case WEAPON_READY:
+	case WEAPON_READYING:
+	case WEAPON_RELAXING:
+		return(WSTATE_IDLE);
+	case WEAPON_RAISING:
+	case WEAPON_DROPPING:
+	case WEAPON_DROPPING_TORELOAD:
+		return(WSTATE_SWITCH);
+	case WEAPON_FIRING:
+	case WEAPON_FIRINGALT:
+		return(WSTATE_FIRE);
+	case WEAPON_RELOADING:
+		return(WSTATE_RELOAD);
 	}
 
 	return(WSTATE_IDLE);
 }
-
 
 // Multiview: Reduce hint info to 2 bits.  However, we can really
 // have up to 8 values, as some hints will have a 0 value for
 // cursorHintVal
 int BG_simpleHintsCollapse(int hint, int val)
 {
-	switch(hint) {
-		case HINT_DISARM:
-			if(val > 0)	return(0);
-		case HINT_BUILD:
-			if(val > 0) return(1);
-		case HINT_BREAKABLE:
-			if(val == 0) return(1);
-		case HINT_DOOR_ROTATING:
-		case HINT_BUTTON:
-		case HINT_MG42:
-			if(val == 0) return(2);
-		case HINT_BREAKABLE_DYNAMITE:
-			if(val == 0) return(3);
+	switch (hint) {
+	case HINT_DISARM:
+		if (val > 0)	return(0);
+	case HINT_BUILD:
+		if (val > 0) return(1);
+	case HINT_BREAKABLE:
+		if (val == 0) return(1);
+	case HINT_DOOR_ROTATING:
+	case HINT_BUTTON:
+	case HINT_MG42:
+		if (val == 0) return(2);
+	case HINT_BREAKABLE_DYNAMITE:
+		if (val == 0) return(3);
 	}
 
 	return(0);
 }
-
 
 // Multiview: Expand the hints.  Because we map a couple hints
 // into a single value, we can't replicate the proper hint back
 // in all cases.
 int BG_simpleHintsExpand(int hint, int val)
 {
-	switch(hint) {
-		case 0: return((val >= 0) ? HINT_DISARM : 0);
-		case 1: return((val >= 0) ? HINT_BUILD : HINT_BREAKABLE);
-		case 2: return((val >= 0) ? HINT_BUILD : HINT_MG42);
-		case 3: return((val >= 0) ? HINT_BUILD : HINT_BREAKABLE_DYNAMITE);
+	switch (hint) {
+	case 0: return((val >= 0) ? HINT_DISARM : 0);
+	case 1: return((val >= 0) ? HINT_BUILD : HINT_BREAKABLE);
+	case 2: return((val >= 0) ? HINT_BUILD : HINT_MG42);
+	case 3: return((val >= 0) ? HINT_BUILD : HINT_BREAKABLE_DYNAMITE);
 	}
 
 	return(0);
 }
 
 // Real printable charater count
-int BG_drawStrlen(const char *str)
+int BG_drawStrlen(const char* str)
 {
 	int cnt = 0;
 
-	while(*str) {
-		if(Q_IsColorString(str)) str += 2;
+	while (*str) {
+		if (Q_IsColorString(str)) str += 2;
 		else {
 			cnt++;
 			str++;
@@ -4962,7 +4959,6 @@ int BG_drawStrlen(const char *str)
 	return(cnt);
 }
 
-
 // Copies a color string, with limit of real chars to print
 //		in = reference buffer w/color
 //		out = target buffer
@@ -4970,16 +4966,16 @@ int BG_drawStrlen(const char *str)
 //		out_max = max size of target buffer
 //
 // Returns size of printable string
-int BG_colorstrncpyz(char *in, char *out, int str_max, int out_max)
+int BG_colorstrncpyz(char* in, char* out, int str_max, int out_max)
 {
 	int str_len = 0;	// current printable string size
 	int out_len = 0;	// current true string size
 	const int in_len = strlen(in);
 
 	out_max--;
-	while(*in && out_len < out_max && str_len < str_max) {
-		if(*in == '^') {
-			if(out_len + 2 >= in_len && out_len + 2 >= out_max)
+	while (*in && out_len < out_max && str_len < str_max) {
+		if (*in == '^') {
+			if (out_len + 2 >= in_len && out_len + 2 >= out_max)
 				break;
 
 			*out++ = *in++;
@@ -4998,13 +4994,13 @@ int BG_colorstrncpyz(char *in, char *out, int str_max, int out_max)
 	return(str_len);
 }
 
-int BG_strRelPos(char *in, int index)
+int BG_strRelPos(char* in, int index)
 {
 	int cPrintable = 0;
-	const char *ref = in;
+	const char* ref = in;
 
-	while(*ref && cPrintable < index) {
-		if(Q_IsColorString(ref)) ref += 2;
+	while (*ref && cPrintable < index) {
+		if (Q_IsColorString(ref)) ref += 2;
 		else {
 			ref++;
 			cPrintable++;
@@ -5016,78 +5012,79 @@ int BG_strRelPos(char *in, int index)
 
 // strip colors and control codes, copying up to dwMaxLength-1 "good" chars and nul-terminating
 // returns the length of the cleaned string
-int BG_cleanName( const char *pszIn, char *pszOut, unsigned int dwMaxLength, qboolean fCRLF )
+int BG_cleanName(const char* pszIn, char* pszOut, unsigned int dwMaxLength, qboolean fCRLF)
 {
-	const char *pInCopy = pszIn;
-	const char *pszOutStart = pszOut;
+	const char* pInCopy = pszIn;
+	const char* pszOutStart = pszOut;
 
-	while( *pInCopy && ( pszOut - pszOutStart < dwMaxLength - 1 ) ) {
-		if( *pInCopy == '^' )
+	while (*pInCopy && (pszOut - pszOutStart < dwMaxLength - 1)) {
+		if (*pInCopy == '^')
 			pInCopy += ((pInCopy[1] == 0) ? 1 : 2);
-		else if( (*pInCopy < 32 && (!fCRLF || *pInCopy != '\n')) || (*pInCopy > 126))
+		else if ((*pInCopy < 32 && (!fCRLF || *pInCopy != '\n')) || (*pInCopy > 126))
 			pInCopy++;
 		else
 			*pszOut++ = *pInCopy++;
 	}
 
 	*pszOut = 0;
-	return( pszOut - pszOutStart );
+	return(pszOut - pszOutStart);
 }
 
 // Only used locally
 typedef struct {
-	char *colorname;
-	vec4_t *color;
+	char* colorname;
+	vec4_t* color;
 } colorTable_t;
 
 // Colors for crosshairs
 colorTable_t OSP_Colortable[] =
-						{
-							{ "white",		&colorWhite },
-							{ "red",		&colorRed },
-							{ "green",		&colorGreen },
-							{ "blue",		&colorBlue },
-							{ "yellow",		&colorYellow },
-							{ "magenta",	&colorMagenta },
-							{ "cyan",		&colorCyan },
-							{ "orange",		&colorOrange },
-							{ "mdred",		&colorMdRed },
-							{ "mdgreen",	&colorMdGreen },
-							{ "dkgreen",	&colorDkGreen },
-							{ "mdcyan",		&colorMdCyan },
-							{ "mdyellow",	&colorMdYellow },
-							{ "mdorange",	&colorMdOrange },
-							{ "mdblue",		&colorMdBlue },
-							{ "ltgrey",		&colorLtGrey },
-							{ "mdgrey",		&colorMdGrey },
-							{ "dkgrey",		&colorDkGrey },
-							{ "black",		&colorBlack },
-							{ NULL,			NULL }
-						};
-
-extern void trap_Cvar_Set( const char *var_name, const char *value );
-void BG_setCrosshair(char *colString, float *col, float alpha, char *cvarName)
 {
-	char *s = colString;
+	{ "white",		&colorWhite },
+	{ "red",		&colorRed },
+	{ "green",		&colorGreen },
+	{ "blue",		&colorBlue },
+	{ "yellow",		&colorYellow },
+	{ "magenta",	&colorMagenta },
+	{ "cyan",		&colorCyan },
+	{ "orange",		&colorOrange },
+	{ "mdred",		&colorMdRed },
+	{ "mdgreen",	&colorMdGreen },
+	{ "dkgreen",	&colorDkGreen },
+	{ "mdcyan",		&colorMdCyan },
+	{ "mdyellow",	&colorMdYellow },
+	{ "mdorange",	&colorMdOrange },
+	{ "mdblue",		&colorMdBlue },
+	{ "ltgrey",		&colorLtGrey },
+	{ "mdgrey",		&colorMdGrey },
+	{ "dkgrey",		&colorDkGrey },
+	{ "black",		&colorBlack },
+	{ NULL,			NULL }
+};
+
+extern void trap_Cvar_Set(const char* var_name, const char* value);
+void BG_setCrosshair(char* colString, float* col, float alpha, char* cvarName)
+{
+	char* s = colString;
 
 	col[0] = 1.0f;
 	col[1] = 1.0f;
 	col[2] = 1.0f;
 	col[3] = (alpha > 1.0f) ? 1.0f : (alpha < 0.0f) ? 0.0f : alpha;
 
-	if(*s == '0' && (*(s+1) == 'x' || *(s+1) == 'X')) {
-		s +=2;
+	if (*s == '0' && (*(s + 1) == 'x' || *(s + 1) == 'X')) {
+		s += 2;
 		//parse rrggbb
-		if(Q_IsHexColorString(s)) {
-			col[0] = ((float)(gethex(*(s)) * 16 + gethex(*(s+1)))) / 255.00;
-			col[1] = ((float)(gethex(*(s+2)) * 16 + gethex(*(s+3)))) / 255.00;
-			col[2] = ((float)(gethex(*(s+4)) * 16 + gethex(*(s+5)))) / 255.00;
+		if (Q_IsHexColorString(s)) {
+			col[0] = ((float)(gethex(*(s)) * 16 + gethex(*(s + 1)))) / 255.00;
+			col[1] = ((float)(gethex(*(s + 2)) * 16 + gethex(*(s + 3)))) / 255.00;
+			col[2] = ((float)(gethex(*(s + 4)) * 16 + gethex(*(s + 5)))) / 255.00;
 			return;
 		}
-	} else {
+	}
+	else {
 		int i = 0;
-		while(OSP_Colortable[i].colorname != NULL) {
-			if(Q_stricmp(s, OSP_Colortable[i].colorname) == 0) {
+		while (OSP_Colortable[i].colorname != NULL) {
+			if (Q_stricmp(s, OSP_Colortable[i].colorname) == 0) {
 				col[0] = (*OSP_Colortable[i].color)[0];
 				col[1] = (*OSP_Colortable[i].color)[1];
 				col[2] = (*OSP_Colortable[i].color)[2];
@@ -5100,25 +5097,25 @@ void BG_setCrosshair(char *colString, float *col, float alpha, char *cvarName)
 	trap_Cvar_Set(cvarName, "White");
 }
 
-qboolean BG_isLightWeaponSupportingFastReload( int weapon ) {
-	if( weapon == WP_LUGER ||
+qboolean BG_isLightWeaponSupportingFastReload(int weapon) {
+	if (weapon == WP_LUGER ||
 		weapon == WP_COLT ||
 		weapon == WP_MP40 ||
 		weapon == WP_THOMPSON ||
 		weapon == WP_STEN ||
 		weapon == WP_SILENCER ||
 		weapon == WP_FG42 ||
-		weapon == WP_SILENCED_COLT )
+		weapon == WP_SILENCED_COLT)
 		return qtrue;
 	return qfalse;
 }
 
-qboolean BG_IsScopedWeapon( int weapon ) {
-	switch( weapon ) {
-		case WP_GARAND_SCOPE:
-		case WP_K43_SCOPE:
-		case WP_FG42SCOPE:
-			return qtrue;
+qboolean BG_IsScopedWeapon(int weapon) {
+	switch (weapon) {
+	case WP_GARAND_SCOPE:
+	case WP_K43_SCOPE:
+	case WP_FG42SCOPE:
+		return qtrue;
 	}
 	return qfalse;
 }
@@ -5131,25 +5128,25 @@ typedef struct locInfo_s {
 
 static locInfo_t locInfo;
 
-void BG_InitLocations( vec2_t world_mins, vec2_t world_maxs )
+void BG_InitLocations(vec2_t world_mins, vec2_t world_maxs)
 {
 	// keep this in sync with CG_DrawGrid
 	locInfo.gridStep[0] = 1200.f;
 	locInfo.gridStep[1] = 1200.f;
 
 	// ensure minimal grid density
-	while( ( world_maxs[0] - world_mins[0] ) / locInfo.gridStep[0] < 7 )
+	while ((world_maxs[0] - world_mins[0]) / locInfo.gridStep[0] < 7)
 		locInfo.gridStep[0] -= 50.f;
-	while( ( world_mins[1] - world_maxs[1] ) / locInfo.gridStep[1] < 7 )
+	while ((world_mins[1] - world_maxs[1]) / locInfo.gridStep[1] < 7)
 		locInfo.gridStep[1] -= 50.f;
 
-	locInfo.gridStartCoord[0] = world_mins[0] + .5f * ( ( ( ( world_maxs[0] - world_mins[0] ) / locInfo.gridStep[0] ) - ( (int)(( world_maxs[0] - world_mins[0] ) / locInfo.gridStep[0] ) ) ) * locInfo.gridStep[0] );
-	locInfo.gridStartCoord[1] = world_mins[1] - .5f * ( ( ( ( world_mins[1] - world_maxs[1] ) / locInfo.gridStep[1] ) - ( (int)(( world_mins[1] - world_maxs[1] ) / locInfo.gridStep[1] ) ) ) * locInfo.gridStep[1] );
+	locInfo.gridStartCoord[0] = world_mins[0] + .5f * ((((world_maxs[0] - world_mins[0]) / locInfo.gridStep[0]) - ((int)((world_maxs[0] - world_mins[0]) / locInfo.gridStep[0]))) * locInfo.gridStep[0]);
+	locInfo.gridStartCoord[1] = world_mins[1] - .5f * ((((world_mins[1] - world_maxs[1]) / locInfo.gridStep[1]) - ((int)((world_mins[1] - world_maxs[1]) / locInfo.gridStep[1]))) * locInfo.gridStep[1]);
 }
 
-char *BG_GetLocationString( vec_t* pos )
+char* BG_GetLocationString(vec_t* pos)
 {
-    static char coord[6];
+	static char coord[6];
 	int x, y;
 
 	coord[0] = '\0';
@@ -5157,22 +5154,22 @@ char *BG_GetLocationString( vec_t* pos )
 	x = (pos[0] - locInfo.gridStartCoord[0]) / locInfo.gridStep[0];
 	y = (locInfo.gridStartCoord[1] - pos[1]) / locInfo.gridStep[1];
 
-	if( x < 0 ) x = 0;
-	if( y < 0 ) y = 0;
+	if (x < 0) x = 0;
+	if (y < 0) y = 0;
 
-	Com_sprintf( coord, sizeof(coord), "%c,%i", 'A' + x, y );
+	Com_sprintf(coord, sizeof(coord), "%c,%i", 'A' + x, y);
 
 	return coord;
 }
 
-qboolean BG_BBoxCollision( vec3_t min1, vec3_t max1, vec3_t min2, vec3_t max2 ) {
+qboolean BG_BBoxCollision(vec3_t min1, vec3_t max1, vec3_t min2, vec3_t max2) {
 	int i;
 
-	for( i = 0; i < 3; i++ ) {
-		if( min1[i] > max2[i] ) {
+	for (i = 0; i < 3; i++) {
+		if (min1[i] > max2[i]) {
 			return qfalse;
 		}
-		if( min2[i] > max1[i] ) {
+		if (min2[i] > max1[i]) {
 			return qfalse;
 		}
 	}
@@ -5191,40 +5188,40 @@ weapon_t bg_heavyWeapons[NUM_HEAVY_WEAPONS] = {
 
 /////////////////////////
 
-int BG_FootstepForSurface( int surfaceFlags ) {
-	if ( surfaceFlags & SURF_NOSTEPS ) {
+int BG_FootstepForSurface(int surfaceFlags) {
+	if (surfaceFlags & SURF_NOSTEPS) {
 		return FOOTSTEP_TOTAL;
 	}
 
-	if ( surfaceFlags & SURF_METAL ) {
+	if (surfaceFlags & SURF_METAL) {
 		return FOOTSTEP_METAL;
 	}
 
-	if ( surfaceFlags & SURF_WOOD ) {
+	if (surfaceFlags & SURF_WOOD) {
 		return FOOTSTEP_WOOD;
 	}
 
-	if ( surfaceFlags & SURF_GRASS ) {
+	if (surfaceFlags & SURF_GRASS) {
 		return FOOTSTEP_GRASS;
 	}
 
-	if ( surfaceFlags & SURF_GRAVEL ) {
+	if (surfaceFlags & SURF_GRAVEL) {
 		return FOOTSTEP_GRAVEL;
 	}
 
-	if ( surfaceFlags & SURF_ROOF ) {
+	if (surfaceFlags & SURF_ROOF) {
 		return FOOTSTEP_ROOF;
 	}
-	
-	if ( surfaceFlags & SURF_SNOW ) {
+
+	if (surfaceFlags & SURF_SNOW) {
 		return FOOTSTEP_SNOW;
 	}
 
-	if ( surfaceFlags & SURF_CARPET ) {
+	if (surfaceFlags & SURF_CARPET) {
 		return FOOTSTEP_CARPET;
 	}
 
-	if ( surfaceFlags & SURF_SPLASH ) {
+	if (surfaceFlags & SURF_SPLASH) {
 		return FOOTSTEP_SPLASH;
 	}
 
@@ -5251,20 +5248,20 @@ returns -1 on failure or if the buffer would be overflowed.
 copied over from common.c implementation
 ============
 */
-int Q_vsnprintf( char *dest, int size, const char *fmt, va_list argptr ) {
+int Q_vsnprintf(char* dest, int size, const char* fmt, va_list argptr) {
 	int ret;
 
 #ifdef _WIN32
 #undef _vsnprintf
-	ret = _vsnprintf( dest, size-1, fmt, argptr );
+	ret = _vsnprintf(dest, size - 1, fmt, argptr);
 #define _vsnprintf	use_idStr_vsnPrintf
 #else
 #undef vsnprintf
-	ret = vsnprintf( dest, size, fmt, argptr );
+	ret = vsnprintf(dest, size, fmt, argptr);
 #define vsnprintf	use_idStr_vsnPrintf
 #endif
-	dest[size-1] = '\0';
-	if ( ret < 0 || ret >= size ) {
+	dest[size - 1] = '\0';
+	if (ret < 0 || ret >= size) {
 		return -1;
 	}
 	return ret;

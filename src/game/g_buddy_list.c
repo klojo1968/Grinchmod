@@ -7,14 +7,12 @@
 /*#define WAYPOINTSET_POSTDELAY_TIME	3000	// can only set a waypoint once every 3 seconds
 
 void waypoint_think( gentity_t *ent ) {
-
 	if( level.time - ent->lastHintCheckTime < WAYPOINTSET_POSTDELAY_TIME ) {
 		ent->nextthink = level.time + FRAMETIME;
 		return;
 	}
 
 	ent->nextthink = level.time + FRAMETIME;
-
 }
 
 void G_SetWayPoint( gentity_t *ent, wayPointType_t wayPointType, vec3_t loc ) {
@@ -59,9 +57,8 @@ void G_SetWayPoint( gentity_t *ent, wayPointType_t wayPointType, vec3_t loc ) {
 
 		client->pers.wayPoint = wp;
 	} else {
-
 		wp = client->pers.wayPoint;
-		
+
 		if( level.time - wp->lastHintCheckTime < WAYPOINTSET_POSTDELAY_TIME ) {
 			// Latching, more hijacking
 			wp->botDelayBegin = qtrue;	// to indicate we got latched values
@@ -69,7 +66,7 @@ void G_SetWayPoint( gentity_t *ent, wayPointType_t wayPointType, vec3_t loc ) {
 			// Latch location
 			VectorCopy( loc, wp->dl_color );
 
-            // Latch type
+			// Latch type
 			wp->key = wayPointType;
 
 			return;
@@ -95,10 +92,10 @@ void G_SetWayPoint( gentity_t *ent, wayPointType_t wayPointType, vec3_t loc ) {
 	}
 }*/
 
-void G_RemoveFromAllIgnoreLists( int clientNum ) {
+void G_RemoveFromAllIgnoreLists(int clientNum) {
 	int i;
 
-	for( i = 0; i < MAX_CLIENTS; i++) {
-		COM_BitClear( level.clients[i].sess.ignoreClients, clientNum );
+	for (i = 0; i < MAX_CLIENTS; i++) {
+		COM_BitClear(level.clients[i].sess.ignoreClients, clientNum);
 	}
 }

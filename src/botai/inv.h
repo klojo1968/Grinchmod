@@ -1,7 +1,7 @@
 /*
  * name:		inv.h
  *
- * desc:		
+ * desc:
  *
 */
 
@@ -30,7 +30,6 @@
 #define	INVENTORY_PLIERS			23
 #define	INVENTORY_SMOKE_GRENADE		24
 
-
 // please leave these open up to 27 (INVENTORY_9MM) (and double check defines when merging)
 // the inventory max (MAX_ITEMS) is 256, so we aren't too concerned about running out of space
 
@@ -44,7 +43,6 @@
 #define INVENTORY_DYNAMITE_AMMO		37
 // Mad Doc - TDF
 // @TODO make an inventory for whatever we decide to use for BAR ammo. Bots can't use M1?
-
 
 // please leave these open up to 48 (INVENTORY_HEALTH) (and double check defines when merging)
 // the inventory max (MAX_ITEMS) is 256, so we aren't too concerned about running out of space
@@ -60,7 +58,6 @@
 #define INVENTORY_FLIGHT			56
 #define INVENTORY_REDFLAG			57
 #define INVENTORY_BLUEFLAG			58
-
 
 //enemy stuff
 #define ENEMY_HORIZONTAL_DIST		200

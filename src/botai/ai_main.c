@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  * name:		ai_main.c
  *
@@ -25,7 +24,7 @@
 #include "ai_cmd.h"
 #include "ai_team.h"
 #include "ai_distances.h"
-//
+ //
 #include "chars.h"
 #include "inv.h"
 #include "syn.h"
@@ -52,7 +51,7 @@ vmCvar_t bot_findgoal;
 BotAI_Print
 ==================
 */
-void QDECL BotAI_Print(int type, char *fmt, ...) {
+void QDECL BotAI_Print(int type, char* fmt, ...) {
 	char str[2048];
 	va_list ap;
 
@@ -60,34 +59,34 @@ void QDECL BotAI_Print(int type, char *fmt, ...) {
 	Q_vsnprintf(str, sizeof(str), fmt, ap);
 	va_end(ap);
 
-	switch(type) {
-		case PRT_MESSAGE: {
-			trap_Cvar_Update(&bot_verbose);
-			if (bot_verbose.integer == 1) {
+	switch (type) {
+	case PRT_MESSAGE: {
+		trap_Cvar_Update(&bot_verbose);
+		if (bot_verbose.integer == 1) {
 			G_Printf("%s", str);
-			}
-			break;
 		}
-		case PRT_WARNING: {
-			G_Printf( S_COLOR_YELLOW "Warning: %s", str );
-			break;
-		}
-		case PRT_ERROR: {
-			G_Printf( S_COLOR_RED "Error: %s", str );
-			break;
-		}
-		case PRT_FATAL: {
-			G_Printf( S_COLOR_RED "Fatal: %s", str );
-			break;
-		}
-		case PRT_EXIT: {
-			G_Error( S_COLOR_RED "Exit: %s", str );
-			break;
-		}
-		default: {
-			G_Printf( "unknown print type\n" );
-			break;
-		}
+		break;
+	}
+	case PRT_WARNING: {
+		G_Printf(S_COLOR_YELLOW "Warning: %s", str);
+		break;
+	}
+	case PRT_ERROR: {
+		G_Printf(S_COLOR_RED "Error: %s", str);
+		break;
+	}
+	case PRT_FATAL: {
+		G_Printf(S_COLOR_RED "Fatal: %s", str);
+		break;
+	}
+	case PRT_EXIT: {
+		G_Error(S_COLOR_RED "Exit: %s", str);
+		break;
+	}
+	default: {
+		G_Printf("unknown print type\n");
+		break;
+	}
 	}
 }
 
@@ -96,7 +95,7 @@ void QDECL BotAI_Print(int type, char *fmt, ...) {
 BotAI_Trace
 ==================
 */
-void BotAI_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask) {
+void BotAI_Trace(bsp_trace_t* bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask) {
 	trace_t trace;
 
 	trap_Trace(&trace, start, mins, maxs, end, passent, contentmask);
@@ -121,16 +120,16 @@ void BotAI_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, 
 BotAI_GetClientState
 ==================
 */
-int BotAI_GetClientState( int clientNum, playerState_t *state ) {
+int BotAI_GetClientState(int clientNum, playerState_t* state) {
 	gentity_t* ent = &g_entities[clientNum];
-	if( !ent->inuse ) {
+	if (!ent->inuse) {
 		return qfalse;
 	}
-	if( !ent->client ) {
+	if (!ent->client) {
 		return qfalse;
 	}
 
-	memcpy( state, &ent->client->ps, sizeof(playerState_t) );
+	memcpy(state, &ent->client->ps, sizeof(playerState_t));
 	return qtrue;
 }
 
@@ -139,15 +138,15 @@ int BotAI_GetClientState( int clientNum, playerState_t *state ) {
 BotAI_GetEntityState
 ==================
 */
-int BotAI_GetEntityState( int entityNum, entityState_t *state ) {
-	gentity_t	*ent;
+int BotAI_GetEntityState(int entityNum, entityState_t* state) {
+	gentity_t* ent;
 
-	ent = BotGetEntity( entityNum );
-	memset( state, 0, sizeof(entityState_t) );
+	ent = BotGetEntity(entityNum);
+	memset(state, 0, sizeof(entityState_t));
 	if (!ent->inuse) return qfalse;
 	if (!ent->r.linked) return qfalse;
 	if (ent->r.svFlags & SVF_NOCLIENT) return qfalse;
-	memcpy( state, &ent->s, sizeof(entityState_t) );
+	memcpy(state, &ent->s, sizeof(entityState_t));
 	return qtrue;
 }
 
@@ -156,16 +155,16 @@ int BotAI_GetEntityState( int entityNum, entityState_t *state ) {
 BotAI_GetSnapshotEntity
 ==================
 */
-int BotAI_GetSnapshotEntity( int clientNum, int sequence, entityState_t *state ) {
+int BotAI_GetSnapshotEntity(int clientNum, int sequence, entityState_t* state) {
 	int		entNum;
 
-	entNum = trap_BotGetSnapshotEntity( clientNum, sequence );
-	if ( entNum == -1 ) {
+	entNum = trap_BotGetSnapshotEntity(clientNum, sequence);
+	if (entNum == -1) {
 		memset(state, 0, sizeof(entityState_t));
 		return -1;
 	}
 
-	BotAI_GetEntityState( entNum, state );
+	BotAI_GetEntityState(entNum, state);
 
 	return sequence + 1;
 }
@@ -175,30 +174,30 @@ int BotAI_GetSnapshotEntity( int clientNum, int sequence, entityState_t *state )
 BotAI_BotInitialChat
 ==================
 */
-void QDECL BotAI_BotInitialChat( bot_state_t *bs, char *type, ... ) {
+void QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...) {
 	int		i, mcontext;
 	va_list	ap;
-	char	*p;
-	char	*vars[MAX_MATCHVARIABLES];
+	char* p;
+	char* vars[MAX_MATCHVARIABLES];
 
-// RF, disabled
-return;
+	// RF, disabled
+	return;
 
 	memset(vars, 0, sizeof(vars));
 	va_start(ap, type);
-	p = va_arg(ap, char *);
+	p = va_arg(ap, char*);
 	for (i = 0; i < MAX_MATCHVARIABLES; i++) {
-		if( !p ) {
+		if (!p) {
 			break;
 		}
 		vars[i] = p;
-		p = va_arg(ap, char *);
+		p = va_arg(ap, char*);
 	}
 	va_end(ap);
 
-	mcontext = CONTEXT_NORMAL|CONTEXT_NEARBYITEM|CONTEXT_NAMES;
+	mcontext = CONTEXT_NORMAL | CONTEXT_NEARBYITEM | CONTEXT_NAMES;
 
-	trap_BotInitialChat( bs->cs, type, mcontext, vars[0], vars[1], vars[2], vars[3], vars[4], vars[5], vars[6], vars[7] );
+	trap_BotInitialChat(bs->cs, type, mcontext, vars[0], vars[1], vars[2], vars[3], vars[4], vars[5], vars[6], vars[7]);
 }
 
 /*
@@ -214,9 +213,10 @@ void BotInterbreeding(void) {
 	// get rankings for all the bots
 	for (i = 0; i < level.numConnectedClients; i++) {
 		j = level.sortedClients[i];
-		if( botstates[j].inuse ) {
+		if (botstates[j].inuse) {
 			ranks[j] = botstates[i].num_kills * 2 - botstates[j].num_deaths;
-		} else {
+		}
+		else {
 			ranks[j] = -1;
 		}
 	}
@@ -228,7 +228,7 @@ void BotInterbreeding(void) {
 	// reset the kills and deaths
 	for (i = 0; i < level.numConnectedClients; i++) {
 		j = level.sortedClients[i];
-		if( botstates[j].inuse ) {
+		if (botstates[j].inuse) {
 			botstates[j].num_kills = 0;
 			botstates[j].num_deaths = 0;
 		}
@@ -240,7 +240,7 @@ void BotInterbreeding(void) {
 BotEntityInfo
 ==============
 */
-void BotEntityInfo(int entnum, aas_entityinfo_t *info) {
+void BotEntityInfo(int entnum, aas_entityinfo_t* info) {
 	trap_AAS_EntityInfo(entnum, info);
 }
 
@@ -261,7 +261,6 @@ BotAI_SetNumBots
 void BotAI_SetNumBots(int numbots) {
 	ai_numbots = numbots;
 }
-
 
 /*
 ==============
@@ -313,7 +312,7 @@ float BotChangeViewAngle(float angle, float ideal_angle, float speed) {
 BotChangeViewAngles
 ==============
 */
-void BotChangeViewAngles(bot_state_t *bs, float thinktime) {
+void BotChangeViewAngles(bot_state_t* bs, float thinktime) {
 	float diff, factor, maxchange, anglespeed;
 	int i;
 
@@ -333,7 +332,7 @@ void BotChangeViewAngles(bot_state_t *bs, float thinktime) {
 		anglespeed = diff * factor;
 		if (anglespeed > maxchange) anglespeed = maxchange;
 		bs->viewangles[i] = BotChangeViewAngle(bs->viewangles[i],
-										bs->ideal_viewangles[i], anglespeed);
+			bs->ideal_viewangles[i], anglespeed);
 		//BotAI_Print(PRT_MESSAGE, "ideal_angles %f %f\n", bs->ideal_viewangles[0], bs->ideal_viewangles[1], bs->ideal_viewangles[2]);`
 		//bs->viewangles[i] = bs->ideal_viewangles[i];
 	}
@@ -341,7 +340,6 @@ void BotChangeViewAngles(bot_state_t *bs, float thinktime) {
 	//elementary action: view
 	trap_EA_View(bs->client, bs->viewangles);
 }
-
 
 /*
 ==============
@@ -356,7 +354,7 @@ void BotSpeedBonus(int clientNum) {
 BotInputToUserCommand
 ==============
 */
-void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, int delta_angles[3], int time) {
+void BotInputToUserCommand(bot_state_t* bs, bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3], int time) {
 	vec3_t angles, forward, right;
 	short temp;
 	int j;
@@ -389,16 +387,16 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 	// there are 3 cases here (from highest priority to lowest):
 	//   1. the script set the bot to prone
 	//   2. the player has ordered the bot to prone
-	//   3. the player is proning, and the bot is following his lead 
-	if ((bi->actionflags & ACTION_PRONE || bs->script.flags & BSFL_PRONE) 
+	//   3. the player is proning, and the bot is following his lead
+	if ((bi->actionflags & ACTION_PRONE || bs->script.flags & BSFL_PRONE)
 		&& !(g_entities[bs->client].client->ps.eFlags & EF_PRONE))
 		// xkan, 10/23/2002 - only set WBUTTON_PRONE if we are not proning already
 		// 'cause setting it again will cancel the proning
 		ucmd->wbuttons |= WBUTTON_PRONE;
-	else if ( !(bi->actionflags & ACTION_PRONE) 
-		 && !(bs->script.flags & BSFL_PRONE)
-		 && (g_entities[bs->client].client->ps.eFlags & EF_PRONE) )
-		// now see if we should unprone, setting WBUTTON_PRONE again while 
+	else if (!(bi->actionflags & ACTION_PRONE)
+		&& !(bs->script.flags & BSFL_PRONE)
+		&& (g_entities[bs->client].client->ps.eFlags & EF_PRONE))
+		// now see if we should unprone, setting WBUTTON_PRONE again while
 		// we are already proning will unprone - xkan, 10/23/2002
 	{
 		ucmd->wbuttons |= WBUTTON_PRONE;
@@ -417,7 +415,6 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 	{
 		// Force them to lean left
 		ucmd->wbuttons |= WBUTTON_LEANLEFT;
-
 	} // if (bs->leanleft)...
 	*/
 
@@ -470,8 +467,8 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 		}
 	}
 	*/
-//Com_Printf( "BotInputToUserCommand: bi->dir %s\n", vtosf(bi->dir) );
-	//set the view independent movement
+	//Com_Printf( "BotInputToUserCommand: bi->dir %s\n", vtosf(bi->dir) );
+		//set the view independent movement
 	ucmd->forwardmove = DotProduct(forward, bi->dir) * bi->speed;
 	ucmd->rightmove = DotProduct(right, bi->dir) * bi->speed;
 	ucmd->upmove = abs(forward[2]) * bi->dir[2] * bi->speed;
@@ -488,9 +485,8 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 		// if the script says crouch, then crouch.
 		|| (bs->script.flags & BSFL_CROUCH)
 		// END		xkan, 8/23/2002
-		) 
+		)
 		ucmd->upmove -= 127;
-
 
 	//
 	//in single player, restrict movement speeds
@@ -500,17 +496,19 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 		// Axis bots should be slow
 		if (bs->sess.sessionTeam == TEAM_AXIS)
 		{
-		if (ucmd->buttons & BUTTON_WALKING) {
-			if (ucmd->forwardmove || ucmd->rightmove) {
-				g_entities[bs->client].client->ps.friction = 0.1;
-			} else {
-				g_entities[bs->client].client->ps.friction = 1.0;
+			if (ucmd->buttons & BUTTON_WALKING) {
+				if (ucmd->forwardmove || ucmd->rightmove) {
+					g_entities[bs->client].client->ps.friction = 0.1;
+				}
+				else {
+					g_entities[bs->client].client->ps.friction = 1.0;
+				}
+				value = 24;	// make sure feet dont slide in single player
 			}
-			value = 24;	// make sure feet dont slide in single player
-		} else {
-			g_entities[bs->client].client->ps.friction = 1.0;
-			value = 80;
-		}
+			else {
+				g_entities[bs->client].client->ps.friction = 1.0;
+				value = 80;
+			}
 		} // if (bs->sess.sessionTeam == TEAM_AXIS)) ...
 		// Allied bots should keep up with you
 		else
@@ -518,17 +516,19 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 			if (ucmd->buttons & BUTTON_WALKING) {
 				if (ucmd->forwardmove || ucmd->rightmove) {
 					g_entities[bs->client].client->ps.friction = 0.1;
-				} else {
+				}
+				else {
 					g_entities[bs->client].client->ps.friction = 1.0;
 				}
 				value = 64;	// as fast as the player
-			} else {
+			}
+			else {
 				g_entities[bs->client].client->ps.friction = 1.0;
 				value = 127; // as fast as the player
-		} // else...
-	} // if (BotSinglePlayer())...
-
-	} else {
+			} // else...
+		} // if (BotSinglePlayer())...
+	}
+	else {
 		if (ucmd->buttons & BUTTON_WALKING) {
 			value = 64;	// keep in line with player movements
 		}
@@ -564,7 +564,7 @@ void BotInputToUserCommand(bot_state_t *bs, bot_input_t *bi, usercmd_t *ucmd, in
 BotUpdateInput
 ==============
 */
-void BotUpdateInput(bot_state_t *bs, int time) {
+void BotUpdateInput(bot_state_t* bs, int time) {
 	bot_input_t bi;
 	int j;
 
@@ -573,11 +573,11 @@ void BotUpdateInput(bot_state_t *bs, int time) {
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] + SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
 	//
-	BotChangeViewAngles(bs, (float) time / 1000);
-	trap_EA_GetInput(bs->client, (float) time / 1000, &bi);
+	BotChangeViewAngles(bs, (float)time / 1000);
+	trap_EA_GetInput(bs->client, (float)time / 1000, &bi);
 	//respawn hack
 	if (bi.actionflags & ACTION_RESPAWN) {
-		if (bs->lastucmd.buttons & BUTTON_ATTACK) bi.actionflags &= ~(ACTION_RESPAWN|ACTION_ATTACK);
+		if (bs->lastucmd.buttons & BUTTON_ATTACK) bi.actionflags &= ~(ACTION_RESPAWN | ACTION_ATTACK);
 	}
 	//
 	BotInputToUserCommand(bs, &bi, &bs->lastucmd, bs->cur_ps.delta_angles, time);
@@ -586,7 +586,8 @@ void BotUpdateInput(bot_state_t *bs, int time) {
 		if (bs->flags & BFL_SPRINT) {
 			bs->lastucmd.buttons |= BUTTON_SPRINT;
 			if (level.clients[bs->client].pmext.sprintTime < 200) bs->flags &= ~BFL_SPRINT;
-		} else {
+		}
+		else {
 			if (level.clients[bs->client].pmext.sprintTime > 7000) {
 				// if we are trying to escape an enemy, or chasing them
 				if (bs->enemy > -1 && bs->last_fire < level.time - 1000) bs->flags |= BFL_SPRINT;
@@ -625,10 +626,10 @@ BotTravelFlagsForClient
   Only returns special flags that are absolutely necessary for this level
 ================
 */
-int BotTravelFlagsForClient( int client )
+int BotTravelFlagsForClient(int client)
 {
 	int tfl;
-	gclient_t *cl = &level.clients[client];
+	gclient_t* cl = &level.clients[client];
 	//
 	if (!cl || !cl->pers.connected == CON_CONNECTED) {
 		return 0;
@@ -638,7 +639,8 @@ int BotTravelFlagsForClient( int client )
 	//
 	if (cl->sess.sessionTeam == TEAM_ALLIES) {
 		tfl |= TFL_TEAM_ALLIES;
-	} else if (cl->sess.sessionTeam == TEAM_AXIS) {
+	}
+	else if (cl->sess.sessionTeam == TEAM_AXIS) {
 		tfl |= TFL_TEAM_AXIS;
 	}
 	//
@@ -665,20 +667,20 @@ BotAI
 ==============
 */
 int BotAI(int client, float thinktime) {
-	bot_state_t *bs;
+	bot_state_t* bs;
 	char buf[1024];
 	int j, areanum;
 
 	trap_EA_ResetInput(client, NULL);
 
 	bs = &botstates[client];
-	if(!bs->inuse) {
+	if (!bs->inuse) {
 		BotAI_Print(PRT_FATAL, "client %d hasn't been setup\n", client);
 		return BLERR_AICLIENTNOTSETUP;
 	}
 
 	//retrieve the current client state
-	BotAI_GetClientState( client, &bs->cur_ps );
+	BotAI_GetClientState(client, &bs->cur_ps);
 
 	// Mad Doctor I, 9/19/2002
 	// If we haven't yet set up our initial desired weapon, do so now.
@@ -686,7 +688,6 @@ int BotAI(int client, float thinktime) {
 	{
 		// We at first want to use the weapon we spawned with
 		bs->weaponnum = bs->cur_ps.weapon;
-
 	} // if (bs->weaponnum == -1)...
 
 	//get the session data
@@ -696,7 +697,7 @@ int BotAI(int client, float thinktime) {
 
 	//retrieve any waiting console messages
 	// Gordon: you MUST do this to acknowledge any commands sent
-	while( trap_BotGetServerCommand(client, buf, sizeof(buf)) );
+	while (trap_BotGetServerCommand(client, buf, sizeof(buf)));
 
 	//add the delta angles to the bot's current view angles
 	for (j = 0; j < 3; j++) {
@@ -713,15 +714,15 @@ int BotAI(int client, float thinktime) {
 	bs->eye[2] += bs->cur_ps.viewheight;
 
 	//set the travelflags for this bot
-	bs->tfl = BotTravelFlagsForClient( bs->client );
+	bs->tfl = BotTravelFlagsForClient(bs->client);
 
 	//get the area the bot is in
 	areanum = BotPointAreaNum(bs->client, bs->origin);
-	if( areanum ) {
+	if (areanum) {
 		bs->areanum = areanum;
 	}
 
-	if(bot_profile.integer == 3) {
+	if (bot_profile.integer == 3) {
 		int t = trap_Milliseconds();
 
 		// the real AI
@@ -729,8 +730,9 @@ int BotAI(int client, float thinktime) {
 
 		t = trap_Milliseconds() - t;
 
-		G_Printf( "Time for BotDeathmatchAI: %s: %i\n", level.clients[bs->client].pers.netname, t );
-	} else {
+		G_Printf("Time for BotDeathmatchAI: %s: %i\n", level.clients[bs->client].pers.netname, t);
+	}
+	else {
 		BotDeathmatchAI(bs, thinktime);
 	}
 
@@ -754,9 +756,9 @@ void BotScheduleBotThink(void) {
 	int i, j, botnum = 0;
 	int numbots = BotAI_GetNumBots();
 
-	for( i = 0; i < level.numConnectedClients; i++ ) {
+	for (i = 0; i < level.numConnectedClients; i++) {
 		j = level.sortedClients[i];
-		if(!botstates[j].inuse ) {
+		if (!botstates[j].inuse) {
 			continue;
 		}
 		//initialize the bot think residual time
@@ -770,7 +772,7 @@ void BotScheduleBotThink(void) {
 BotGetInitialAttributes
 ==============
 */
-void BotGetInitialAttributes(bot_state_t *bs) 
+void BotGetInitialAttributes(bot_state_t* bs)
 {
 	if (G_IsSinglePlayerGame())
 	{
@@ -780,7 +782,6 @@ void BotGetInitialAttributes(bot_state_t *bs)
 			bs->attribs[BOT_REACTION_TIME] = 0.5f;
 			bs->attribs[BOT_AIM_ACCURACY] = 0.35f;
 			bs->attribs[BOT_WIMP_FACTOR] = 0.25f;
-
 		} // if (bs->mp_team == TEAM_ALLIES)...
 
 		// Make Nazis wimpier
@@ -789,30 +790,17 @@ void BotGetInitialAttributes(bot_state_t *bs)
 			bs->attribs[BOT_REACTION_TIME] = 1.5f;
 			bs->attribs[BOT_AIM_ACCURACY] = 0.2f;
 			bs->attribs[BOT_WIMP_FACTOR] = 0.25f;
-
 		} // else...
-
 	} // if (G_IsSinglePlayerGame())...
 	else
 	{
-	
-	
-	
 		bs->attribs[BOT_REACTION_TIME] = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_REACTIONTIME, 0, 1);
 		bs->attribs[BOT_AIM_ACCURACY] = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_ACCURACY, 0, 1);
-	
-	
-	
-	
-	
+
 		// default to not wimpy at all
 		bs->attribs[BOT_WIMP_FACTOR] = 0.01f;
-
 	} // else...
-
-
 }
-
 
 enum botDefaultKeyEnum
 {
@@ -833,8 +821,7 @@ enum botDefaultKeyEnum
 	MAX_BOT_DEFAULT_KEYS
 };
 
-
-const char *g_botDefaultKeys[] =
+const char* g_botDefaultKeys[] =
 {
 	"BOT",
 	"BOT_REACTION_TIME",
@@ -851,7 +838,6 @@ const char *g_botDefaultKeys[] =
 	"SETMOVEMENTAUTONOMY",
 	"SETWEAPONAUTONOMY"
 };
-
 
 // Globally store the bot defaults
 BotDefaultAttributes_t g_botDefaultValues[MAX_BOT_DEFAULTS];
@@ -870,7 +856,7 @@ int g_botDefaultValueCount = 0;
 //
 void ParseBotDefaultAttributes
 (
-	char *fileName
+	char* fileName
 )
 {
 	// Local Variables ////////////////////////////////////////////////////////
@@ -892,8 +878,8 @@ void ParseBotDefaultAttributes
 
 	// file data
 	char data[MAX_BOT_DEFAULT_FILE_SIZE];
-	char **p, *ptr;
-	char *token;
+	char** p, * ptr;
+	char* token;
 
 	// Level of autonomy setting
 	int level;
@@ -905,27 +891,26 @@ void ParseBotDefaultAttributes
 		return;
 
 	// Open the text file containing the AI default attributes
-	len = trap_FS_FOpenFile( fileName, &botAttributeFile, FS_READ );
+	len = trap_FS_FOpenFile(fileName, &botAttributeFile, FS_READ);
 
 	// empty file?
-	if ( len <= 0 )
+	if (len <= 0)
 		return;
 
 	// too big file
-	if ( len >= ( sizeof( data ) - 1 ) ) 
+	if (len >= (sizeof(data) - 1))
 	{
-		Com_Printf( "File %s too long\n", fileName );
+		Com_Printf("File %s too long\n", fileName);
 		return;
 	}
 
 	// read all the data into the buffer
-	trap_FS_Read( data, len, botAttributeFile );
+	trap_FS_Read(data, len, botAttributeFile);
 	data[len] = 0;
-	trap_FS_FCloseFile( botAttributeFile );
+	trap_FS_FCloseFile(botAttributeFile);
 
 	ptr = data;
 	p = &ptr;
-
 
 	while (1)
 	{
@@ -945,23 +930,19 @@ void ParseBotDefaultAttributes
 				// Report an error if there were not enough fields
 				if (fieldCount < MAX_BOT_DEFAULT_KEYS)
 				{
-					Com_Printf( "File %s has bot %s without enough fields\n", 
-						fileName,  g_botDefaultValues[g_botDefaultValueCount].m_botName);
-					
+					Com_Printf("File %s has bot %s without enough fields\n",
+						fileName, g_botDefaultValues[g_botDefaultValueCount].m_botName);
 				} // if (fieldCount < MAX_BOT_DEFAULT_KEYS)...
 
 				// Go on to the next bot
 				g_botDefaultValueCount++;
-
 			} // if (foundBot)...
 
 			break;
-
 		} // if (!Q_stricmp(token, "DONE"))...
 
-
 		// Check to see if this was a special element
-		for ( j = e_BOT_NAME; j < MAX_BOT_DEFAULT_KEYS; j++)
+		for (j = e_BOT_NAME; j < MAX_BOT_DEFAULT_KEYS; j++)
 		{
 			// Does this line match one of our key lines?
 			if (!Q_stricmp(token, g_botDefaultKeys[j]))
@@ -976,14 +957,12 @@ void ParseBotDefaultAttributes
 						// Report an error if there were not enough fields
 						if (fieldCount < MAX_BOT_DEFAULT_KEYS)
 						{
-							Com_Printf( "File %s has bot %s without enough fields\n", 
-								fileName,  g_botDefaultValues[g_botDefaultValueCount].m_botName);
-							
+							Com_Printf("File %s has bot %s without enough fields\n",
+								fileName, g_botDefaultValues[g_botDefaultValueCount].m_botName);
 						} // if (fieldCount < MAX_BOT_DEFAULT_KEYS)...
 
 						// Go on to the next bot
 						g_botDefaultValueCount++;
-
 					} // if (foundBot)...
 
 					// Read the name of its target
@@ -1050,13 +1029,13 @@ void ParseBotDefaultAttributes
 					// Read min fire rate
 					token = COM_ParseExt(p, qtrue);
 
-					g_botDefaultValues[g_botDefaultValueCount].m_minFireRateCycleTime = 
+					g_botDefaultValues[g_botDefaultValueCount].m_minFireRateCycleTime =
 						atoi(token);
 
 					// Read max fire rate
 					token = COM_ParseExt(p, qtrue);
 
-					g_botDefaultValues[g_botDefaultValueCount].m_maxFireRateCycleTime = 
+					g_botDefaultValues[g_botDefaultValueCount].m_maxFireRateCycleTime =
 						atoi(token);
 
 					// We've found another field
@@ -1117,7 +1096,7 @@ void ParseBotDefaultAttributes
 				case e_SETMOVEMENTAUTONOMY:
 					// Read entity's classname
 					token = COM_ParseExt(p, qtrue);
-					level = BotWeaponAutonomyForString( token );
+					level = BotWeaponAutonomyForString(token);
 					g_botDefaultValues[g_botDefaultValueCount].m_movementAutonomy = level;
 
 					// We've found another field
@@ -1128,23 +1107,19 @@ void ParseBotDefaultAttributes
 				case e_SETWEAPONAUTONOMY:
 					// Read entity's classname
 					token = COM_ParseExt(p, qtrue);
-					level = BotMovementAutonomyForString( token );
+					level = BotMovementAutonomyForString(token);
 					g_botDefaultValues[g_botDefaultValueCount].m_weaponAutonomy = level;
 
 					// We've found another field
 					fieldCount++;
 
 					break;
-
 				};
 
 				// We found a match, so don't keep checking
 				break;
-
 			} // if (!Q_stricmp(token, keys[j]))...
-
 		} // for ( j = e_BOT_NAME; j < MAX_BOT_DEFAULT_KEYS; j++)...
-
 	} // while (1)
 
 	// We've loaded this file.  Don't do it again
@@ -1153,9 +1128,6 @@ void ParseBotDefaultAttributes
 //
 // ParseBotDefaultAttributes
 //
-
-
-
 
 //
 // BotSetCharacterAttributes
@@ -1166,10 +1138,10 @@ void ParseBotDefaultAttributes
 //
 void BotSetCharacterAttributes
 (
-	bot_state_t *bs,
+	bot_state_t* bs,
 
 	// What default attributes should we use?
-	BotDefaultAttributes_t *defaults
+	BotDefaultAttributes_t* defaults
 )
 {
 	// Local Variables ////////////////////////////////////////////////////////
@@ -1219,9 +1191,6 @@ void BotSetCharacterAttributes
 // BotSetCharacterAttributes
 //
 
-
-
-
 //
 // BotSetUpCharacter
 //
@@ -1230,7 +1199,7 @@ void BotSetCharacterAttributes
 //
 void BotSetUpCharacter
 (
-	bot_state_t *bs
+	bot_state_t* bs
 )
 {
 	// Local Variables ////////////////////////////////////////////////////////
@@ -1245,43 +1214,37 @@ void BotSetUpCharacter
 	for (i = 0; i < g_botDefaultValueCount; i++)
 	{
 		// Is this the bot default to use?
-		if (!Q_stricmp(g_entities[bs->client].scriptName, 
-				g_botDefaultValues[i].m_botName))
+		if (!Q_stricmp(g_entities[bs->client].scriptName,
+			g_botDefaultValues[i].m_botName))
 		{
 			// Use these defaults
-			BotSetCharacterAttributes(bs, &(g_botDefaultValues[i]) );
-
+			BotSetCharacterAttributes(bs, &(g_botDefaultValues[i]));
 		} // if (!Q_stricmp(g_entities[bs->client].scriptName...
-
 	} // for (i = 0; i < g_botDefaultValueCount; i++)...
-
-
 }
 //
 // BotSetUpCharacter
 //
-
-
 
 /*
 ==============
 BotAISetupClient
 ==============
 */
-int BotAISetupClient(int client, struct bot_settings_s *settings) {
+int BotAISetupClient(int client, struct bot_settings_s* settings) {
 	char filename[MAX_PATH], name[MAX_PATH], gender[MAX_PATH];
-	bot_state_t *bs;
+	bot_state_t* bs;
 	int errnum, i;
 
 	bs = &botstates[client];
-	if( bs->inuse ) {
+	if (bs->inuse) {
 		BotAI_Print(PRT_FATAL, "client %d already setup\n", client);
 		return qfalse;
 	}
 
 	if (!trap_AAS_Initialized()) {
 		BotAI_Print(PRT_FATAL, "AAS not initialized\n");
-	//	return qfalse;
+		//	return qfalse;
 	}
 
 	//load the bot character
@@ -1344,7 +1307,7 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 	bs->returnToLeader = -1;
 	bs->isBotSelectable = qtrue;
 	// setup initial teamplay selections
-	bs->mpTeam = (!Q_stricmp( settings->team, "axis" ) ? TEAM_AXIS : TEAM_ALLIES);
+	bs->mpTeam = (!Q_stricmp(settings->team, "axis") ? TEAM_AXIS : TEAM_ALLIES);
 	bs->mpClass = BotSuggestClass(bs, bs->mpTeam);
 	bs->mpWeapon = BotSuggestWeapon(bs, bs->mpTeam);
 	level.clients[bs->client].sess.latchPlayerType = bs->mpClass;	// FIXME: better place for this?
@@ -1359,9 +1322,9 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 	//	TAT 11/14/2002 - no commanded weapon, use whatever you want
 	bs->commandedWeapon = -1;
 
-// START	Mad Doctor I changes, 8/15/2002
+	// START	Mad Doctor I changes, 8/15/2002
 
-	// When did we enter the current AI Node?
+		// When did we enter the current AI Node?
 	bs->enteredCurrentAINodeTime = 0;
 
 	// We've not seen an enemy yet
@@ -1388,7 +1351,6 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 
 		// Allies can see further off
 		bs->farSeeingRange = 1500;
-
 	} // if (bs->mpTeam == TEAM_ALLIES)...
 	else
 	{
@@ -1397,7 +1359,6 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 
 		// Nazis aren't far-sightes
 		bs->farSeeingRange = bs->visionRange;
-
 	} // else...
 
 	// Not doing any avoid goal yet
@@ -1416,11 +1377,10 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 	bs->overrideMovementScripts = qfalse;
 
 	// last time an anim was played using scripting
-	bs->scriptAnimTime = -1;	
-	
+	bs->scriptAnimTime = -1;
+
 	// which anim was last played by the scripts
 
-	
 	// We'll want to find a new combat spot right away
 	bs->whenToFindNewCombatSpot = 0;
 
@@ -1442,11 +1402,11 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 	// We're not in a chain of cover spots yet
 	bs->coverSpotType = COVER_CHAIN_NONE;
 
-// END		Mad Doctor I changes, 8/15/2002
+	// END		Mad Doctor I changes, 8/15/2002
 
-	// RF, note: all script variables should exist within bs->script structure
-	// START	xkan, 8/21/2002
-	// default to no crouch and no prone
+		// RF, note: all script variables should exist within bs->script structure
+		// START	xkan, 8/21/2002
+		// default to no crouch and no prone
 	bs->script.flags &= ~BSFL_CROUCH;
 	bs->script.flags &= ~BSFL_PRONE;
 	// END		xkan, 8/21/2002
@@ -1455,7 +1415,7 @@ int BotAISetupClient(int client, struct bot_settings_s *settings) {
 	bs->weaponnum = -1;
 
 	//
-	BotAI_SetNumBots(BotAI_GetNumBots()+1);
+	BotAI_SetNumBots(BotAI_GetNumBots() + 1);
 
 	//NOTE: reschedule the bot thinking
 	BotScheduleBotThink();
@@ -1484,10 +1444,10 @@ BotAIShutdownClient
 ==============
 */
 int BotAIShutdownClient(int client) {
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	bs = &botstates[client];
-	if( !bs->inuse ) {
+	if (!bs->inuse) {
 		// BotAI_Print(PRT_ERROR, "client %d already shutdown\n", client);
 		return BLERR_AICLIENTALREADYSHUTDOWN;
 	}
@@ -1495,7 +1455,7 @@ int BotAIShutdownClient(int client) {
 	// close log file
 	if (bs->script.logFile && (bs->script.flags & BSFL_LOGGING)) {
 		bs->script.flags &= ~BSFL_LOGGING;
-		trap_FS_FCloseFile( bs->script.logFile );
+		trap_FS_FCloseFile(bs->script.logFile);
 		bs->script.logFile = 0;
 	}
 
@@ -1516,7 +1476,7 @@ int BotAIShutdownClient(int client) {
 	//set the inuse flag to qfalse
 	bs->inuse = qfalse;
 	//there's one bot less
-	BotAI_SetNumBots(BotAI_GetNumBots()-1);
+	BotAI_SetNumBots(BotAI_GetNumBots() - 1);
 	//everything went ok
 	return BLERR_NOERROR;
 }
@@ -1529,15 +1489,15 @@ called when a bot enters the intermission or observer mode and
 when the level is changed
 ==============
 */
-void BotResetState(bot_state_t *bs) {
+void BotResetState(bot_state_t* bs) {
 	int client, entitynum, inuse;
 	int movestate, goalstate, chatstate, weaponstate;
 	bot_settings_t settings;
 	int character;
 	playerState_t ps;							//current player state
-//	float entergame_time;
+	//	float entergame_time;
 
-	//save some things that should not be reset here
+		//save some things that should not be reset here
 	memcpy(&settings, &bs->settings, sizeof(bot_settings_t));
 	memcpy(&ps, &bs->cur_ps, sizeof(playerState_t));
 	inuse = bs->inuse;
@@ -1584,21 +1544,22 @@ void BotResetState(bot_state_t *bs) {
 BotAILoadMap
 ==============
 */
-int BotAILoadMap( int restart ) {
+int BotAILoadMap(int restart) {
 	int			i;
 	vmCvar_t	mapname;
 
 	if (!restart) {
-		trap_Cvar_Register( &mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM );
-		trap_BotLibLoadMap( mapname.string );
-	} else {
+		trap_Cvar_Register(&mapname, "mapname", "", CVAR_SERVERINFO | CVAR_ROM);
+		trap_BotLibLoadMap(mapname.string);
+	}
+	else {
 		// NULL mapname is a restart
-		trap_BotLibLoadMap( NULL );
+		trap_BotLibLoadMap(NULL);
 	}
 
 	for (i = 0; i < MAX_CLIENTS; i++) {
-		if( botstates[i].inuse ) {
-			BotResetState( &botstates[i] );
+		if (botstates[i].inuse) {
+			BotResetState(&botstates[i]);
 			botstates[i].setupcount = 4;
 		}
 	}
@@ -1607,12 +1568,10 @@ int BotAILoadMap( int restart ) {
 
 	BotSpawnSpecialEntities();
 
-	trap_BotLibStartFrame((float) level.time / 1000);
+	trap_BotLibStartFrame((float)level.time / 1000);
 
 	return BLERR_NOERROR;
 }
-
-
 
 /*
 ==================
@@ -1651,20 +1610,20 @@ int BotAIThinkFrame(int time) {
 	trap_Cvar_Update(&bot_thinktime);
 	trap_Cvar_Update(&bot_profile);
 	// Ridah, set the default AAS world
-	trap_AAS_SetCurrentWorld( 0 );
+	trap_AAS_SetCurrentWorld(0);
 	trap_Cvar_Update(&memorydump);
 
 	botTime_EmergencyGoals = 0;
 	botTime_FindGoals = 0;
 	botTime_FindEnemy = 0;
 
-	if(memorydump.integer) {
+	if (memorydump.integer) {
 		trap_BotLibVarSet("memorydump", "1");
 		trap_Cvar_Set("memorydump", "0");
 	}
 
 	//if the bot think time changed we should reschedule the bots
-	if(bot_thinktime.integer != lastbotthink_time) {
+	if (bot_thinktime.integer != lastbotthink_time) {
 		lastbotthink_time = bot_thinktime.integer;
 		BotScheduleBotThink();
 	}
@@ -1674,9 +1633,10 @@ int BotAIThinkFrame(int time) {
 
 	botlib_residual += elapsed_time;
 
-	if(elapsed_time > bot_thinktime.integer) {
+	if (elapsed_time > bot_thinktime.integer) {
 		thinktime = elapsed_time;
-	} else {
+	}
+	else {
 		thinktime = bot_thinktime.integer;
 	}
 
@@ -1684,9 +1644,9 @@ int BotAIThinkFrame(int time) {
 	lastthinkbot = lastbot;
 
 	// execute scheduled bot AI
-	for( i = lastbot + 1, botcount = 0; botcount < MAX_CLIENTS; i++, botcount++ )  {
+	for (i = lastbot + 1, botcount = 0; botcount < MAX_CLIENTS; i++, botcount++) {
 		// If we've gone past the end of the list, start over
-		if( i >= MAX_CLIENTS ) {
+		if (i >= MAX_CLIENTS) {
 			// Start back at the beginning of the list
 			i = 0;
 
@@ -1694,24 +1654,24 @@ int BotAIThinkFrame(int time) {
 			BotPreProcessAI();
 		}
 
-		if( !botstates[i].inuse ) {
+		if (!botstates[i].inuse) {
 			continue;
 		}
 
-		botstates[i].botthink_residual += elapsed_time + (rand()%(bot_thinktime.integer/4));	// randomize the times a bit so they are more likely to disperse amongst frames
+		botstates[i].botthink_residual += elapsed_time + (rand() % (bot_thinktime.integer / 4));	// randomize the times a bit so they are more likely to disperse amongst frames
 
-		if( botstates[i].botthink_residual >= thinktime * ((VectorLengthSquared(botstates[i].cur_ps.velocity) < SQR(10)) ? 2 : 1) ) {
+		if (botstates[i].botthink_residual >= thinktime * ((VectorLengthSquared(botstates[i].cur_ps.velocity) < SQR(10)) ? 2 : 1)) {
 			botstates[i].botthink_residual -= thinktime * ((VectorLengthSquared(botstates[i].cur_ps.velocity) < SQR(10)) ? 2 : 1);
 			if (botstates[i].botthink_residual > thinktime)
 				botstates[i].botthink_residual = thinktime;
 
-/*			if (!trap_AAS_Initialized()) {
-				return BLERR_NOERROR;
-			}*/
+			/*			if (!trap_AAS_Initialized()) {
+							return BLERR_NOERROR;
+						}*/
 
-			if( g_entities[i].client->pers.connected == CON_CONNECTED ) {
+			if (g_entities[i].client->pers.connected == CON_CONNECTED) {
 				BotAI(i, thinktime / 1000.f);
-				BotUpdateInput( &botstates[i], time );
+				BotUpdateInput(&botstates[i], time);
 				trap_BotUserCommand(botstates[i].client, &botstates[i].lastucmd);
 				//
 				lastthinkbot = i;
@@ -1719,18 +1679,18 @@ int BotAIThinkFrame(int time) {
 
 			thinkcount++;
 
-/*			if(thinkcount >= 4) {
-				break;
-			}*/
+			/*			if(thinkcount >= 4) {
+							break;
+						}*/
 		}
 	}
 
 	lastbot = lastthinkbot;
 
-/*	if( bot_profile.integer == 1 ) {
-		totalProfileTime = trap_Milliseconds() - startTime;
-		G_Printf( "BotAIThinkFrame: %4i total (%4i em, %4i fg, %4i en) thinkcount: %i\n", totalProfileTime, botTime_EmergencyGoals, botTime_FindGoals, botTime_FindEnemy, thinkcount );
-	}*/
+	/*	if( bot_profile.integer == 1 ) {
+			totalProfileTime = trap_Milliseconds() - startTime;
+			G_Printf( "BotAIThinkFrame: %4i total (%4i em, %4i fg, %4i en) thinkcount: %i\n", totalProfileTime, botTime_EmergencyGoals, botTime_FindGoals, botTime_FindEnemy, thinkcount );
+		}*/
 
 	return BLERR_NOERROR;
 }
@@ -1742,7 +1702,7 @@ BotAIStartFrame
 */
 int BotAIStartFrame(int time) {
 	int i;
-	gentity_t	*ent;
+	gentity_t* ent;
 	bot_entitystate_t state;
 	//entityState_t entitystate;
 	//vec3_t mins = {-15, -15, -24}, maxs = {15, 15, 32};
@@ -1760,7 +1720,7 @@ int BotAIStartFrame(int time) {
 	trap_Cvar_Update(&bot_testrchat);
 	trap_Cvar_Update(&bot_thinktime);
 	// Ridah, set the default AAS world
-	trap_AAS_SetCurrentWorld( 0 );
+	trap_AAS_SetCurrentWorld(0);
 	trap_Cvar_Update(&memorydump);
 
 	if (memorydump.integer) {
@@ -1781,22 +1741,23 @@ int BotAIStartFrame(int time) {
 
 	if (elapsed_time > bot_thinktime.integer) {
 		thinktime = elapsed_time;
-	} else {
+	}
+	else {
 		thinktime = bot_thinktime.integer;
 	}
 
 	BotCountLandMines();
 
 	// update the bot library
-	if ( botlib_residual >= thinktime ) {
+	if (botlib_residual >= thinktime) {
 		botlib_residual -= thinktime;
 
-		trap_BotLibStartFrame((float) time / 1000);
+		trap_BotLibStartFrame((float)time / 1000);
 
 		// Ridah, only check the default world
-		trap_AAS_SetCurrentWorld( 0 );
+		trap_AAS_SetCurrentWorld(0);
 
-		if( !trap_AAS_Initialized() ) {
+		if (!trap_AAS_Initialized()) {
 			return BLERR_NOERROR;
 		}
 
@@ -1808,25 +1769,27 @@ int BotAIStartFrame(int time) {
 			//}
 
 			ent = &g_entities[i];
-			if( !ent->inuse ) {
+			if (!ent->inuse) {
 				continue;
 			}
-			if( !ent->r.linked ) {
+			if (!ent->r.linked) {
 				continue;
 			}
-			if( ent->r.svFlags & SVF_NOCLIENT ) {
+			if (ent->r.svFlags & SVF_NOCLIENT) {
 				continue;
 			}
 
 			memset(&state, 0, sizeof(bot_entitystate_t));
 
-			VectorCopy( BotGetOrigin(i), state.origin);
-			
-			if (!VectorCompare( ent->r.currentAngles, vec3_origin )) {
+			VectorCopy(BotGetOrigin(i), state.origin);
+
+			if (!VectorCompare(ent->r.currentAngles, vec3_origin)) {
 				VectorCopy(ent->r.currentAngles, state.angles);
-			} else if (ent->client) {
+			}
+			else if (ent->client) {
 				VectorCopy(ent->client->ps.viewangles, state.angles);
-			} else {
+			}
+			else {
 				VectorCopy(ent->s.angles, state.angles);
 			}
 
@@ -1836,9 +1799,10 @@ int BotAIStartFrame(int time) {
 			state.type = ent->s.eType;
 			state.flags = ent->s.eFlags;
 
-			if( ent->r.bmodel ) {
+			if (ent->r.bmodel) {
 				state.solid = SOLID_BSP;
-			} else {
+			}
+			else {
 				state.solid = SOLID_BBOX;
 			}
 
@@ -1855,31 +1819,30 @@ int BotAIStartFrame(int time) {
 		}
 
 		BotAIRegularUpdate();
-
 	}
 
 #ifndef NO_BOT_SUPPORT
 	// let bots do their thinking (only if this is dedicated, or the local client hasnt processed bot thinks in a while)
-	if( bot_enable.integer && (g_dedicated.integer || (level.lastClientBotThink < level.time - 200)) ) {
+	if (bot_enable.integer && (g_dedicated.integer || (level.lastClientBotThink < level.time - 200))) {
 		BotAIThinkFrame(level.time);
 	}
 #endif // NO_BOT_SUPPORT
 
-// Since there is no interpolation on the client-side anymore, there is no need to move the bot at a set time-interval anymore
-/*
-	// execute bot user commands every frame
-	for( i = 0; i < MAX_CLIENTS; i++ ) {
-		if( !botstates[i].inuse ) {
-			continue;
-		}
-		if( g_entities[i].client->pers.connected != CON_CONNECTED ) {
-			continue;
-		}
+	// Since there is no interpolation on the client-side anymore, there is no need to move the bot at a set time-interval anymore
+	/*
+		// execute bot user commands every frame
+		for( i = 0; i < MAX_CLIENTS; i++ ) {
+			if( !botstates[i].inuse ) {
+				continue;
+			}
+			if( g_entities[i].client->pers.connected != CON_CONNECTED ) {
+				continue;
+			}
 
-		BotUpdateInput( &botstates[i], time );
-		trap_BotUserCommand(botstates[i].client, &botstates[i].lastucmd);
-	}
-*/
+			BotUpdateInput( &botstates[i], time );
+			trap_BotUserCommand(botstates[i].client, &botstates[i].lastucmd);
+		}
+	*/
 	return BLERR_NOERROR;
 }
 
@@ -1962,7 +1925,7 @@ int BotInitLibrary(void) {
 BotAISetup
 ==============
 */
-int BotAISetup( int restart ) {
+int BotAISetup(int restart) {
 	int			errnum;
 
 #ifdef RANDOMIZE
@@ -1981,7 +1944,7 @@ int BotAISetup( int restart ) {
 	}
 
 	//initialize the bot states
-	memset( botstates, 0, sizeof(botstates) );
+	memset(botstates, 0, sizeof(botstates));
 
 	errnum = BotInitLibrary();
 	if (errnum != BLERR_NOERROR) {
@@ -1995,15 +1958,14 @@ int BotAISetup( int restart ) {
 BotAIShutdown
 ==============
 */
-int BotAIShutdown( int restart ) {
-
+int BotAIShutdown(int restart) {
 	int i;
 
 	//if the game is restarted for a tournament
-	if ( restart ) {
+	if (restart) {
 		//shutdown all the bots in the botlib
 		for (i = 0; i < level.numConnectedClients; i++) {
-			if( botstates[level.sortedClients[i]].inuse ) {
+			if (botstates[level.sortedClients[i]].inuse) {
 				BotAIShutdownClient(botstates[level.sortedClients[i]].client);
 			}
 		}
@@ -2082,10 +2044,9 @@ gentity_t *BotCheckBotGameEntity( gentity_t *ent )
 }
 */
 
-gentity_t *BotFindEntity( gentity_t *from, int fieldofs, char *match ) {
-	return G_Find( from, fieldofs, match );
+gentity_t* BotFindEntity(gentity_t* from, int fieldofs, char* match) {
+	return G_Find(from, fieldofs, match);
 }
-
 
 /*
 =================
@@ -2095,20 +2056,20 @@ FindBotByName
 Get the bot state of a named bot
 
 */
-bot_state_t *FindBotByName
+bot_state_t* FindBotByName
 (
 	// Name of the bot to look up
-	char * botName
+	char* botName
 )
 {
 	// Pointer to another bot that might be specified in the scripting
-	bot_state_t *otherBot = NULL;
+	bot_state_t* otherBot = NULL;
 
 	// Index for looping through bots
 	int botNum = 0;
 
 	// Loop through all the bots
-	for (botNum=0; botNum<level.maxclients; botNum++) 
+	for (botNum = 0; botNum < level.maxclients; botNum++)
 	{
 		// RF, make sure it's still in use
 		if (!botstates[botNum].inuse) {
@@ -2123,21 +2084,17 @@ bot_state_t *FindBotByName
 		{
 			// This is our bot, send it up the chain!
 			return otherBot;
-
 		} // if (!Q_stricmp(g_entities[bs->client].scriptName, botName))...
-
 	} // for (botNum=0; botNum<level.maxclients; botNum++) ...
 
 	// We got nobody with this name
 	return NULL;
-
 } // bot_state_t *FindBotByName...
 
-
-gentity_t *BotGetEntity( int entityNum ){
+gentity_t* BotGetEntity(int entityNum) {
 #ifdef _DEBUG
-	if((entityNum < 0) || (entityNum >= MAX_GENTITIES)) {
-		G_Printf( "^1BotGetEntity: Invalid entityNum\n" );
+	if ((entityNum < 0) || (entityNum >= MAX_GENTITIES)) {
+		G_Printf("^1BotGetEntity: Invalid entityNum\n");
 		return NULL;
 	}
 #endif // _DEBUG
@@ -2151,7 +2108,7 @@ gentity_t *BotGetEntity( int entityNum ){
 //	Used to speed up searching of common entities
 //	!!! NOTE: must be in synch with enum list in ai_main.h
 
-char *botStaticEntityStrings[NUM_BOTSTATICENTITY] = {
+char* botStaticEntityStrings[NUM_BOTSTATICENTITY] = {
 	"team_WOLF_checkpoint",
 	"trigger_flagonly",
 	"misc_mg42",
@@ -2170,7 +2127,7 @@ char *botStaticEntityStrings[NUM_BOTSTATICENTITY] = {
 	"bot_landminespot_spot",
 };
 
-gentity_t *botStaticEntityList[NUM_BOTSTATICENTITY];
+gentity_t* botStaticEntityList[NUM_BOTSTATICENTITY];
 
 /*
 ===============
@@ -2179,18 +2136,19 @@ BotBuildStaticEntityCache
 */
 void BotBuildStaticEntityCache(void) {
 	int i;
-	gentity_t *trav, *p;
+	gentity_t* trav, * p;
 	//
-	memset(botStaticEntityList, 0, sizeof(botStaticEntityList) );
+	memset(botStaticEntityList, 0, sizeof(botStaticEntityList));
 	//
-	for(i = 0; i < NUM_BOTSTATICENTITY; i++) {
+	for (i = 0; i < NUM_BOTSTATICENTITY; i++) {
 		trav = NULL;
-		while ((trav = G_Find( trav, FOFS(classname), botStaticEntityStrings[i] ))) {
+		while ((trav = G_Find(trav, FOFS(classname), botStaticEntityStrings[i]))) {
 			trav->botNextStaticEntity = NULL;
 			p = botStaticEntityList[i];
 			if (!p) {
 				botStaticEntityList[i] = trav;
-			} else {	// add trav to the end of the list
+			}
+			else {	// add trav to the end of the list
 				while (p->botNextStaticEntity) p = p->botNextStaticEntity;
 				p->botNextStaticEntity = trav;
 			}
@@ -2205,15 +2163,15 @@ void BotBuildStaticEntityCache(void) {
 BotFindNextStaticEntity
 ================
 */
-gentity_t *BotFindNextStaticEntity( gentity_t *start, botStaticEntityEnum_t entityEnum ) {
-	gentity_t *trav;
+gentity_t* BotFindNextStaticEntity(gentity_t* start, botStaticEntityEnum_t entityEnum) {
+	gentity_t* trav;
 
 	// Gordon: give stuff time to spawn, just in case
-	if(level.time - level.startTime < FRAMETIME*5) {
+	if (level.time - level.startTime < FRAMETIME * 5) {
 		return NULL;
 	}
 
-	if(!level.initStaticEnts) {
+	if (!level.initStaticEnts) {
 		BotBuildStaticEntityCache();
 	}
 
@@ -2230,12 +2188,12 @@ gentity_t *BotFindNextStaticEntity( gentity_t *start, botStaticEntityEnum_t enti
 BotFindEntityForName
 ===============
 */
-gentity_t *BotFindEntityForName( char *name )
+gentity_t* BotFindEntityForName(char* name)
 {
-	gentity_t *trav;
+	gentity_t* trav;
 	int i;
 
-	for (trav = g_entities, i = 0; i < level.maxclients; i++, trav++ ) {
+	for (trav = g_entities, i = 0; i < level.maxclients; i++, trav++) {
 		if (!trav->inuse) {
 			continue;
 		}
@@ -2245,7 +2203,7 @@ gentity_t *BotFindEntityForName( char *name )
 		if (!trav->aiName) {
 			continue;
 		}
-		if (Q_stricmp( trav->aiName, name )) {
+		if (Q_stricmp(trav->aiName, name)) {
 			continue;
 		}
 		return trav;
@@ -2260,7 +2218,7 @@ BotSinglePlayer
 */
 qboolean BotSinglePlayer()
 {
-	if (g_gametype.integer == GT_SINGLE_PLAYER) 
+	if (g_gametype.integer == GT_SINGLE_PLAYER)
 		return qtrue;
 	//
 	return qfalse;
@@ -2273,12 +2231,11 @@ BotSinglePlayer
 */
 qboolean BotCoop()
 {
-	if (g_gametype.integer == GT_COOP) 
+	if (g_gametype.integer == GT_COOP)
 		return qtrue;
 	//
 	return qfalse;
 }
-
 
 /*
 ===============
@@ -2287,7 +2244,7 @@ G_SetAASBlockingEntity
   Adjusts routing so AI knows it can't move through this entity
 ===============
 */
-void G_SetAASBlockingEntity( gentity_t *ent, int blocking ) {
+void G_SetAASBlockingEntity(gentity_t* ent, int blocking) {
 	// Gordon: short circuit this as we dont need it
 	return;
 
@@ -2297,10 +2254,10 @@ void G_SetAASBlockingEntity( gentity_t *ent, int blocking ) {
 	}
 
 	// if we are not blocking now, and we were previously, always use the same box for removing the blocking areas
-	if( !(blocking&1) ) {
-		if (ent->AASblocking&1) {
+	if (!(blocking & 1)) {
+		if (ent->AASblocking & 1) {
 			// turn off old blocking areas
-			trap_AAS_SetAASBlockingEntity( ent->AASblocking_mins, ent->AASblocking_maxs, qfalse );
+			trap_AAS_SetAASBlockingEntity(ent->AASblocking_mins, ent->AASblocking_maxs, qfalse);
 			ent->AASblocking = qfalse;
 		}
 		// we're done
@@ -2308,24 +2265,25 @@ void G_SetAASBlockingEntity( gentity_t *ent, int blocking ) {
 	}
 
 	// if we are currently blocking, and we are being asked to block again, but with a different box, turn off previous blocking
-	if (blocking&1 && ent->AASblocking&1 && (!VectorCompare( ent->r.absmin, ent->AASblocking_mins ) || !VectorCompare( ent->r.absmax, ent->AASblocking_maxs ))) {
+	if (blocking & 1 && ent->AASblocking & 1 && (!VectorCompare(ent->r.absmin, ent->AASblocking_mins) || !VectorCompare(ent->r.absmax, ent->AASblocking_maxs))) {
 		// turn off old blocking areas
-		trap_AAS_SetAASBlockingEntity( ent->AASblocking_mins, ent->AASblocking_maxs, qfalse );
+		trap_AAS_SetAASBlockingEntity(ent->AASblocking_mins, ent->AASblocking_maxs, qfalse);
 	}
 
 	// if we are blocking now and before, and the bounds are the same, ignore
-	if ((blocking == ent->AASblocking) && (VectorCompare( ent->r.absmin, ent->AASblocking_mins ) && VectorCompare( ent->r.absmax, ent->AASblocking_maxs ))) {
+	if ((blocking == ent->AASblocking) && (VectorCompare(ent->r.absmin, ent->AASblocking_mins) && VectorCompare(ent->r.absmax, ent->AASblocking_maxs))) {
 		return;
 	}
 
 	//
 	// determine mover status
 	//
-	if(ent->s.eType == ET_EXPLOSIVE ) {
+	if (ent->s.eType == ET_EXPLOSIVE) {
 		blocking |= BLOCKINGFLAG_MOVER;
-	} else if( ent->s.eType == ET_CONSTRUCTIBLE && !(ent->spawnflags & 1024)) {
-		if( ent->spawnflags & 128 ) {	// must be blocking
-			if( !(ent->spawnflags & 512) ) {	// not ignored by AAS
+	}
+	else if (ent->s.eType == ET_CONSTRUCTIBLE && !(ent->spawnflags & 1024)) {
+		if (ent->spawnflags & 128) {	// must be blocking
+			if (!(ent->spawnflags & 512)) {	// not ignored by AAS
 				blocking |= BLOCKINGFLAG_MOVER;
 			}
 		}
@@ -2335,10 +2293,10 @@ void G_SetAASBlockingEntity( gentity_t *ent, int blocking ) {
 	// set the new blocking
 	//
 	ent->AASblocking = (blocking & ~BLOCKINGFLAG_MOVER);
-	trap_AAS_SetAASBlockingEntity( ent->r.absmin, ent->r.absmax, blocking );
-	if( blocking ) {
-		VectorCopy( ent->r.absmin, ent->AASblocking_mins );
-		VectorCopy( ent->r.absmax, ent->AASblocking_maxs );
+	trap_AAS_SetAASBlockingEntity(ent->r.absmin, ent->r.absmax, blocking);
+	if (blocking) {
+		VectorCopy(ent->r.absmin, ent->AASblocking_mins);
+		VectorCopy(ent->r.absmax, ent->AASblocking_maxs);
 	}
 }
 
@@ -2349,26 +2307,25 @@ BotRecordTeamDeath
   Allows the AAS to make dangerous routes more costly, therefore bots will avoid them when possible
 ===================
 */
-void BotRecordTeamDeath( int client )
+void BotRecordTeamDeath(int client)
 {
 	vec3_t org;
 	int area, travelflags, teamCount, team;
 	//
 //RF, disabling for now, seems to cause routing loops
-return;
+	return;
 
 	if (G_IsSinglePlayerGame()) return;
 	//
-	VectorCopy( BotGetOrigin( client ), org );
-	area = BotGetArea( client );
+	VectorCopy(BotGetOrigin(client), org);
+	area = BotGetArea(client);
 	if (!area) return;
-	travelflags = BotTravelFlagsForClient( client );
+	travelflags = BotTravelFlagsForClient(client);
 	team = level.clients[client].sess.sessionTeam;
-	teamCount = TeamCount( -1, team );
+	teamCount = TeamCount(-1, team);
 	//
-	trap_AAS_RecordTeamDeathArea( org, area, team, teamCount, travelflags );
+	trap_AAS_RecordTeamDeathArea(org, area, team, teamCount, travelflags);
 }
-
 
 /*
 ===============
@@ -2377,12 +2334,11 @@ BotRecordAttack
   src has just attacked dest
 ===============
 */
-void BotRecordAttack( int src, int dest )
+void BotRecordAttack(int src, int dest)
 {
 	g_entities[dest].botLastAttackedTime = level.time;
 	g_entities[dest].botLastAttackedEnt = src;
 }
-
 
 // START - Mad Doc - TDf
 /*
@@ -2397,70 +2353,69 @@ void BotDebug(int clientNum)
 	char buf[256];
 
 	// get the botstate
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	bs = &botstates[clientNum];
 
-	if( bs->inuse ) {
+	if (bs->inuse) {
 		// TAT - print more detailed info for follow leader
 		if (bs->leader > -1)
-			trap_Cvar_Set( "bot_debug_curAINode", va("%s: leader = %i tagent = %i", bs->ainodeText, bs->leader, bs->leader_tagent));
+			trap_Cvar_Set("bot_debug_curAINode", va("%s: leader = %i tagent = %i", bs->ainodeText, bs->leader, bs->leader_tagent));
 		else
-		trap_Cvar_Set( "bot_debug_curAINode", bs->ainodeText);
+			trap_Cvar_Set("bot_debug_curAINode", bs->ainodeText);
 		switch (bs->alertState)
 		{
-			case AISTATE_RELAXED:
-				trap_Cvar_Set( "bot_debug_alertState", "RELAXED");
-				break;
-			case AISTATE_QUERY:
-				trap_Cvar_Set( "bot_debug_alertState", "QUERY");
-				break;
-			case AISTATE_ALERT:
-				trap_Cvar_Set( "bot_debug_alertState", "ALERT");
-				break;
-			case AISTATE_COMBAT:
-				trap_Cvar_Set( "bot_debug_alertState", "COMBAT");
-				break;
-			default:
-				trap_Cvar_Set( "bot_debug_alertState", "ERROR bad state");
-				break;
+		case AISTATE_RELAXED:
+			trap_Cvar_Set("bot_debug_alertState", "RELAXED");
+			break;
+		case AISTATE_QUERY:
+			trap_Cvar_Set("bot_debug_alertState", "QUERY");
+			break;
+		case AISTATE_ALERT:
+			trap_Cvar_Set("bot_debug_alertState", "ALERT");
+			break;
+		case AISTATE_COMBAT:
+			trap_Cvar_Set("bot_debug_alertState", "COMBAT");
+			break;
+		default:
+			trap_Cvar_Set("bot_debug_alertState", "ERROR bad state");
+			break;
 		}
 
 		{
-			playerState_t	*ps = &bs->cur_ps;
-			animModelInfo_t	*animModelInfo = BG_GetCharacterForPlayerstate( ps )->animModelInfo;
-			trap_Cvar_Set( "bot_debug_anim", va( "leg-%s torso-%s", 
-							animModelInfo->animations[ps->legsAnim & ~ANIM_TOGGLEBIT]->name,
-							animModelInfo->animations[ps->torsoAnim & ~ANIM_TOGGLEBIT]->name ) );
+			playerState_t* ps = &bs->cur_ps;
+			animModelInfo_t* animModelInfo = BG_GetCharacterForPlayerstate(ps)->animModelInfo;
+			trap_Cvar_Set("bot_debug_anim", va("leg-%s torso-%s",
+				animModelInfo->animations[ps->legsAnim & ~ANIM_TOGGLEBIT]->name,
+				animModelInfo->animations[ps->torsoAnim & ~ANIM_TOGGLEBIT]->name));
 		}
 
-		trap_Cvar_Set( "bot_debug_pos", (va("(%f,%f,%f)", bs->origin[0], bs->origin[1], bs->origin[2])));
-		
+		trap_Cvar_Set("bot_debug_pos", (va("(%f,%f,%f)", bs->origin[0], bs->origin[1], bs->origin[2])));
+
 		// curr script function handled differently, so nothing here about it
 
 		Com_sprintf(buf, sizeof(buf), "%i", BotGetMovementAutonomyLevel(bs));
-		trap_Cvar_Set( "bot_debug_moveAut", buf);
+		trap_Cvar_Set("bot_debug_moveAut", buf);
 
 		// TAT 12/9/2002 - Throwing some extra info into the cover spot display
 		{
-			g_serverEntity_t *coverSpot = GetServerEntity(bs->seekCoverSpot);
+			g_serverEntity_t* coverSpot = GetServerEntity(bs->seekCoverSpot);
 			Com_sprintf(buf, sizeof(buf), "%i(%s)  Enemy = %i", bs->seekCoverSpot, coverSpot ? coverSpot->name : "", bs->enemy);
-		trap_Cvar_Set( "bot_debug_cover_spot", buf);
-	}
+			trap_Cvar_Set("bot_debug_cover_spot", buf);
+		}
 	}
 	else
 	{
-		trap_Cvar_Set( "bot_debug_curAINode", "NULL");
-		trap_Cvar_Set( "bot_debug_alertState", "NULL");
-		trap_Cvar_Set( "bot_debug_pos", "(--,--,--)");
-		trap_Cvar_Set( "bot_debug_scriptFunc", "NULL");
-		trap_Cvar_Set( "bot_debug_weapAut", "NULL");
-		trap_Cvar_Set( "bot_debug_moveAut", "NULL");
-		trap_Cvar_Set( "bot_debug_cover_spot", "NULL");
-		trap_Cvar_Set( "bot_debug_anim", "NULL");
+		trap_Cvar_Set("bot_debug_curAINode", "NULL");
+		trap_Cvar_Set("bot_debug_alertState", "NULL");
+		trap_Cvar_Set("bot_debug_pos", "(--,--,--)");
+		trap_Cvar_Set("bot_debug_scriptFunc", "NULL");
+		trap_Cvar_Set("bot_debug_weapAut", "NULL");
+		trap_Cvar_Set("bot_debug_moveAut", "NULL");
+		trap_Cvar_Set("bot_debug_cover_spot", "NULL");
+		trap_Cvar_Set("bot_debug_anim", "NULL");
 	}
 }
-
 
 // Mad Doc - TDF
 /*
@@ -2470,21 +2425,21 @@ GetBotAutonomies
   stuffs the parms with the appropriate data
 ===============
 */
-void GetBotAutonomies(int clientNum, int *weapAutonomy, int *moveAutonomy)
+void GetBotAutonomies(int clientNum, int* weapAutonomy, int* moveAutonomy)
 {
 	// get the botstate
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	bs = &botstates[clientNum];
 
 	if (bs->inuse) {
 		// use +1 so we can have 0 mean not found
 		*moveAutonomy = BotGetMovementAutonomyLevel(bs) + 1;
-	} else {
+	}
+	else {
 		*moveAutonomy = 0;
 	}
 }
-
 
 // Mad Doc - TDF
 /*
@@ -2494,9 +2449,9 @@ GetBotAmmo
   stuffs the parms with the appropriate data
 ===============
 */
-void GetBotAmmo(int clientNum, int *weapon, int *ammo, int *ammoclip)
+void GetBotAmmo(int clientNum, int* weapon, int* ammo, int* ammoclip)
 {
-	gentity_t *ent;
+	gentity_t* ent;
 
 	ent = &g_entities[clientNum];
 
@@ -2511,23 +2466,23 @@ void GetBotAmmo(int clientNum, int *weapon, int *ammo, int *ammoclip)
 void BotSetIdealViewAngles(int clientNum, vec3_t angle)
 {
 	// get the botstate
-	bot_state_t *bs;
+	bot_state_t* bs;
 
 	bs = &botstates[clientNum];
 	if (bs->inuse) {
-		VectorCopy( angle, bs->ideal_viewangles );
+		VectorCopy(angle, bs->ideal_viewangles);
 	}
 }
 
 // TAT 1/14/2003 - init the bot's movement autonomy pos to it's current position
-void BotInitMovementAutonomyPos(gentity_t *bot) {
+void BotInitMovementAutonomyPos(gentity_t* bot) {
 	bot_state_t* bs = &botstates[bot->s.number];
 
-	if( bs->inuse )
+	if (bs->inuse)
 	{
 		// TAT 1/14/2003 - set the autonomy position to the current position
-		VectorCopy( bot->client->ps.origin, bs->script.movementAutonomyPos );
-		VectorCopy( bot->client->ps.origin, bs->movementAutonomyPos );
+		VectorCopy(bot->client->ps.origin, bs->script.movementAutonomyPos);
+		VectorCopy(bot->client->ps.origin, bs->movementAutonomyPos);
 	}
 }
 
@@ -2536,7 +2491,7 @@ void BotInitMovementAutonomyPos(gentity_t *bot) {
 BotDebugViewClient
 ===================
 */
-void BotDebugViewClient( int client ) {
+void BotDebugViewClient(int client) {
 	static int lastChange;
 	if (bot_debug.integer != 10) return;
 	if (!g_cheats.integer) return;

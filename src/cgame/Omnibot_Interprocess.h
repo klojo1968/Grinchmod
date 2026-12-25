@@ -1,4 +1,3 @@
-
 typedef enum
 {
 	IP_NoError,

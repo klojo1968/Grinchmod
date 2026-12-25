@@ -8,26 +8,26 @@ CG_AdjustFrom640
 Adjusted for resolution and screen aspect ratio
 ================
 */
-void CG_AdjustFrom640( float *x, float *y, float *w, float *h ) {
+void CG_AdjustFrom640(float* x, float* y, float* w, float* h) {
 #if 0
 	// adjust for wide screens
-	if ( cgs.glconfig.vidWidth * 480 > cgs.glconfig.vidHeight * 640 ) {
-		*x += 0.5 * ( cgs.glconfig.vidWidth - ( cgs.glconfig.vidHeight * 640 / 480 ) );
+	if (cgs.glconfig.vidWidth * 480 > cgs.glconfig.vidHeight * 640) {
+		*x += 0.5 * (cgs.glconfig.vidWidth - (cgs.glconfig.vidHeight * 640 / 480));
 	}
 #endif
 
-/*	if ( (cg.showGameView) && cg.refdef_current->width ) {
-		float xscale = ( ( cg.refdef_current->width / cgs.screenXScale ) / 640.f );
-		float yscale = ( ( cg.refdef_current->height / cgs.screenYScale ) / 480.f );
+	/*	if ( (cg.showGameView) && cg.refdef_current->width ) {
+			float xscale = ( ( cg.refdef_current->width / cgs.screenXScale ) / 640.f );
+			float yscale = ( ( cg.refdef_current->height / cgs.screenYScale ) / 480.f );
 
-		(*x) = (*x) * xscale + ( cg.refdef_current->x / cgs.screenXScale );
-		(*y) = (*y) * yscale + ( cg.refdef_current->y / cgs.screenYScale );
-		(*w) *= xscale;
-		(*h) *= yscale;
-	}*/
+			(*x) = (*x) * xscale + ( cg.refdef_current->x / cgs.screenXScale );
+			(*y) = (*y) * yscale + ( cg.refdef_current->y / cgs.screenYScale );
+			(*w) *= xscale;
+			(*h) *= yscale;
+		}*/
 
-	// scale for screen sizes
-	*x *= cgs.screenXScale;
+		// scale for screen sizes
+	* x *= cgs.screenXScale;
 	*y *= cgs.screenYScale;
 	*w *= cgs.screenXScale;
 	*h *= cgs.screenYScale;
@@ -40,13 +40,13 @@ CG_FillRect
 Coordinates are 640*480 virtual values
 =================
 */
-void CG_FillRect( float x, float y, float width, float height, const float *color ) {
-	trap_R_SetColor( color );
+void CG_FillRect(float x, float y, float width, float height, const float* color) {
+	trap_R_SetColor(color);
 
-	CG_AdjustFrom640( &x, &y, &width, &height );
-	trap_R_DrawStretchPic( x, y, width, height, 0, 0, 0, 1, cgs.media.whiteShader );
+	CG_AdjustFrom640(&x, &y, &width, &height);
+	trap_R_DrawStretchPic(x, y, width, height, 0, 0, 0, 1, cgs.media.whiteShader);
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
 /*
@@ -54,15 +54,14 @@ void CG_FillRect( float x, float y, float width, float height, const float *colo
 CG_FillRectGradient
 ==============
 */
-void CG_FillRectGradient( float x, float y, float width, float height, const float *color, const float *gradcolor, int gradientType ) {
-	trap_R_SetColor( color );
+void CG_FillRectGradient(float x, float y, float width, float height, const float* color, const float* gradcolor, int gradientType) {
+	trap_R_SetColor(color);
 
-	CG_AdjustFrom640( &x, &y, &width, &height );
-	trap_R_DrawStretchPicGradient( x, y, width, height, 0, 0, 0, 0, cgs.media.whiteShader, gradcolor, gradientType );
+	CG_AdjustFrom640(&x, &y, &width, &height);
+	trap_R_DrawStretchPicGradient(x, y, width, height, 0, 0, 0, 0, cgs.media.whiteShader, gradcolor, gradientType);
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
-
 
 /*
 ==============
@@ -82,7 +81,6 @@ flags:
 ==============
 */
 
-
 // TODO: these flags will be shared, but it was easier to work on stuff if I wasn't changing header files a lot
 #define BAR_LEFT		0x0001
 #define BAR_CENTER		0x0002
@@ -97,95 +95,94 @@ flags:
 
 #define BAR_BORDERSIZE 2
 
-void CG_FilledBar(float x, float y, float w, float h, float *startColor, float *endColor, const float *bgColor, float frac, int flags) {
-	vec4_t	backgroundcolor = {1, 1, 1, 0.25f}, colorAtPos;	// colorAtPos is the lerped color if necessary
+void CG_FilledBar(float x, float y, float w, float h, float* startColor, float* endColor, const float* bgColor, float frac, int flags) {
+	vec4_t	backgroundcolor = { 1, 1, 1, 0.25f }, colorAtPos;	// colorAtPos is the lerped color if necessary
 	int indent = BAR_BORDERSIZE;
 
-	if( frac > 1 ) {
+	if (frac > 1) {
 		frac = 1.f;
 	}
-	if( frac < 0 ) {
+	if (frac < 0) {
 		frac = 0;
 	}
 
-	if((flags&BAR_BG) && bgColor) {	// BAR_BG set, and color specified, use specified bg color
+	if ((flags & BAR_BG) && bgColor) {	// BAR_BG set, and color specified, use specified bg color
 		Vector4Copy(bgColor, backgroundcolor);
 	}
 
-	if(flags&BAR_LERP_COLOR) {
+	if (flags & BAR_LERP_COLOR) {
 		Vector4Average(startColor, endColor, frac, colorAtPos);
 	}
 
 	// background
-	if((flags&BAR_BG)) {
+	if ((flags & BAR_BG)) {
 		// draw background at full size and shrink the remaining box to fit inside with a border.  (alternate border may be specified by a BAR_BGSPACING_xx)
-		CG_FillRect (	x,
-						y,
-						w,
-						h,
-						backgroundcolor );
+		CG_FillRect(x,
+			y,
+			w,
+			h,
+			backgroundcolor);
 
-		if(flags&BAR_BGSPACING_X0Y0) {			// fill the whole box (no border)
-
-		} else if(flags&BAR_BGSPACING_X0Y5) {	// spacing created for weapon heat
-			indent*=3;
-			y+=indent;
-			h-=(2*indent);
-
-		} else {								// default spacing of 2 units on each side
-			x+=indent;
-			y+=indent;
-			w-=(2*indent);
-			h-=(2*indent);
+		if (flags & BAR_BGSPACING_X0Y0) {			// fill the whole box (no border)
+		}
+		else if (flags & BAR_BGSPACING_X0Y5) {	// spacing created for weapon heat
+			indent *= 3;
+			y += indent;
+			h -= (2 * indent);
+		}
+		else {								// default spacing of 2 units on each side
+			x += indent;
+			y += indent;
+			w -= (2 * indent);
+			h -= (2 * indent);
 		}
 	}
-
 
 	// adjust for horiz/vertical and draw the fractional box
-	if(flags&BAR_VERT) {
-		if(flags&BAR_LEFT) {	// TODO: remember to swap colors on the ends here
-			y+=(h*(1-frac));
-		} else if (flags&BAR_CENTER) {
-			y+=(h*(1-frac)/2);
+	if (flags & BAR_VERT) {
+		if (flags & BAR_LEFT) {	// TODO: remember to swap colors on the ends here
+			y += (h * (1 - frac));
+		}
+		else if (flags & BAR_CENTER) {
+			y += (h * (1 - frac) / 2);
 		}
 
-		if(flags&BAR_LERP_COLOR) {
-			CG_FillRect ( x, y, w, h * frac, colorAtPos );
-		} else {
-//			CG_FillRectGradient ( x, y, w, h * frac, startColor, endColor, 0 );
-			CG_FillRect ( x, y, w, h * frac, startColor );
+		if (flags & BAR_LERP_COLOR) {
+			CG_FillRect(x, y, w, h * frac, colorAtPos);
 		}
-
-	} else {
-
-		if(flags&BAR_LEFT) {	// TODO: remember to swap colors on the ends here
-			x+=(w*(1-frac));
-		} else if (flags&BAR_CENTER) {
-			x+=(w*(1-frac)/2);
-		}
-
-		if(flags&BAR_LERP_COLOR) {
-			CG_FillRect ( x, y, w*frac, h, colorAtPos );
-		} else {
-//			CG_FillRectGradient ( x, y, w * frac, h, startColor, endColor, 0 );
-			CG_FillRect ( x, y, w*frac, h, startColor );
+		else {
+			//			CG_FillRectGradient ( x, y, w, h * frac, startColor, endColor, 0 );
+			CG_FillRect(x, y, w, h * frac, startColor);
 		}
 	}
+	else {
+		if (flags & BAR_LEFT) {	// TODO: remember to swap colors on the ends here
+			x += (w * (1 - frac));
+		}
+		else if (flags & BAR_CENTER) {
+			x += (w * (1 - frac) / 2);
+		}
 
+		if (flags & BAR_LERP_COLOR) {
+			CG_FillRect(x, y, w * frac, h, colorAtPos);
+		}
+		else {
+			//			CG_FillRectGradient ( x, y, w * frac, h, startColor, endColor, 0 );
+			CG_FillRect(x, y, w * frac, h, startColor);
+		}
+	}
 }
-
 
 /*
 =================
 CG_HorizontalPercentBar
 =================
 */
-void CG_HorizontalPercentBar( float x, float y, float width, float height, float percent ) {
-	vec4_t	bgcolor = {0.5f, 0.5f, 0.5f, 0.3f},
-			color = {1.0f, 1.0f, 1.0f, 0.3f};
-	CG_FilledBar(x, y, width, height, color, NULL, bgcolor, percent, BAR_BG|BAR_NOHUDALPHA);
+void CG_HorizontalPercentBar(float x, float y, float width, float height, float percent) {
+	vec4_t	bgcolor = { 0.5f, 0.5f, 0.5f, 0.3f },
+		color = { 1.0f, 1.0f, 1.0f, 0.3f };
+	CG_FilledBar(x, y, width, height, color, NULL, bgcolor, percent, BAR_BG | BAR_NOHUDALPHA);
 }
-
 
 /*
 ================
@@ -194,30 +191,30 @@ CG_DrawSides
 Coords are virtual 640x480
 ================
 */
-void CG_DrawSides( float x, float y, float w, float h, float size ) {
-	CG_AdjustFrom640( &x, &y, &w, &h );
+void CG_DrawSides(float x, float y, float w, float h, float size) {
+	CG_AdjustFrom640(&x, &y, &w, &h);
 	size *= cgs.screenXScale;
-	trap_R_DrawStretchPic( x, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader );
-	trap_R_DrawStretchPic( x + w - size, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader );
+	trap_R_DrawStretchPic(x, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_DrawStretchPic(x + w - size, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader);
 }
 
-void CG_DrawTopBottom( float x, float y, float w, float h, float size ) {
-	CG_AdjustFrom640( &x, &y, &w, &h );
+void CG_DrawTopBottom(float x, float y, float w, float h, float size) {
+	CG_AdjustFrom640(&x, &y, &w, &h);
 	size *= cgs.screenYScale;
-	trap_R_DrawStretchPic( x, y, w, size, 0, 0, 0, 0, cgs.media.whiteShader );
-	trap_R_DrawStretchPic( x, y + h - size, w, size, 0, 0, 0, 0, cgs.media.whiteShader );
+	trap_R_DrawStretchPic(x, y, w, size, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_DrawStretchPic(x, y + h - size, w, size, 0, 0, 0, 0, cgs.media.whiteShader);
 }
 
-void CG_DrawSides_NoScale( float x, float y, float w, float h, float size ) {
-	CG_AdjustFrom640( &x, &y, &w, &h );
-	trap_R_DrawStretchPic( x, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader );
-	trap_R_DrawStretchPic( x + w - size, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader );
+void CG_DrawSides_NoScale(float x, float y, float w, float h, float size) {
+	CG_AdjustFrom640(&x, &y, &w, &h);
+	trap_R_DrawStretchPic(x, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_DrawStretchPic(x + w - size, y, size, h, 0, 0, 0, 0, cgs.media.whiteShader);
 }
 
-void CG_DrawTopBottom_NoScale( float x, float y, float w, float h, float size ) {
-	CG_AdjustFrom640( &x, &y, &w, &h );
-	trap_R_DrawStretchPic( x, y, w, size, 0, 0, 0, 0, cgs.media.whiteShader );
-	trap_R_DrawStretchPic( x, y + h - size, w, size, 0, 0, 0, 0, cgs.media.whiteShader );
+void CG_DrawTopBottom_NoScale(float x, float y, float w, float h, float size) {
+	CG_AdjustFrom640(&x, &y, &w, &h);
+	trap_R_DrawStretchPic(x, y, w, size, 0, 0, 0, 0, cgs.media.whiteShader);
+	trap_R_DrawStretchPic(x, y + h - size, w, size, 0, 0, 0, 0, cgs.media.whiteShader);
 }
 
 /*
@@ -227,24 +224,23 @@ UI_DrawRect
 Coordinates are 640*480 virtual values
 =================
 */
-void CG_DrawRect( float x, float y, float width, float height, float size, const float *color ) {
-	trap_R_SetColor( color );
+void CG_DrawRect(float x, float y, float width, float height, float size, const float* color) {
+	trap_R_SetColor(color);
 
 	CG_DrawTopBottom(x, y, width, height, size);
 	CG_DrawSides(x, y, width, height, size);
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
-void CG_DrawRect_FixedBorder( float x, float y, float width, float height, int border, const float *color ) {
-	trap_R_SetColor( color );
+void CG_DrawRect_FixedBorder(float x, float y, float width, float height, int border, const float* color) {
+	trap_R_SetColor(color);
 
-	CG_DrawTopBottom_NoScale( x, y, width, height, border );
-	CG_DrawSides_NoScale( x, y, width, height, border );
+	CG_DrawTopBottom_NoScale(x, y, width, height, border);
+	CG_DrawSides_NoScale(x, y, width, height, border);
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
-
 
 /*
 ================
@@ -255,9 +251,9 @@ Allows passing of st co-ords
 Coordinates are 640*480 virtual values
 =================
 */
-void CG_DrawPicST( float x, float y, float width, float height, float s0, float t0, float s1, float t1, qhandle_t hShader ) {
-	CG_AdjustFrom640( &x, &y, &width, &height );
-	trap_R_DrawStretchPic( x, y, width, height, s0, t0, s1, t1, hShader );
+void CG_DrawPicST(float x, float y, float width, float height, float s0, float t0, float s1, float t1, qhandle_t hShader) {
+	CG_AdjustFrom640(&x, &y, &width, &height);
+	trap_R_DrawStretchPic(x, y, width, height, s0, t0, s1, t1, hShader);
 }
 
 /*
@@ -267,14 +263,14 @@ CG_DrawPic
 Coordinates are 640*480 virtual values
 =================
 */
-void CG_DrawPic( float x, float y, float width, float height, qhandle_t hShader ) {
+void CG_DrawPic(float x, float y, float width, float height, qhandle_t hShader) {
 	float	s0;
 	float	s1;
 	float	t0;
 	float	t1;
 
-	if( width < 0 ) {	// flip about vertical
-		width  = -width;
+	if (width < 0) {	// flip about vertical
+		width = -width;
 		s0 = 1;
 		s1 = 0;
 	}
@@ -283,8 +279,8 @@ void CG_DrawPic( float x, float y, float width, float height, qhandle_t hShader 
 		s1 = 1;
 	}
 
-	if( height < 0 ) {	// flip about horizontal
-		height= -height;
+	if (height < 0) {	// flip about horizontal
+		height = -height;
 		t0 = 1;
 		t1 = 0;
 	}
@@ -292,9 +288,9 @@ void CG_DrawPic( float x, float y, float width, float height, qhandle_t hShader 
 		t0 = 0;
 		t1 = 1;
 	}
-	
-	CG_AdjustFrom640( &x, &y, &width, &height );
-	trap_R_DrawStretchPic( x, y, width, height, s0, t0, s1, t1, hShader );
+
+	CG_AdjustFrom640(&x, &y, &width, &height);
+	trap_R_DrawStretchPic(x, y, width, height, s0, t0, s1, t1, hShader);
 }
 
 // NERVE - SMF
@@ -305,11 +301,10 @@ CG_DrawRotatedPic
 Coordinates are 640*480 virtual values
 =================
 */
-void CG_DrawRotatedPic( float x, float y, float width, float height, qhandle_t hShader, float angle ) {
+void CG_DrawRotatedPic(float x, float y, float width, float height, qhandle_t hShader, float angle) {
+	CG_AdjustFrom640(&x, &y, &width, &height);
 
-	CG_AdjustFrom640( &x, &y, &width, &height );
-
-	trap_R_DrawRotatedPic( x, y, width, height, 0, 0, 1, 1, hShader, angle );
+	trap_R_DrawRotatedPic(x, y, width, height, 0, 0, 1, 1, hShader, angle);
 }
 // -NERVE - SMF
 
@@ -320,7 +315,7 @@ CG_DrawChar
 Coordinates and size in 640*480 virtual screen size
 ===============
 */
-void CG_DrawChar( int x, int y, int width, int height, int ch ) {
+void CG_DrawChar(int x, int y, int width, int height, int ch) {
 	int row, col;
 	float frow, fcol;
 	float size;
@@ -328,7 +323,7 @@ void CG_DrawChar( int x, int y, int width, int height, int ch ) {
 
 	ch &= 255;
 
-	if ( ch == ' ' ) {
+	if (ch == ' ') {
 		return;
 	}
 
@@ -336,19 +331,19 @@ void CG_DrawChar( int x, int y, int width, int height, int ch ) {
 	ay = y;
 	aw = width;
 	ah = height;
-	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
+	CG_AdjustFrom640(&ax, &ay, &aw, &ah);
 
-	row = ch>>4;
-	col = ch&15;
+	row = ch >> 4;
+	col = ch & 15;
 
-	frow = row*0.0625;
-	fcol = col*0.0625;
+	frow = row * 0.0625;
+	fcol = col * 0.0625;
 	size = 0.0625;
 
-	trap_R_DrawStretchPic( ax, ay, aw, ah,
-					   fcol, frow, 
-					   fcol + size, frow + size, 
-					   cgs.media.charsetShader );
+	trap_R_DrawStretchPic(ax, ay, aw, ah,
+		fcol, frow,
+		fcol + size, frow + size,
+		cgs.media.charsetShader);
 }
 
 /*
@@ -358,7 +353,7 @@ CG_DrawChar2
 Coordinates and size in 640*480 virtual screen size
 ===============
 */
-void CG_DrawChar2( int x, int y, int width, int height, int ch ) {
+void CG_DrawChar2(int x, int y, int width, int height, int ch) {
 	int row, col;
 	float frow, fcol;
 	float size;
@@ -366,7 +361,7 @@ void CG_DrawChar2( int x, int y, int width, int height, int ch ) {
 
 	ch &= 255;
 
-	if ( ch == ' ' ) {
+	if (ch == ' ') {
 		return;
 	}
 
@@ -374,19 +369,19 @@ void CG_DrawChar2( int x, int y, int width, int height, int ch ) {
 	ay = y;
 	aw = width;
 	ah = height;
-	CG_AdjustFrom640( &ax, &ay, &aw, &ah );
+	CG_AdjustFrom640(&ax, &ay, &aw, &ah);
 
-	row = ch>>4;
-	col = ch&15;
+	row = ch >> 4;
+	col = ch & 15;
 
-	frow = row*0.0625;
-	fcol = col*0.0625;
+	frow = row * 0.0625;
+	fcol = col * 0.0625;
 	size = 0.0625;
 
-	trap_R_DrawStretchPic( ax, ay, aw, ah,
-					   fcol, frow, 
-					   fcol + size, frow + size, 
-					   cgs.media.menucharsetShader );
+	trap_R_DrawStretchPic(ax, ay, aw, ah,
+		fcol, frow,
+		fcol + size, frow + size,
+		cgs.media.menucharsetShader);
 }
 
 // JOSEPH 4-25-00
@@ -400,30 +395,30 @@ to a fixed color.
 Coordinates are at 640 by 480 virtual resolution
 ==================
 */
-void CG_DrawStringExt( int x, int y, const char *string, const float *setColor, 
-		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
+void CG_DrawStringExt(int x, int y, const char* string, const float* setColor,
+	qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars) {
 	vec4_t		color;
-	const char	*s;
+	const char* s;
 	int			xx;
 	int			cnt;
 
 	if (maxChars <= 0)
 		maxChars = 32767; // do them all!
-	
+
 	// draw the drop shadow
 	if (shadow) {
 		color[0] = color[1] = color[2] = 0;
 		color[3] = setColor[3];
-		trap_R_SetColor( color );
+		trap_R_SetColor(color);
 		s = string;
 		xx = x;
 		cnt = 0;
-		while ( *s && cnt < maxChars) {
-			if ( Q_IsColorString( s ) ) {
+		while (*s && cnt < maxChars) {
+			if (Q_IsColorString(s)) {
 				s += 2;
 				continue;
 			}
-			CG_DrawChar( xx + 1, y + 1, charWidth, charHeight, *s );
+			CG_DrawChar(xx + 1, y + 1, charWidth, charHeight, *s);
 			cnt++;
 			xx += charWidth;
 			s++;
@@ -434,27 +429,28 @@ void CG_DrawStringExt( int x, int y, const char *string, const float *setColor,
 	s = string;
 	xx = x;
 	cnt = 0;
-	trap_R_SetColor( setColor );
-	while ( *s && cnt < maxChars) {
-		if ( Q_IsColorString( s ) ) {
-			if ( !forceColor ) {
-				if( *(s+1) == COLOR_NULL ) {
-					memcpy( color, setColor, sizeof(color) );
-				} else {
-					memcpy( color, g_color_table[ColorIndex(*(s+1))], sizeof( color ) );
+	trap_R_SetColor(setColor);
+	while (*s && cnt < maxChars) {
+		if (Q_IsColorString(s)) {
+			if (!forceColor) {
+				if (*(s + 1) == COLOR_NULL) {
+					memcpy(color, setColor, sizeof(color));
+				}
+				else {
+					memcpy(color, g_color_table[ColorIndex(*(s + 1))], sizeof(color));
 					color[3] = setColor[3];
 				}
-				trap_R_SetColor( color );
+				trap_R_SetColor(color);
 			}
 			s += 2;
 			continue;
 		}
-		CG_DrawChar( xx, y, charWidth, charHeight, *s );
+		CG_DrawChar(xx, y, charWidth, charHeight, *s);
 		xx += charWidth;
 		cnt++;
 		s++;
 	}
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
 /*==================
@@ -468,10 +464,10 @@ Coordinates are at 640 by 480 virtual resolution
 */
 
 //Gordon: Modified to have configurable drop shadow offset
-void CG_DrawStringExt_Shadow( int x, int y, const char *string, const float *setColor, 
-		qboolean forceColor, int shadow, int charWidth, int charHeight, int maxChars ) {
+void CG_DrawStringExt_Shadow(int x, int y, const char* string, const float* setColor,
+	qboolean forceColor, int shadow, int charWidth, int charHeight, int maxChars) {
 	vec4_t		color;
-	const char	*s;
+	const char* s;
 	int			xx;
 	int			cnt;
 
@@ -482,16 +478,16 @@ void CG_DrawStringExt_Shadow( int x, int y, const char *string, const float *set
 	if (shadow) {
 		color[0] = color[1] = color[2] = 0;
 		color[3] = setColor[3];
-		trap_R_SetColor( color );
+		trap_R_SetColor(color);
 		s = string;
 		xx = x;
 		cnt = 0;
-		while ( *s && cnt < maxChars) {
-			if ( Q_IsColorString( s ) ) {
+		while (*s && cnt < maxChars) {
+			if (Q_IsColorString(s)) {
 				s += 2;
 				continue;
 			}
-			CG_DrawChar2( xx + ((charWidth<12)?1:2), y + ((charHeight<12)?1:2), charWidth, charHeight, *s );
+			CG_DrawChar2(xx + ((charWidth < 12) ? 1 : 2), y + ((charHeight < 12) ? 1 : 2), charWidth, charHeight, *s);
 			cnt++;
 			xx += charWidth;
 			s++;
@@ -502,31 +498,32 @@ void CG_DrawStringExt_Shadow( int x, int y, const char *string, const float *set
 	s = string;
 	xx = x;
 	cnt = 0;
-	trap_R_SetColor( setColor );
-	while ( *s && cnt < maxChars) {
-		if ( Q_IsColorString( s ) ) {
-			if ( !forceColor ) {
-				if( *(s+1) == COLOR_NULL ) {
-					memcpy( color, setColor, sizeof(color) );
-				} else {
-					memcpy( color, g_color_table[ColorIndex(*(s+1))], sizeof( color ) );
+	trap_R_SetColor(setColor);
+	while (*s && cnt < maxChars) {
+		if (Q_IsColorString(s)) {
+			if (!forceColor) {
+				if (*(s + 1) == COLOR_NULL) {
+					memcpy(color, setColor, sizeof(color));
+				}
+				else {
+					memcpy(color, g_color_table[ColorIndex(*(s + 1))], sizeof(color));
 					color[3] = setColor[3];
 				}
-				trap_R_SetColor( color );
+				trap_R_SetColor(color);
 			}
 			s += 2;
 			continue;
 		}
-		CG_DrawChar2( xx, y, charWidth, charHeight, *s );
+		CG_DrawChar2(xx, y, charWidth, charHeight, *s);
 		xx += charWidth;
 		cnt++;
 		s++;
 	}
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
-void CG_DrawStringExt2( int x, int y, const char *string, const float *setColor, 
-		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
+void CG_DrawStringExt2(int x, int y, const char* string, const float* setColor,
+	qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars) {
 	CG_DrawStringExt_Shadow(x, y, string, setColor, forceColor, shadow ? 2 : 0, charWidth, charHeight, maxChars);
 }
 
@@ -539,10 +536,10 @@ to a fixed color.
 Coordinates are at 640 by 480 virtual resolution
 ==================
 */
-void CG_DrawStringExt3( int x, int y, const char *string, const float *setColor, 
-		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
+void CG_DrawStringExt3(int x, int y, const char* string, const float* setColor,
+	qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars) {
 	vec4_t		color;
-	const char	*s;
+	const char* s;
 	int			xx;
 	int			cnt;
 
@@ -551,31 +548,31 @@ void CG_DrawStringExt3( int x, int y, const char *string, const float *setColor,
 
 	s = string;
 	xx = 0;
-	
+
 	while (*s) {
 		xx += charWidth;
 		s++;
 	}
-	
-	x -= xx; 
-	
+
+	x -= xx;
+
 	s = string;
 	xx = x;
-	
+
 	// draw the drop shadow
 	if (shadow) {
 		color[0] = color[1] = color[2] = 0;
 		color[3] = setColor[3];
-		trap_R_SetColor( color );
+		trap_R_SetColor(color);
 		s = string;
 		xx = x;
 		cnt = 0;
-		while ( *s && cnt < maxChars) {
-			if ( Q_IsColorString( s ) ) {
+		while (*s && cnt < maxChars) {
+			if (Q_IsColorString(s)) {
 				s += 2;
 				continue;
 			}
-			CG_DrawChar2( xx + ((charWidth<12)?1:2), y + ((charHeight<12)?1:2), charWidth, charHeight, *s );
+			CG_DrawChar2(xx + ((charWidth < 12) ? 1 : 2), y + ((charHeight < 12) ? 1 : 2), charWidth, charHeight, *s);
 			cnt++;
 			xx += charWidth;
 			s++;
@@ -586,27 +583,28 @@ void CG_DrawStringExt3( int x, int y, const char *string, const float *setColor,
 	s = string;
 	xx = x;
 	cnt = 0;
-	trap_R_SetColor( setColor );
-	while ( *s && cnt < maxChars) {
-		if ( Q_IsColorString( s ) ) {
-			if ( !forceColor ) {
-				if( *(s+1) == COLOR_NULL ) {
-					memcpy( color, setColor, sizeof(color) );
-				} else {
-					memcpy( color, g_color_table[ColorIndex(*(s+1))], sizeof( color ) );
+	trap_R_SetColor(setColor);
+	while (*s && cnt < maxChars) {
+		if (Q_IsColorString(s)) {
+			if (!forceColor) {
+				if (*(s + 1) == COLOR_NULL) {
+					memcpy(color, setColor, sizeof(color));
+				}
+				else {
+					memcpy(color, g_color_table[ColorIndex(*(s + 1))], sizeof(color));
 					color[3] = setColor[3];
 				}
-				trap_R_SetColor( color );
+				trap_R_SetColor(color);
 			}
 			s += 2;
 			continue;
 		}
-		CG_DrawChar2( xx, y, charWidth, charHeight, *s );
+		CG_DrawChar2(xx, y, charWidth, charHeight, *s);
 		xx += charWidth;
 		cnt++;
 		s++;
 	}
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
 /*
@@ -619,7 +617,7 @@ to a fixed color.
 Coordinates are at 640 by 480 virtual resolution
 ==================
 */
-/*void CG_DrawStringExt2( int x, int y, const char *string, const float *setColor, 
+/*void CG_DrawStringExt2( int x, int y, const char *string, const float *setColor,
 		qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars ) {
 	vec4_t		color;
 	const char	*s;
@@ -672,45 +670,45 @@ Coordinates are at 640 by 480 virtual resolution
 	trap_R_SetColor( NULL );
 }*/
 
-void CG_DrawBigString( int x, int y, const char *s, float alpha ) {
+void CG_DrawBigString(int x, int y, const char* s, float alpha) {
 	float	color[4];
 
 	color[0] = color[1] = color[2] = 1.0;
 	color[3] = alpha;
 	//CG_DrawStringExt( x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
-	CG_DrawStringExt2( x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
+	CG_DrawStringExt2(x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0);
 }
 
-void CG_DrawBigStringColor( int x, int y, const char *s, vec4_t color ) {
+void CG_DrawBigStringColor(int x, int y, const char* s, vec4_t color) {
 	//CG_DrawStringExt( x, y, s, color, qtrue, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
-	CG_DrawStringExt2( x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
+	CG_DrawStringExt2(x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0);
 }
 // END JOSEPH
 
 // JOSEPH 4-25-00
-void CG_DrawBigString2( int x, int y, const char *s, float alpha ) {
+void CG_DrawBigString2(int x, int y, const char* s, float alpha) {
 	float	color[4];
 
 	color[0] = color[1] = color[2] = 1.0;
 	color[3] = alpha;
-	CG_DrawStringExt3( x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
+	CG_DrawStringExt3(x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0);
 }
 
-void CG_DrawBigStringColor2( int x, int y, const char *s, vec4_t color ) {
-	CG_DrawStringExt3( x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0 );
+void CG_DrawBigStringColor2(int x, int y, const char* s, vec4_t color) {
+	CG_DrawStringExt3(x, y, s, color, qfalse, qtrue, BIGCHAR_WIDTH, BIGCHAR_HEIGHT, 0);
 }
 // END JOSEPH
 
-void CG_DrawSmallString( int x, int y, const char *s, float alpha ) {
+void CG_DrawSmallString(int x, int y, const char* s, float alpha) {
 	float	color[4];
 
 	color[0] = color[1] = color[2] = 1.0;
 	color[3] = alpha;
-	CG_DrawStringExt( x, y, s, color, qfalse, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
+	CG_DrawStringExt(x, y, s, color, qfalse, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0);
 }
 
-void CG_DrawSmallStringColor( int x, int y, const char *s, vec4_t color ) {
-	CG_DrawStringExt( x, y, s, color, qtrue, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0 );
+void CG_DrawSmallStringColor(int x, int y, const char* s, vec4_t color) {
+	CG_DrawStringExt(x, y, s, color, qtrue, qfalse, SMALLCHAR_WIDTH, SMALLCHAR_HEIGHT, 0);
 }
 
 /*
@@ -720,14 +718,15 @@ CG_DrawStrlen
 Returns character count, skiping color escape codes
 =================
 */
-int CG_DrawStrlen( const char *str ) {
-	const char *s = str;
+int CG_DrawStrlen(const char* str) {
+	const char* s = str;
 	int count = 0;
 
-	while ( *s ) {
-		if ( Q_IsColorString( s ) ) {
+	while (*s) {
+		if (Q_IsColorString(s)) {
 			s += 2;
-		} else {
+		}
+		else {
 			count++;
 			s++;
 		}
@@ -744,16 +743,14 @@ This repeats a 64*64 tile graphic to fill the screen around a sized down
 refresh window.
 =============
 */
-static void CG_TileClearBox( int x, int y, int w, int h, qhandle_t hShader ) {
+static void CG_TileClearBox(int x, int y, int w, int h, qhandle_t hShader) {
 	float	s1, t1, s2, t2;
-	s1 = x/64.0;
-	t1 = y/64.0;
-	s2 = (x+w)/64.0;
-	t2 = (y+h)/64.0;
-	trap_R_DrawStretchPic( x, y, w, h, s1, t1, s2, t2, hShader );
+	s1 = x / 64.0;
+	t1 = y / 64.0;
+	s2 = (x + w) / 64.0;
+	t2 = (y + h) / 64.0;
+	trap_R_DrawStretchPic(x, y, w, h, s1, t1, s2, t2, hShader);
 }
-
-
 
 /*
 ==============
@@ -762,61 +759,60 @@ CG_TileClear
 Clear around a sized down screen
 ==============
 */
-void CG_TileClear( void ) {
+void CG_TileClear(void) {
 	int		top, bottom, left, right;
 	int		w, h;
 
 	w = cgs.glconfig.vidWidth;
 	h = cgs.glconfig.vidHeight;
 
-	if ( cg.refdef.x == 0 && cg.refdef.y == 0 && 
-		cg.refdef.width == w && cg.refdef.height == h ) {
+	if (cg.refdef.x == 0 && cg.refdef.y == 0 &&
+		cg.refdef.width == w && cg.refdef.height == h) {
 		return;		// full screen rendering
 	}
 
 	top = cg.refdef.y;
-	bottom = top + cg.refdef.height-1;
+	bottom = top + cg.refdef.height - 1;
 	left = cg.refdef.x;
-	right = left + cg.refdef.width-1;
+	right = left + cg.refdef.width - 1;
 
 	// clear above view screen
-	CG_TileClearBox( 0, 0, w, top, cgs.media.backTileShader );
+	CG_TileClearBox(0, 0, w, top, cgs.media.backTileShader);
 
 	// clear below view screen
-	CG_TileClearBox( 0, bottom, w, h - bottom, cgs.media.backTileShader );
+	CG_TileClearBox(0, bottom, w, h - bottom, cgs.media.backTileShader);
 
 	// clear left of view screen
-	CG_TileClearBox( 0, top, left, bottom - top + 1, cgs.media.backTileShader );
+	CG_TileClearBox(0, top, left, bottom - top + 1, cgs.media.backTileShader);
 
 	// clear right of view screen
-	CG_TileClearBox( right, top, w - right, bottom - top + 1, cgs.media.backTileShader );
+	CG_TileClearBox(right, top, w - right, bottom - top + 1, cgs.media.backTileShader);
 }
-
-
 
 /*
 ================
 CG_FadeColor
 ================
 */
-float *CG_FadeColor( int startMsec, int totalMsec ) {
+float* CG_FadeColor(int startMsec, int totalMsec) {
 	static vec4_t		color;
 	int			t;
 
-	if ( startMsec == 0 ) {
+	if (startMsec == 0) {
 		return NULL;
 	}
 
 	t = cg.time - startMsec;
 
-	if ( t >= totalMsec ) {
+	if (t >= totalMsec) {
 		return NULL;
 	}
 
 	// fade out
-	if ( totalMsec - t < FADE_TIME ) {
-		color[3] = ( totalMsec - t ) * 1.0/FADE_TIME;
-	} else {
+	if (totalMsec - t < FADE_TIME) {
+		color[3] = (totalMsec - t) * 1.0 / FADE_TIME;
+	}
+	else {
 		color[3] = 1.0;
 	}
 	color[0] = color[1] = color[2] = 1.f;
@@ -824,19 +820,18 @@ float *CG_FadeColor( int startMsec, int totalMsec ) {
 	return color;
 }
 
-
 /*
 ================
 CG_TeamColor
 ================
 */
-float *CG_TeamColor( int team ) {
-	static vec4_t	red = {1, 0.2, 0.2, 1};
-	static vec4_t	blue = {0.2, 0.2, 1, 1};
-	static vec4_t	other = {1, 1, 1, 1};
-	static vec4_t	spectator = {0.7, 0.7, 0.7, 1};
+float* CG_TeamColor(int team) {
+	static vec4_t	red = { 1, 0.2, 0.2, 1 };
+	static vec4_t	blue = { 0.2, 0.2, 1, 1 };
+	static vec4_t	other = { 1, 1, 1, 1 };
+	static vec4_t	spectator = { 0.7, 0.7, 0.7, 1 };
 
-	switch ( team ) {
+	switch (team) {
 	case TEAM_AXIS:
 		return red;
 	case TEAM_ALLIES:
@@ -848,17 +843,16 @@ float *CG_TeamColor( int team ) {
 	}
 }
 
-
 /*
 =================
 CG_GetColorForHealth
 =================
 */
-void CG_GetColorForHealth( int health, vec4_t hcolor ) {
+void CG_GetColorForHealth(int health, vec4_t hcolor) {
 	// calculate the total points of damage that can
 	// be sustained at the current health / armor level
-	if ( health <= 0 ) {
-		VectorClear( hcolor );	// black
+	if (health <= 0) {
+		VectorClear(hcolor);	// black
 		hcolor[3] = 1;
 		return;
 	}
@@ -866,20 +860,24 @@ void CG_GetColorForHealth( int health, vec4_t hcolor ) {
 	// set the color based on health
 	hcolor[0] = 1.0;
 	hcolor[3] = 1.0;
-	if ( health >= 100 ) {
+	if (health >= 100) {
 		hcolor[2] = 1.0;
-	} else if ( health < 66 ) {
+	}
+	else if (health < 66) {
 		hcolor[2] = 0;
-	} else {
-		hcolor[2] = ( health - 66 ) / 33.0;
+	}
+	else {
+		hcolor[2] = (health - 66) / 33.0;
 	}
 
-	if ( health > 60 ) {
+	if (health > 60) {
 		hcolor[1] = 1.0;
-	} else if ( health < 30 ) {
+	}
+	else if (health < 30) {
 		hcolor[1] = 0;
-	} else {
-		hcolor[1] = ( health - 30 ) / 30.0;
+	}
+	else {
+		hcolor[1] = (health - 30) / 30.0;
 	}
 }
 
@@ -888,14 +886,14 @@ void CG_GetColorForHealth( int health, vec4_t hcolor ) {
 CG_ColorForHealth
 =================
 */
-void CG_ColorForHealth( vec4_t hcolor ) {
+void CG_ColorForHealth(vec4_t hcolor) {
 	int		health;
 
 	// calculate the total points of damage that can
 	// be sustained at the current health / armor level
 	health = cg.snap->ps.stats[STAT_HEALTH];
-	if ( health <= 0 ) {
-		VectorClear( hcolor );	// black
+	if (health <= 0) {
+		VectorClear(hcolor);	// black
 		hcolor[3] = 1;
 		return;
 	}
@@ -903,25 +901,26 @@ void CG_ColorForHealth( vec4_t hcolor ) {
 	// set the color based on health
 	hcolor[0] = 1.0;
 	hcolor[3] = 1.0;
-	if ( health >= 100 ) {
+	if (health >= 100) {
 		hcolor[2] = 1.0;
-	} else if ( health < 66 ) {
+	}
+	else if (health < 66) {
 		hcolor[2] = 0;
-	} else {
-		hcolor[2] = ( health - 66 ) / 33.0;
+	}
+	else {
+		hcolor[2] = (health - 66) / 33.0;
 	}
 
-	if ( health > 60 ) {
+	if (health > 60) {
 		hcolor[1] = 1.0;
-	} else if ( health < 30 ) {
+	}
+	else if (health < 30) {
 		hcolor[1] = 0;
-	} else {
-		hcolor[1] = ( health - 30 ) / 30.0;
+	}
+	else {
+		hcolor[1] = (health - 30) / 30.0;
 	}
 }
-
-
-
 
 /*
 =================
@@ -1079,7 +1078,7 @@ static int propMapB[26][3] = {
 UI_DrawBannerString
 =================
 */
-static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
+static void UI_DrawBannerString2(int x, int y, const char* str, vec4_t color)
 {
 	const char* s;
 	unsigned char	ch;
@@ -1093,19 +1092,19 @@ static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
 	float	fheight;
 
 	// draw the colored text
-	trap_R_SetColor( color );
-	
+	trap_R_SetColor(color);
+
 	ax = x * cgs.screenXScale + cgs.screenXBias;
 	ay = y * cgs.screenYScale;
 
 	s = str;
-	while ( *s )
+	while (*s)
 	{
 		ch = *s & 127;
-		if ( ch == ' ' ) {
-			ax += ((float)PROPB_SPACE_WIDTH + (float)PROPB_GAP_WIDTH)* cgs.screenXScale;
+		if (ch == ' ') {
+			ax += ((float)PROPB_SPACE_WIDTH + (float)PROPB_GAP_WIDTH) * cgs.screenXScale;
 		}
-		else if ( ch >= 'A' && ch <= 'Z' ) {
+		else if (ch >= 'A' && ch <= 'Z') {
 			ch -= 'A';
 			fcol = (float)propMapB[ch][0] / 256.0f;
 			frow = (float)propMapB[ch][1] / 256.0f;
@@ -1113,17 +1112,17 @@ static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
 			fheight = (float)PROPB_HEIGHT / 256.0f;
 			aw = (float)propMapB[ch][2] * cgs.screenXScale;
 			ah = (float)PROPB_HEIGHT * cgs.screenYScale;
-			trap_R_DrawStretchPic( ax, ay, aw, ah, fcol, frow, fcol+fwidth, frow+fheight, cgs.media.charsetPropB );
+			trap_R_DrawStretchPic(ax, ay, aw, ah, fcol, frow, fcol + fwidth, frow + fheight, cgs.media.charsetPropB);
 			ax += (aw + (float)PROPB_GAP_WIDTH * cgs.screenXScale);
 		}
 		s++;
 	}
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
-void UI_DrawBannerString( int x, int y, const char* str, int style, vec4_t color ) {
-	const char *	s;
+void UI_DrawBannerString(int x, int y, const char* str, int style, vec4_t color) {
+	const char* s;
 	int				ch;
 	int				width;
 	vec4_t			drawcolor;
@@ -1131,54 +1130,53 @@ void UI_DrawBannerString( int x, int y, const char* str, int style, vec4_t color
 	// find the width of the drawn text
 	s = str;
 	width = 0;
-	while ( *s ) {
+	while (*s) {
 		ch = *s;
-		if ( ch == ' ' ) {
+		if (ch == ' ') {
 			width += PROPB_SPACE_WIDTH;
 		}
-		else if ( ch >= 'A' && ch <= 'Z' ) {
+		else if (ch >= 'A' && ch <= 'Z') {
 			width += propMapB[ch - 'A'][2] + PROPB_GAP_WIDTH;
 		}
 		s++;
 	}
 	width -= PROPB_GAP_WIDTH;
 
-	switch( style & UI_FORMATMASK ) {
-		case UI_CENTER:
-			x -= width / 2;
-			break;
+	switch (style & UI_FORMATMASK) {
+	case UI_CENTER:
+		x -= width / 2;
+		break;
 
-		case UI_RIGHT:
-			x -= width;
-			break;
+	case UI_RIGHT:
+		x -= width;
+		break;
 
-		case UI_LEFT:
-		default:
-			break;
+	case UI_LEFT:
+	default:
+		break;
 	}
 
-	if ( style & UI_DROPSHADOW ) {
+	if (style & UI_DROPSHADOW) {
 		drawcolor[0] = drawcolor[1] = drawcolor[2] = 0;
 		drawcolor[3] = color[3];
-		UI_DrawBannerString2( x+2, y+2, str, drawcolor );
+		UI_DrawBannerString2(x + 2, y + 2, str, drawcolor);
 	}
 
-	UI_DrawBannerString2( x, y, str, color );
+	UI_DrawBannerString2(x, y, str, color);
 }
 
-
-int UI_ProportionalStringWidth( const char* str ) {
-	const char *	s;
+int UI_ProportionalStringWidth(const char* str) {
+	const char* s;
 	int				ch;
 	int				charWidth;
 	int				width;
 
 	s = str;
 	width = 0;
-	while ( *s ) {
+	while (*s) {
 		ch = *s & 127;
 		charWidth = propMap[ch][2];
-		if ( charWidth != -1 ) {
+		if (charWidth != -1) {
 			width += charWidth;
 			width += PROP_GAP_WIDTH;
 		}
@@ -1189,7 +1187,7 @@ int UI_ProportionalStringWidth( const char* str ) {
 	return width;
 }
 
-static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t color, float sizeScale, qhandle_t charset )
+static void UI_DrawProportionalString2(int x, int y, const char* str, vec4_t color, float sizeScale, qhandle_t charset)
 {
 	const char* s;
 	unsigned char	ch;
@@ -1203,26 +1201,28 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 	float	fheight;
 
 	// draw the colored text
-	trap_R_SetColor( color );
-	
+	trap_R_SetColor(color);
+
 	ax = x * cgs.screenXScale + cgs.screenXBias;
 	ay = y * cgs.screenYScale;
 
 	s = str;
-	while ( *s )
+	while (*s)
 	{
 		ch = *s & 127;
-		if ( ch == ' ' ) {
+		if (ch == ' ') {
 			aw = (float)PROP_SPACE_WIDTH * cgs.screenXScale * sizeScale;
-		} else if ( propMap[ch][2] != -1 ) {
+		}
+		else if (propMap[ch][2] != -1) {
 			fcol = (float)propMap[ch][0] / 256.0f;
 			frow = (float)propMap[ch][1] / 256.0f;
 			fwidth = (float)propMap[ch][2] / 256.0f;
 			fheight = (float)PROP_HEIGHT / 256.0f;
 			aw = (float)propMap[ch][2] * cgs.screenXScale * sizeScale;
 			ah = (float)PROP_HEIGHT * cgs.screenYScale * sizeScale;
-			trap_R_DrawStretchPic( ax, ay, aw, ah, fcol, frow, fcol+fwidth, frow+fheight, charset );
-		} else {
+			trap_R_DrawStretchPic(ax, ay, aw, ah, fcol, frow, fcol + fwidth, frow + fheight, charset);
+		}
+		else {
 			aw = 0;
 		}
 
@@ -1230,7 +1230,7 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 		s++;
 	}
 
-	trap_R_SetColor( NULL );
+	trap_R_SetColor(NULL);
 }
 
 /*
@@ -1238,87 +1238,86 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
 UI_ProportionalSizeScale
 =================
 */
-float UI_ProportionalSizeScale( int style ) {
-	if(  style & UI_SMALLFONT ) {
+float UI_ProportionalSizeScale(int style) {
+	if (style & UI_SMALLFONT) {
 		return 0.75;
 	}
-	if(  style & UI_EXSMALLFONT ) {
+	if (style & UI_EXSMALLFONT) {
 		return 0.4;
 	}
 
 	return 1.00;
 }
 
-
 /*
 =================
 UI_DrawProportionalString
 =================
 */
-void UI_DrawProportionalString( int x, int y, const char* str, int style, vec4_t color ) {
+void UI_DrawProportionalString(int x, int y, const char* str, int style, vec4_t color) {
 	vec4_t	drawcolor;
 	int		width;
 	float	sizeScale;
 
-	sizeScale = UI_ProportionalSizeScale( style );
+	sizeScale = UI_ProportionalSizeScale(style);
 
-	switch( style & UI_FORMATMASK ) {
-		case UI_CENTER:
-			width = UI_ProportionalStringWidth( str ) * sizeScale;
-			x -= width / 2;
-			break;
+	switch (style & UI_FORMATMASK) {
+	case UI_CENTER:
+		width = UI_ProportionalStringWidth(str) * sizeScale;
+		x -= width / 2;
+		break;
 
-		case UI_RIGHT:
-			width = UI_ProportionalStringWidth( str ) * sizeScale;
-			x -= width;
-			break;
+	case UI_RIGHT:
+		width = UI_ProportionalStringWidth(str) * sizeScale;
+		x -= width;
+		break;
 
-		case UI_LEFT:
-		default:
-			break;
+	case UI_LEFT:
+	default:
+		break;
 	}
 
-	if ( style & UI_DROPSHADOW ) {
+	if (style & UI_DROPSHADOW) {
 		drawcolor[0] = drawcolor[1] = drawcolor[2] = 0;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x+2, y+2, str, drawcolor, sizeScale, cgs.media.charsetProp );
+		UI_DrawProportionalString2(x + 2, y + 2, str, drawcolor, sizeScale, cgs.media.charsetProp);
 	}
 
-	if ( style & UI_INVERSE ) {
+	if (style & UI_INVERSE) {
 		drawcolor[0] = color[0] * 0.8;
 		drawcolor[1] = color[1] * 0.8;
 		drawcolor[2] = color[2] * 0.8;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, cgs.media.charsetProp );
+		UI_DrawProportionalString2(x, y, str, drawcolor, sizeScale, cgs.media.charsetProp);
 		return;
 	}
 
 	// JOSEPH 12-29-99
-	if ( style & UI_PULSE ) {
+	if (style & UI_PULSE) {
 		//drawcolor[0] = color[0] * 0.8;
 		//drawcolor[1] = color[1] * 0.8;
 		//drawcolor[2] = color[2] * 0.8;
 		drawcolor[3] = color[3];
-		UI_DrawProportionalString2( x, y, str, color, sizeScale, cgs.media.charsetProp );
+		UI_DrawProportionalString2(x, y, str, color, sizeScale, cgs.media.charsetProp);
 
 		drawcolor[0] = color[0];
 		drawcolor[1] = color[1];
 		drawcolor[2] = color[2];
-		drawcolor[3] = 0.5 + 0.5 * sin( cg.time / PULSE_DIVISOR );
-		UI_DrawProportionalString2( x, y, str, drawcolor, sizeScale, cgs.media.charsetPropGlow );
+		drawcolor[3] = 0.5 + 0.5 * sin(cg.time / PULSE_DIVISOR);
+		UI_DrawProportionalString2(x, y, str, drawcolor, sizeScale, cgs.media.charsetPropGlow);
 		return;
 	}
 	// END JOSEPH
 
-	UI_DrawProportionalString2( x, y, str, color, sizeScale, cgs.media.charsetProp );
+	UI_DrawProportionalString2(x, y, str, color, sizeScale, cgs.media.charsetProp);
 }
 
 #define	MAX_VA_STRING		32000
 
-char* CG_TranslateString( const char *string ) {
+char* CG_TranslateString(const char* string) {
 	static char staticbuf[2][MAX_VA_STRING];
 	static int bufcount = 0;
-	char *buf;
+	char* buf;
 
 	// some code expects this to return a copy always, even
 	// if none is needed for translation, so always supply
@@ -1326,7 +1325,7 @@ char* CG_TranslateString( const char *string ) {
 
 	buf = staticbuf[bufcount++ % 2];
 
-	trap_TranslateString( string, buf );
+	trap_TranslateString(string, buf);
 
 	return buf;
 }

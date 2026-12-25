@@ -84,7 +84,6 @@
 #define ST_RETURNEDFLAG					16384
 #define ST_TEAM							32768
 
-
 //word replacement variables
 #define THE_ENEMY						7
 #define THE_TEAM						7

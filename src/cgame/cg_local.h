@@ -2275,6 +2275,12 @@ void CG_AdjustFrom640(float* x, float* y, float* w, float* h);
 
 extern vmCvar_t	cg_fixedAspect;
 extern vmCvar_t	cg_hudTextScale;
+extern vmCvar_t	cg_ttfText;
+extern vmCvar_t	cg_overlayTextScale;
+extern vmCvar_t	cg_messageTextScale;
+
+void	CG_MessageBegin(float anchorX, float anchorY);
+void	CG_MessageEnd(void);
 
 // cg_hudTextScale applies to text drawn between these two
 void	CG_HudTextBegin(void);

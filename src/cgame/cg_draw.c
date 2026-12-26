@@ -4357,7 +4357,9 @@ static void CG_Draw2D(void) {
 		CG_DrawFlashBlendBehindHUD();
 
 		if (cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
+			CG_MessageBegin(320, 440);
 			CG_DrawSpectator();
+			CG_MessageEnd();
 			CG_DrawCrosshair();
 			CG_DrawCrosshairNames();
 
@@ -4385,7 +4387,9 @@ static void CG_Draw2D(void) {
 		}
 
 		CG_SetScreenAnchor(ANCHOR_LEFT);
+		CG_MessageBegin(8, 200);
 		CG_DrawVote();
+		CG_MessageEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 
 		CG_SetScreenAnchor(ANCHOR_RIGHT);
@@ -4447,8 +4451,12 @@ static void CG_Draw2D(void) {
 		CG_HudTextEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 
+		CG_MessageBegin(8, 118);
 		CG_DrawFollow();
+		CG_MessageEnd();
+		CG_MessageBegin(320, 120);
 		CG_DrawWarmup();
+		CG_MessageEnd();
 
 		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawNotify();
@@ -4463,11 +4471,15 @@ static void CG_Draw2D(void) {
 		CG_DrawObjectiveInfo();
 
 		CG_SetScreenAnchor(ANCHOR_LEFT);
+		CG_MessageBegin(8, 154);
 		CG_DrawSpectatorMessage();
+		CG_MessageEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 
 		CG_SetScreenAnchor(ANCHOR_LEFT);
+		CG_MessageBegin(8, 118);
 		CG_DrawLimboMessage();
+		CG_MessageEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 	}
 	else {

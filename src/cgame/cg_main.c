@@ -148,6 +148,9 @@ vmCvar_t	cg_ignore;
 vmCvar_t	cg_fov;
 vmCvar_t	cg_fixedAspect;
 vmCvar_t	cg_hudTextScale;
+vmCvar_t	cg_ttfText;
+vmCvar_t	cg_overlayTextScale;
+vmCvar_t	cg_messageTextScale;
 vmCvar_t	ui_fontSet;
 vmCvar_t	cg_zoomFov;
 vmCvar_t	cg_zoomStepBinoc;
@@ -333,6 +336,9 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_fov, "cg_fov", "90", CVAR_ARCHIVE },
 	{ &cg_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
 	{ &cg_hudTextScale, "cg_hudTextScale", "1", CVAR_ARCHIVE },
+	{ &cg_ttfText, "cg_ttfText", "1", CVAR_ARCHIVE },
+	{ &cg_overlayTextScale, "cg_overlayTextScale", "1", CVAR_ARCHIVE },
+	{ &cg_messageTextScale, "cg_messageTextScale", "1", CVAR_ARCHIVE },
 	{ &ui_fontSet, "ui_fontSet", "", CVAR_ARCHIVE },
 	{ &cg_letterbox, "cg_letterbox", "0", CVAR_TEMP },	//----(SA)	added
 	{ &cg_stereoSeparation, "cg_stereoSeparation", "0.4", CVAR_ARCHIVE  },

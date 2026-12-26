@@ -14,3 +14,12 @@ font pk3 too.
 
 `cg_hudTextScale` covers chat, health, XP, ammo, popups, the round timer, FPS,
 the demo recording line, centre messages and crosshair names.
+
+`cg_ttfText` (default 1) draws scoreboard and overlay text with the menu
+fixed-width font. Set it to 0 for the old bitmap characters.
+
+`cg_overlayTextScale` (default 1, range 0.7 to 1.3) sizes that text. It needs
+`cg_ttfText 1`. Above 1.1 letters only grow taller.
+
+`cg_messageTextScale` (default 1, range 0.5 to 1.5) sizes the Limbo menu, follow,
+spectator, wounded, warmup and vote messages.

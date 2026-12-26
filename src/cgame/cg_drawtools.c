@@ -359,6 +359,67 @@ void CG_DrawRotatedPic(float x, float y, float width, float height, qhandle_t hS
 }
 // -NERVE - SMF
 
+// cg_messageTextScale: characters drawn between Begin and End shrink or grow
+// towards the anchor, so spacing and line gaps follow the letter size
+static float cg_msgScale = 1.f, cg_msgX, cg_msgY;
+
+void CG_MessageBegin(float anchorX, float anchorY) {
+	float s = cg_messageTextScale.value;
+
+	cg_msgScale = s < 0.5f ? 0.5f : (s > 1.5f ? 1.5f : s);
+	cg_msgX = anchorX;
+	cg_msgY = anchorY;
+}
+
+void CG_MessageEnd(void) {
+	cg_msgScale = 1.f;
+}
+
+// Draws one character of the old fixed-cell text with the menu's fixed-width
+// font, so it matches the menus and follows ui_fontSet. The cell keeps its
+// size, so columns and centring are unchanged. Returns qfalse to use the bitmap.
+static qboolean CG_DrawCharFont(float x, float y, float width, float height, int ch) {
+	fontInfo_t* font = &cgs.media.limboFont2;
+	glyphInfo_t* glyph = &font->glyphs[ch];
+	float cell, sx, sy, left, size, base;
+
+	if (!cg_ttfText.integer || font->glyphScale <= 0 || font->glyphs['M'].xSkip <= 0 || font->glyphs['M'].top <= 0) {
+		return qfalse;
+	}
+	if (ch < 32 || !glyph->imageWidth || !glyph->glyph) {
+		return qfalse;
+	}
+
+	// a capital fills 3/4 of the cell height, as wide as the cell allows
+	cell = font->glyphs['M'].xSkip;
+	sx = width / cell;
+	sy = 0.75f * height / font->glyphs['M'].top;
+
+	// cg_overlayTextScale resizes the letter, not the cell. Width stops
+	// growing early so neighbouring letters don't run into each other.
+	size = cg_overlayTextScale.value;
+	if (size < 0.7f) {
+		size = 0.7f;
+	}
+	else if (size > 1.3f) {
+		size = 1.3f;
+	}
+	sx *= size > 1.1f ? 1.1f : size;
+	sy *= size;
+	base = y + (0.425f + 0.375f * size) * height;	// capitals stay centred in the row
+
+	// sets that are not fixed-width: squeeze wide letters, centre narrow ones
+	if (glyph->xSkip > cell) {
+		sx = (float)width / glyph->xSkip * (size > 1.1f ? 1.1f : size);
+	}
+	left = x + (width - glyph->xSkip * sx) * 0.5f;
+
+	CG_Text_PaintChar_Ext(left + glyph->pitch * sx, base - glyph->top * sy,
+		glyph->imageWidth, glyph->imageHeight, sx, sy,
+		glyph->s, glyph->t, glyph->s2, glyph->t2, glyph->glyph);
+	return qtrue;
+}
+
 /*
 ===============
 CG_DrawChar
@@ -377,11 +438,14 @@ void CG_DrawChar(int x, int y, int width, int height, int ch) {
 	if (ch == ' ') {
 		return;
 	}
+	ax = cg_msgX + (x - cg_msgX) * cg_msgScale;
+	ay = cg_msgY + (y - cg_msgY) * cg_msgScale;
+	aw = width * cg_msgScale;
+	ah = height * cg_msgScale;
 
-	ax = x;
-	ay = y;
-	aw = width;
-	ah = height;
+	if (CG_DrawCharFont(ax, ay, aw, ah, ch)) {
+		return;
+	}
 	CG_AdjustFrom640(&ax, &ay, &aw, &ah);
 
 	row = ch >> 4;
@@ -415,11 +479,14 @@ void CG_DrawChar2(int x, int y, int width, int height, int ch) {
 	if (ch == ' ') {
 		return;
 	}
+	ax = cg_msgX + (x - cg_msgX) * cg_msgScale;
+	ay = cg_msgY + (y - cg_msgY) * cg_msgScale;
+	aw = width * cg_msgScale;
+	ah = height * cg_msgScale;
 
-	ax = x;
-	ay = y;
-	aw = width;
-	ah = height;
+	if (CG_DrawCharFont(ax, ay, aw, ah, ch)) {
+		return;
+	}
 	CG_AdjustFrom640(&ax, &ay, &aw, &ah);
 
 	row = ch >> 4;

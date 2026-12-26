@@ -8705,6 +8705,9 @@ cvarTable_t		cvarTable[] = {
 		{ &ui_textScale, "ui_textScale", "1", CVAR_ARCHIVE },
 		{ &ui_fontSet, "ui_fontSet", "", CVAR_ARCHIVE },
 		{ NULL, "cg_hudTextScale", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_ttfText", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_overlayTextScale", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_messageTextScale", "1", CVAR_ARCHIVE },
 		// owned by the cgame, registered here so the menu shows their defaults
 		{ &ui_fov, "cg_fov", "90", CVAR_ARCHIVE },
 		{ &ui_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },

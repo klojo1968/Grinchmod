@@ -88,7 +88,9 @@ extern vmCvar_t	ui_browserShowEmptyOrFull;
 extern vmCvar_t ui_browserShowPasswordProtected;
 extern vmCvar_t	ui_browserShowFriendlyFire;
 extern vmCvar_t	ui_browserShowMaxlives;
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 extern vmCvar_t	ui_browserShowPunkBuster;
+*/
 extern vmCvar_t ui_browserShowAntilag;
 extern vmCvar_t ui_browserShowWeaponsRestricted;
 extern vmCvar_t ui_browserShowTeamBalanced;
@@ -898,7 +900,9 @@ typedef struct {
 	qhandle_t	passwordFilter;
 	qhandle_t	friendlyFireFilter;
 	qhandle_t	maxLivesFilter;
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 	qhandle_t	punkBusterFilter;
+	*/
 	qhandle_t	weaponRestrictionsFilter;
 	qhandle_t	antiLagFilter;
 	qhandle_t	teamBalanceFilter;
@@ -1057,9 +1061,10 @@ void			trap_LAN_SaveCachedServers();
 void			trap_LAN_LoadCachedServers();
 qboolean		trap_LAN_ServerIsInFavoriteList(int source, int n);
 
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 void			trap_SetPbClStatus(int status);								// DHM - Nerve
 void			trap_SetPbSvStatus(int status);								// TTimo
-
+*/
 // -NERVE - SMF
 
 void			trap_GetCDKey(char* buf, int buflen);

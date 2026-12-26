@@ -70,9 +70,9 @@ menuDef {
 		setEditFocus "efleftProfile Name:" ;
 //		DEFAULT_SETTINGS
 
-		conditionalScript cl_punkbuster 0
-			( "hide bttn_pbenable" )
-			( "show bttn_pbenable" )
+//		conditionalScript cl_punkbuster 0//
+//			( "hide bttn_pbenable" )//
+//			( "show bttn_pbenable" )//
 
 		/*conditionalscript com_recommendedSet 0
 			( "clearfocus" )

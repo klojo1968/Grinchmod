@@ -4394,6 +4394,7 @@ void UI_RunMenuScript(char** args) {
 	if (String_Parse(args, &name)) {
 		if (Q_stricmp(name, "StartServer") == 0) {
 			float	skill;
+/*  GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 			int		pb_sv, pb_cl;
 
 			// DHM - Nerve
@@ -4408,7 +4409,7 @@ void UI_RunMenuScript(char** args) {
 				}
 			}
 			// dhm - Nerve
-
+*/
 			trap_Cvar_Set("ui_connecting", "1");
 			trap_Cvar_Set("cg_thirdPerson", "0");
 			trap_Cvar_Set("cg_cameraOrbit", "0");
@@ -5018,6 +5019,8 @@ void UI_RunMenuScript(char** args) {
 			if (atoi(UI_Cvar_VariableString("ui_isSpectator")))
 				trap_Cmd_ExecuteText(EXEC_APPEND, "+scores\n");
 		}
+		/*  GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
+
 		else if (Q_stricmp(name, "setPbClStatus") == 0) {
 			int stat;
 
@@ -5025,6 +5028,7 @@ void UI_RunMenuScript(char** args) {
 				trap_SetPbClStatus(stat);
 			// DHM - Nerve
 		}
+*/
 		else if (Q_stricmp(name, "rconGame") == 0) {
 			if (ui_netGameType.integer >= 0 && ui_netGameType.integer < uiInfo.numGameTypes) {
 				trap_Cmd_ExecuteText(EXEC_APPEND, va("rcon g_gametype %i\n", ui_netGameType.integer));
@@ -5309,6 +5313,7 @@ void UI_RunMenuScript(char** args) {
 			trap_Cvar_Set("ui_profile", ui_renameprofileto);
 			trap_Cvar_Set("ui_profile_renameto", "");
 		}
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 		else if (Q_stricmp(name, "togglePbSvStatus") == 0) {
 			// TTimo
 			int sv_pb = trap_Cvar_VariableValue("sv_punkbuster");
@@ -5317,6 +5322,7 @@ void UI_RunMenuScript(char** args) {
 			else
 				trap_SetPbSvStatus(1);
 		}
+		*/
 		else if (Q_stricmp(name, "initHostGameFeatures") == 0) {
 			int cvar = trap_Cvar_VariableValue("g_maxlives");
 			if (cvar) {
@@ -5630,6 +5636,7 @@ void UI_RunMenuScript(char** args) {
 	}
 }
 
+
 static void UI_GetTeamColor(vec4_t* color) {
 }
 
@@ -5793,7 +5800,12 @@ UI_BuildServerDisplayList
 ==================
 */
 static void UI_BuildServerDisplayList(qboolean force) {
-	int i, count, clients, maxClients, ping, game, len, visible, friendlyFire, maxlives, punkbuster, antilag, password, weaponrestricted, balancedteams;
+	int i, count, clients, maxClients, ping, game, len, visible, friendlyFire, maxlives, antilag, password, weaponrestricted, balancedteams;
+
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
+	int punkbuster
+*/	
+	
 	char info[MAX_STRING_CHARS];
 	//qboolean startRefresh = qtrue; // TTimo: unused
 	static int numinvisible;
@@ -5911,7 +5923,7 @@ static void UI_BuildServerDisplayList(qboolean force) {
 					continue;
 				}
 			}
-
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 			trap_Cvar_Update(&ui_browserShowPunkBuster);
 			if (ui_browserShowPunkBuster.integer) {
 				punkbuster = atoi(Info_ValueForKey(info, "punkbuster"));
@@ -5922,7 +5934,7 @@ static void UI_BuildServerDisplayList(qboolean force) {
 					continue;
 				}
 			}
-
+*/
 			trap_Cvar_Update(&ui_browserShowAntilag);
 			if (ui_browserShowAntilag.integer) {
 				antilag = atoi(Info_ValueForKey(info, "g_antilag"));
@@ -6597,7 +6609,11 @@ const char* UI_FeederItemText(float feederID, int index, int column, qhandle_t* 
 	}
 	else if (feederID == FEEDER_SERVERS) {
 		if (index >= 0 && index < uiInfo.serverStatus.numDisplayServers) {
-			int ping, game, antilag, needpass, friendlyfire, maxlives, punkbuster, weaponrestrictions, balancedteams, serverload;
+			int ping, game, antilag, needpass, friendlyfire, maxlives, weaponrestrictions, balancedteams, serverload;
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
+			int punkbuster;
+*/			
+			
 			if (lastColumn != column || lastTime > uiInfo.uiDC.realTime + 5000) {
 				trap_LAN_GetServerInfo(ui_netSource.integer, uiInfo.serverStatus.displayServers[index], info, MAX_STRING_CHARS);
 				lastColumn = column;
@@ -6687,7 +6703,9 @@ const char* UI_FeederItemText(float feederID, int index, int column, qhandle_t* 
 					needpass = atoi(Info_ValueForKey(info, "needpass"));
 					friendlyfire = atoi(Info_ValueForKey(info, "friendlyFire"));
 					maxlives = atoi(Info_ValueForKey(info, "maxlives"));
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 					punkbuster = atoi(Info_ValueForKey(info, "punkbuster"));
+*/
 					weaponrestrictions = atoi(Info_ValueForKey(info, "weaprestrict"));
 					antilag = atoi(Info_ValueForKey(info, "g_antilag"));
 					balancedteams = atoi(Info_ValueForKey(info, "balancedteams"));
@@ -6695,7 +6713,9 @@ const char* UI_FeederItemText(float feederID, int index, int column, qhandle_t* 
 					if (needpass) handles[0] = uiInfo.passwordFilter; else handles[0] = -1;
 					if (friendlyfire) handles[1] = uiInfo.friendlyFireFilter; else handles[1] = -1;
 					if (maxlives) handles[2] = uiInfo.maxLivesFilter; else handles[2] = -1;
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 					if (punkbuster) handles[3] = uiInfo.punkBusterFilter; else handles[3] = -1;
+*/
 					if (weaponrestrictions < 100) handles[4] = uiInfo.weaponRestrictionsFilter; else handles[4] = -1;
 					if (antilag) handles[5] = uiInfo.antiLagFilter; else handles[5] = -1;
 					if (balancedteams) handles[6] = uiInfo.teamBalanceFilter; else handles[6] = -1;
@@ -7746,7 +7766,9 @@ void _UI_Init(qboolean inGameLoad) {
 	uiInfo.passwordFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_pass.tga");
 	uiInfo.friendlyFireFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_ff.tga");
 	uiInfo.maxLivesFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_lives.tga");
+	/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 	uiInfo.punkBusterFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_pb.tga");
+*/
 	uiInfo.weaponRestrictionsFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_weap.tga");
 	uiInfo.antiLagFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_antilag.tga");
 	uiInfo.teamBalanceFilter = trap_R_RegisterShaderNoMip("ui/assets/filter_balance.tga");
@@ -8496,7 +8518,9 @@ vmCvar_t	ui_browserShowEmptyOrFull;
 vmCvar_t	ui_browserShowPasswordProtected;
 vmCvar_t	ui_browserShowFriendlyFire;			// NERVE - SMF
 vmCvar_t	ui_browserShowMaxlives;				// NERVE - SMF
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 vmCvar_t	ui_browserShowPunkBuster;			// DHM - Nerve
+*/
 vmCvar_t	ui_browserShowAntilag;	// TTimo
 vmCvar_t	ui_browserShowWeaponsRestricted;
 vmCvar_t	ui_browserShowTeamBalanced;
@@ -8653,7 +8677,9 @@ cvarTable_t		cvarTable[] = {
 			{ &ui_browserShowPasswordProtected, "ui_browserShowPasswordProtected", "0", CVAR_ARCHIVE },
 			{ &ui_browserShowFriendlyFire, "ui_browserShowFriendlyFire", "0", CVAR_ARCHIVE },
 			{ &ui_browserShowMaxlives, "ui_browserShowMaxlives", "0", CVAR_ARCHIVE },
+			/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 			{ &ui_browserShowPunkBuster, "ui_browserShowPunkBuster", "0", CVAR_ARCHIVE },
+			*/
 			{ &ui_browserShowAntilag, "ui_browserShowAntilag", "0", CVAR_ARCHIVE },
 			{ &ui_browserShowWeaponsRestricted, "ui_browserShowWeaponsRestricted", "0", CVAR_ARCHIVE },
 			{ &ui_browserShowTeamBalanced, "ui_browserShowTeamBalanced", "0", CVAR_ARCHIVE },

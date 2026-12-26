@@ -1516,6 +1516,8 @@ char* ClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
 	// Xian - check for max lives enforcement ban
 	if (g_gametype.integer != GT_WOLF_LMS) {
 		if (g_enforcemaxlives.integer && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0)) {
+
+			/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 			if (trap_Cvar_VariableIntegerValue("sv_punkbuster")) {
 				value = Info_ValueForKey(userinfo, "cl_guid");
 				if (G_FilterMaxLivesPacket(value)) {
@@ -1523,10 +1525,11 @@ char* ClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
 				}
 			}
 			else {
+			*/
 				value = Info_ValueForKey(userinfo, "ip");	// this isn't really needed, oh well.
 				if (G_FilterMaxLivesIPPacket(value)) {
 					return "Max Lives Enforcement Temp Ban. You will be able to reconnect when the next round starts. This ban is enforced to ensure you don't reconnect to get additional lives.";
-				}
+			//	}
 			}
 		}
 	}

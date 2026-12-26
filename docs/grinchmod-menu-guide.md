@@ -28,7 +28,7 @@ Tips:
 
 - A pure server (`sv_pure 1`) only accepts files from matching pk3s. For testing, run your own server with `sv_pure 0`.
 - When two pk3s hold the same file, the one that sorts later by name wins.
-- `etmain/make-pak2.sh` packs only the files it names. Add any other menu you change to its list, or your change will not be in `pak2.pk3`.
+- `etmain/make-pak2.sh` packs only the files it names. The widescreen patch adds `options_system.menu`, `profile_create.menu` and `profile_create_initial.menu`. Add any other menu you change, or your change will not be in `pak2.pk3`.
 
 ## 3. Screen coordinates
 
@@ -135,7 +135,7 @@ Define `WINDOW_X`, `WINDOW_Y`, `WINDOW_WIDTH`, `WINDOW_HEIGHT` and `GROUP_NAME` 
 |---|---|
 | `text "..."`, `textfile` | The text, or a file to read it from. |
 | `textfont UI_FONT_*` | `ARIBLK_16`, `ARIBLK_27`, `COURBD_21` or `COURBD_30`. |
-| `textscale .2` | Text size. |
+| `textscale .2` | Text size of this item. The player's Text Size setting multiplies it (section 12). |
 | `textalign` | `ITEM_ALIGN_LEFT`, `CENTER`, `RIGHT` or `CENTER2`. |
 | `textalignx`, `textaligny` | Text offset inside the rect. |
 | `textstyle` | `ITEM_TEXTSTYLE_NORMAL`, `BLINK`, `PULSE`, `SHADOWED`, `OUTLINED`, `OUTLINESHADOWED`, `SHADOWEDMORE`. |
@@ -308,13 +308,49 @@ Values 3 to 11 are the engine's `r_mode` numbers. Values 100 and up are custom s
 
 Rebuild the `ui` and `cgame` modules after changing the table.
 
-## 12. Troubleshooting
+## 12. Display and text size settings
+
+The widescreen patch adds a **Display** section to Options → System (`options_system.menu`).
+
+| Menu entry | Cvar | Values | Default |
+|---|---|---|---|
+| Widescreen Fix | `cg_fixedAspect` | 0 or 1 | 1 |
+| Field of View | `cg_fov` | 90 to 120 on the slider, measured at 4:3 | 90 |
+| Text Size | `ui_textScale` | 0.85, 1, 1.15, 1.3 | 1 |
+
+Changes apply immediately, and **Back** does not undo them.
+
+```c
+SUBWINDOW( 6, 350, (SUBWINDOW_WIDTH), 52, "DISPLAY" )
+YESNO( 8, 366, (SUBWINDOW_WIDTH)-4, 10, "Widescreen Fix:", .2, 8, "cg_fixedAspect", "Keep correct proportions on wide screens" )
+SLIDER( 8, 378, (SUBWINDOW_WIDTH)-4, 10, "Field of View:", .2, 8, "cg_fov" 90 90 120, "Horizontal field of view, measured at 4:3" )
+CVARFLOATLABEL( 8, 378, (SUBWINDOW_WIDTH)-4, 10, "cg_fov", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_WIDTH)-4), 8 )
+MULTI( 8, 390, (SUBWINDOW_WIDTH)-4, 10, "Text Size:", .2, 8, "ui_textScale", cvarFloatList { "Small" .85 "Normal" 1 "Large" 1.15 "Extra Large" 1.3 }, "Size of the text in menus" )
+```
+
+### How text size works
+
+- `UI_GlyphScale` in `ui_main.c` applies the setting to both drawing and measuring text, and limits it to 0.8–1.3.
+- It affects menus, including those opened during a match. It does not affect the HUD.
+- Rects do not grow with the text. Check long labels at Extra Large.
+- `Menus_ResetTextExtents` in `ui_shared.c` clears cached text sizes when the value changes, so alignment stays correct.
+
+To offer other sizes, edit the `cvarFloatList`. For values outside 0.8–1.3, also change the limits in `UI_GlyphScale` and rebuild the UI module.
+
+### Adding your own setting
+
+1. Add the control to a menu. Make room by moving lower items down and increasing `WINDOW_HEIGHT`, keeping the window within the 480-high screen.
+2. Register the cvar in `cvarTable` in `ui_main.c` with a default, so the control shows a value on first run.
+3. Read the cvar in the code that should react to it.
+4. Rebuild the module and package the menu.
+
+## 13. Troubleshooting
 
 | Problem | Check |
 |---|---|
 | Menu does not appear | Is it in `menus.txt`? Does the `name` match the `open` command? |
 | Change has no effect | Is the file inside the pk3, and does that pk3 sort last? Is the server pure? |
 | Parse error | Look for a missing `}` or quote, or a stray comma in a macro argument. |
-| Text is cut off or misplaced | Adjust the rect, `textscale`, `textalignx` and `textaligny`. |
+| Text is cut off or misplaced | Check the player's Text Size setting, then adjust the rect, `textscale`, `textalignx` and `textaligny`. |
 | Button does nothing | Remove `decoration`, check `visible 1`, and check for an overlapping item. |
 | Setting is not saved | Check the cvar name. Settings named `ui_*` often need an apply step. |

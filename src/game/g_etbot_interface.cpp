@@ -1976,7 +1976,9 @@ public:
 		Info_SetValueForKey(userinfo, "ip", "localhost");
 		Info_SetValueForKey(userinfo, "cl_guid", guid.str().c_str());
 #ifndef LEGACY
+/* GRINCH PB doesn't like bots, so we disable it for them
 		Info_SetValueForKey(userinfo, "cl_punkbuster", "0");
+		*/
 		Info_SetValueForKey(userinfo, "cl_anonymous", "0");
 #endif
 

@@ -1,4 +1,5 @@
 #include "ui_local.h"
+#include "ui_fonts.h"
 #include "ui_shared.h"
 
 qboolean	bg_loadscreeninited = qfalse;
@@ -121,6 +122,14 @@ panel_button_t* loadpanelButtons[] = {
 	NULL,
 };
 
+void UI_LoadPanel_RegisterFonts(void) {
+	glconfig_t glconfig;
+
+	trap_GetGlconfig(&glconfig);
+	Font_Register("ariblk", 27, glconfig.vidHeight, &bg_loadscreenfont1, NULL, 0);
+	Font_Register("courbd", 30, glconfig.vidHeight, &bg_loadscreenfont2, NULL, 0);
+}
+
 /*
 ================
 CG_DrawConnectScreen
@@ -142,8 +151,7 @@ void UI_DrawLoadPanel(qboolean forcerefresh, qboolean ownerdraw, qboolean uihack
 	inside = qtrue;
 
 	if (!bg_loadscreeninited) {
-		trap_R_RegisterFont("ariblk", 27, &bg_loadscreenfont1);
-		trap_R_RegisterFont("courbd", 30, &bg_loadscreenfont2);
+		UI_LoadPanel_RegisterFonts();
 
 		BG_PanelButtonsSetup(loadpanelButtons);
 

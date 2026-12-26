@@ -29,6 +29,7 @@
 	loadMenu { "ui/options_controls_default.menu" }
 	loadMenu { "ui/options_system.menu" }
 	loadMenu { "ui/options_system_gamma.menu" }
+	loadMenu { "ui/options_grinchmod.menu" }
 	loadMenu { "ui/credits_splashdamage.menu" }
 	loadMenu { "ui/credits_idsoftware.menu" }
 	loadMenu { "ui/credits_activision.menu" }

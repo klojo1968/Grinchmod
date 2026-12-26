@@ -145,6 +145,7 @@ vmCvar_t	cg_tracerSpeed;
 vmCvar_t	cg_autoswitch;
 vmCvar_t	cg_ignore;
 vmCvar_t	cg_fov;
+vmCvar_t	cg_fixedAspect;
 vmCvar_t	cg_zoomFov;
 vmCvar_t	cg_zoomStepBinoc;
 vmCvar_t	cg_zoomStepSniper;
@@ -327,6 +328,7 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_zoomStepSnooper, "cg_zoomStepSnooper", "5", CVAR_ARCHIVE },
 	{ &cg_zoomStepFG, "cg_zoomStepFG", "10", CVAR_ARCHIVE },			//----(SA)	added
 	{ &cg_fov, "cg_fov", "90", CVAR_ARCHIVE },
+	{ &cg_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
 	{ &cg_letterbox, "cg_letterbox", "0", CVAR_TEMP },	//----(SA)	added
 	{ &cg_stereoSeparation, "cg_stereoSeparation", "0.4", CVAR_ARCHIVE  },
 	{ &cg_shadows, "cg_shadows", "1", CVAR_ARCHIVE  },
@@ -2571,8 +2573,7 @@ void CG_LoadHudMenu() {
 	cgDC.getHunkData = &trap_GetHunkData;
 	cgDC.getConfigString = &CG_ConfigStringCopy;
 
-	cgDC.xscale = cgs.screenXScale;
-	cgDC.yscale = cgs.screenYScale;
+	CG_UpdateScreenScale();
 
 	Init_Display(&cgDC);
 
@@ -2654,8 +2655,7 @@ void CG_Init(int serverMessageNum, int serverCommandSequence, int clientNum, qbo
 
 	// get the rendering configuration from the client system
 	trap_GetGlconfig(&cgs.glconfig);
-	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
-	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
+	CG_UpdateScreenScale();
 
 	// RF, init the anim scripting
 	cgs.animScriptData.soundIndex = CG_SoundScriptPrecache;

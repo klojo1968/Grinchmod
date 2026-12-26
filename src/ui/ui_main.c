@@ -231,6 +231,8 @@ void _UI_Shutdown(void);
 void _UI_KeyEvent(int key, qboolean down);
 void _UI_MouseEvent(int dx, int dy);
 void _UI_Refresh(int realtime);
+static void UI_UpdateScreenScale(void);
+static void UI_DrawSideBars(void);
 qboolean _UI_IsFullscreen(void);
 
 #if defined(__MACOS__)
@@ -1007,6 +1009,8 @@ void _UI_Refresh(int realtime)
 	}
 
 	UI_UpdateCvars();
+	UI_UpdateScreenScale();
+	UI_DrawSideBars();
 
 	if (trap_Cvar_VariableValue("ui_connecting")) {
 		UI_DrawLoadPanel(qtrue, qfalse, qtrue);
@@ -7594,6 +7598,48 @@ static void UI_BuildQ3Model_List( void )
 
 /*
 =================
+UI_UpdateScreenScale
+
+Same uniform scaling as CG_UpdateScreenScale in the cgame. The cvar is
+owned by the cgame, so it counts as on while it does not exist yet.
+=================
+*/
+static void UI_UpdateScreenScale(void) {
+	char buff[MAX_CVAR_VALUE_STRING];
+
+	uiInfo.uiDC.xscale = uiInfo.uiDC.glconfig.vidWidth * (1.0 / 640.0);
+	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0 / 480.0);
+	uiInfo.uiDC.bias = 0;
+
+	trap_Cvar_VariableStringBuffer("cg_fixedAspect", buff, sizeof(buff));
+	if (buff[0] && !atoi(buff)) {
+		return;
+	}
+
+	if (uiInfo.uiDC.xscale > uiInfo.uiDC.yscale) {
+		uiInfo.uiDC.xscale = uiInfo.uiDC.yscale;
+		uiInfo.uiDC.bias = 0.5f * (uiInfo.uiDC.glconfig.vidWidth - 640.0f * uiInfo.uiDC.xscale);
+	}
+}
+
+// Black bars beside the 4:3 area while there is no game world behind the menus
+static void UI_DrawSideBars(void) {
+	uiClientState_t cstate;
+	float bias = uiInfo.uiDC.bias;
+
+	trap_GetClientState(&cstate);
+	if (bias <= 0 || cstate.connState >= CA_ACTIVE) {
+		return;
+	}
+
+	trap_R_SetColor(colorBlack);
+	trap_R_DrawStretchPic(0, 0, bias + 1, uiInfo.uiDC.glconfig.vidHeight, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
+	trap_R_DrawStretchPic(uiInfo.uiDC.glconfig.vidWidth - bias - 1, 0, bias + 1, uiInfo.uiDC.glconfig.vidHeight, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
+	trap_R_SetColor(NULL);
+}
+
+/*
+=================
 UI_Init
 =================
 */
@@ -7614,16 +7660,7 @@ void _UI_Init(qboolean inGameLoad) {
 	UI_ParseGLConfig();
 
 	// for 640x480 virtualized screen
-	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0 / 480.0);
-	uiInfo.uiDC.xscale = uiInfo.uiDC.glconfig.vidWidth * (1.0 / 640.0);
-	if (uiInfo.uiDC.glconfig.vidWidth * 480 > uiInfo.uiDC.glconfig.vidHeight * 640) {
-		// wide screen
-		uiInfo.uiDC.bias = 0.5 * (uiInfo.uiDC.glconfig.vidWidth - (uiInfo.uiDC.glconfig.vidHeight * (640.0 / 480.0)));
-	}
-	else {
-		// no wide screen
-		uiInfo.uiDC.bias = 0;
-	}
+	UI_UpdateScreenScale();
 
 	//UI_Load();
 	uiInfo.uiDC.registerShaderNoMip = &trap_R_RegisterShaderNoMip;

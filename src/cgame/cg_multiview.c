@@ -473,6 +473,7 @@ void CG_mvDraw(cg_window_t* sw)
 		(cgs.clientinfo[pID].fCrewgun) ?
 		55 : cg_fov.integer;
 
+	refdef.fov_x = CG_AspectFov(refdef.fov_x, refdef.width, refdef.height);
 	x = refdef.width / tan(refdef.fov_x / 360 * M_PI);
 	refdef.fov_y = atan2(refdef.height, x) * 360 / M_PI;
 

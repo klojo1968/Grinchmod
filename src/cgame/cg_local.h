@@ -1775,6 +1775,7 @@ typedef struct {
 	float			screenXScale;		// derived from glconfig
 	float			screenYScale;
 	float			screenXBias;
+	int				screenAnchor;		// ANCHOR_*
 
 	int				serverCommandSequence;	// reliable command stream counter
 	int				processedSnapshotNum;// the number of snapshots cgame has requested
@@ -2267,6 +2268,19 @@ void CG_Letterbox(float xsize, float ysize, qboolean center);
 // cg_drawtools.c
 //
 void CG_AdjustFrom640(float* x, float* y, float* w, float* h);
+
+#define ANCHOR_LEFT		-1
+#define ANCHOR_CENTER	0
+#define ANCHOR_RIGHT	1
+
+extern vmCvar_t	cg_fixedAspect;
+
+void	CG_UpdateScreenScale(void);
+int		CG_SetScreenAnchor(int anchor);
+float	CG_ScreenXOffset(void);
+void	CG_ScaleFrom640(float* x, float* y, float* w, float* h);
+void	CG_DrawSideBars(void);
+float	CG_AspectFov(float fov_x, float width, float height);
 void CG_FillRect(float x, float y, float width, float height, const float* color);
 void CG_HorizontalPercentBar(float x, float y, float width, float height, float percent);
 void CG_DrawPic(float x, float y, float width, float height, qhandle_t hShader);

@@ -241,10 +241,22 @@ void UI_AdjustFrom640(float* x, float* y, float* w, float* h) {
 	*h *= uiInfo.uiDC.scale;
 #endif
 
-	* x *= uiInfo.uiDC.xscale;
+	// backgrounds and fades must still cover the whole screen
+	if (*x <= 0 && *x + *w >= 640) {
+		float scale = uiInfo.uiDC.glconfig.vidWidth / 640.0f;
+
+		*x *= scale;
+		*w *= scale;
+		*y *= uiInfo.uiDC.yscale;
+		*h *= uiInfo.uiDC.yscale;
+		return;
+	}
+
+	*x *= uiInfo.uiDC.xscale;
 	*y *= uiInfo.uiDC.yscale;
 	*w *= uiInfo.uiDC.xscale;
 	*h *= uiInfo.uiDC.yscale;
+	*x += uiInfo.uiDC.bias;
 }
 
 void UI_DrawNamedPic(float x, float y, float width, float height, const char* picname) {

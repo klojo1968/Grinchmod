@@ -573,7 +573,9 @@ static void CG_DrawUpperRight(void) {
 
 	if (CG_IsOnFireteam(cg.clientNum)) {
 		rectDef_t rect = { 10, 10, 100, 100 };
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawFireTeamOverlay(&rect);
+		CG_SetScreenAnchor(ANCHOR_RIGHT);
 	}
 	else {
 		//		CG_DrawTeamOverlay( 0 );
@@ -878,7 +880,9 @@ static void CG_DrawDisconnect(void) {
 	// also add text in center of screen
 	s = CG_TranslateString("Connection Interrupted"); // bk 010215 - FIXME
 	w = CG_DrawStrlen(s) * BIGCHAR_WIDTH;
+	CG_SetScreenAnchor(ANCHOR_CENTER);
 	CG_DrawBigString(320 - w / 2, 100, s, 1.0F);
+	CG_SetScreenAnchor(ANCHOR_RIGHT);
 
 	// blink the icon
 	if ((cg.time >> 9) & 1) {
@@ -1216,6 +1220,10 @@ static void CG_DrawWeapReticle(void) {
 		fg = (qboolean)(cg.weaponSelect == WP_FG42SCOPE);
 		garand = (qboolean)(cg.weaponSelect == WP_GARAND_SCOPE);
 		k43 = (qboolean)(cg.weaponSelect == WP_K43_SCOPE);
+	}
+
+	if (fg || garand || k43) {
+		CG_DrawSideBars();
 	}
 
 	if (fg) {
@@ -1584,8 +1592,10 @@ static void CG_DrawBinocReticle(void) {
 	color[0] = color[1] = color[2] = 0;
 	color[3] = 1;
 
+	// the mask keeps its 4:3 shape instead of being stretched like other full screen pictures
 	if (cgs.media.binocShaderSimple)
-		CG_DrawPic(0, 0, 640, 480, cgs.media.binocShaderSimple);
+		trap_R_DrawStretchPic(cgs.screenXBias, 0, 640 * cgs.screenXScale, 480 * cgs.screenYScale, 0, 0, 1, 1, cgs.media.binocShaderSimple);
+	CG_DrawSideBars();
 
 	CG_FillRect(146, 239, 348, 1, color);
 
@@ -1709,7 +1719,7 @@ static void CG_DrawCrosshair(void) {
 
 	x = cg_crosshairX.integer;
 	y = cg_crosshairY.integer;
-	CG_AdjustFrom640(&x, &y, &w, &h);
+	CG_ScaleFrom640(&x, &y, &w, &h);
 
 	hShader = cgs.media.crosshairShader[cg_drawCrosshair.integer % NUM_CROSSHAIRS];
 
@@ -1719,7 +1729,7 @@ static void CG_DrawCrosshair(void) {
 		w = h = cg_crosshairSize.value;
 		x = cg_crosshairX.integer;
 		y = cg_crosshairY.integer;
-		CG_AdjustFrom640(&x, &y, &w, &h);
+		CG_ScaleFrom640(&x, &y, &w, &h);
 
 		if (cg_crosshairHealth.integer == 0) {
 			trap_R_SetColor(cg.xhairColorAlt);
@@ -1758,7 +1768,7 @@ static void CG_DrawNoShootIcon(void) {
 
 	x = cg_crosshairX.integer + 1;
 	y = cg_crosshairY.integer + 1;
-	CG_AdjustFrom640(&x, &y, &w, &h);
+	CG_ScaleFrom640(&x, &y, &w, &h);
 
 	// FIXME precache
 	trap_R_DrawStretchPic(x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, cgs.media.friendShader);
@@ -3952,6 +3962,7 @@ static void CG_DrawPlayerStatus(void) {
 	ps = &cg.snap->ps;
 
 	// Draw weapon icon and overheat bar
+	CG_SetScreenAnchor(ANCHOR_RIGHT);
 	rect.x = 640 - 82;
 	rect.y = 480 - 56;
 	rect.w = 60;
@@ -3983,6 +3994,8 @@ static void CG_DrawPlayerStatus(void) {
 		//		CG_DrawPic( 640 - 2 * ( 12 + 2 ) - 16 - 4, 480 - 1 * ( 16 + 2 ) - 4, 16, 16, cgs.media.SPPlayerInfoAmmoIcon );
 	}
 
+	CG_SetScreenAnchor(ANCHOR_LEFT);
+
 	// ==
 	rect.x = 24;
 	rect.y = 480 - 92;
@@ -4000,12 +4013,15 @@ static void CG_DrawPlayerStatus(void) {
 	// ==
 
 	// ==
+	CG_SetScreenAnchor(ANCHOR_RIGHT);
 	rect.x = 640 - 16;
 	rect.y = 480 - 92;
 	rect.w = 12;
 	rect.h = 72;
 	CG_DrawWeapRecharge(&rect);
 	// ==
+
+	CG_SetScreenAnchor(ANCHOR_CENTER);
 }
 
 static void CG_DrawSkillBar(float x, float y, float w, float h, int skill) {
@@ -4083,6 +4099,8 @@ static void CG_DrawPlayerStats(void) {
 	float				w;
 	vec_t* clr;
 
+	CG_SetScreenAnchor(ANCHOR_LEFT);
+
 	str = va("%i", cg.snap->ps.stats[STAT_HEALTH]);
 	w = CG_Text_Width_Ext(str, 0.25f, 0, &cgs.media.limboFont1);
 	CG_Text_Paint_Ext(SKILLS_X - 28 - w, 480 - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
@@ -4116,6 +4134,7 @@ static void CG_DrawPlayerStats(void) {
 
 	// draw treasure icon if we have the flag
 	// rain - #274 - use the playerstate instead of the clientinfo
+	CG_SetScreenAnchor(ANCHOR_RIGHT);
 	if (ps->powerups[PW_REDFLAG] || ps->powerups[PW_BLUEFLAG]) {
 		trap_R_SetColor(NULL);
 		CG_DrawPic(640 - 40, 480 - 140 - value, 36, 36, cgs.media.objectiveShader);
@@ -4123,6 +4142,8 @@ static void CG_DrawPlayerStats(void) {
 	else if (ps->powerups[PW_OPS_DISGUISED]) { // Disguised?
 		CG_DrawPic(640 - 40, 480 - 140 - value, 36, 36, ps->persistant[PERS_TEAM] == TEAM_AXIS ? cgs.media.alliedUniformShader : cgs.media.axisUniformShader);
 	}
+
+	CG_SetScreenAnchor(ANCHOR_CENTER);
 }
 
 static char statsDebugStrings[6][512];
@@ -4312,9 +4333,13 @@ static void CG_Draw2D(void) {
 			}
 		}
 
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawVote();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 
+		CG_SetScreenAnchor(ANCHOR_RIGHT);
 		CG_DrawLagometer();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 	}
 
 	// don't draw center string if scoreboard is up
@@ -4323,12 +4348,16 @@ static void CG_Draw2D(void) {
 			rectDef_t rect;
 
 			if (cg.snap->ps.stats[STAT_HEALTH] > 0) {
+				CG_SetScreenAnchor(ANCHOR_LEFT);
 				CG_DrawPlayerStatusHead();
+				CG_SetScreenAnchor(ANCHOR_CENTER);
 				CG_DrawPlayerStatus();
 				CG_DrawPlayerStats();
 			}
 
+			CG_SetScreenAnchor(ANCHOR_LEFT);
 			CG_DrawLivesLeft();
+			CG_SetScreenAnchor(ANCHOR_CENTER);
 
 			// Cursor hint
 			rect.w = rect.h = 48;
@@ -4341,34 +4370,50 @@ static void CG_Draw2D(void) {
 			rect.y = 208;
 			rect.w = 10;
 			rect.h = 64;
+			CG_SetScreenAnchor(ANCHOR_LEFT);
 			CG_DrawWeapStability(&rect);
+			CG_SetScreenAnchor(ANCHOR_CENTER);
 
 			// Stats Debugging
 			CG_DrawStatsDebug();
 		}
 
 		if (!cg_paused.integer) {
+			CG_SetScreenAnchor(ANCHOR_RIGHT);
 			CG_DrawUpperRight();
+			CG_SetScreenAnchor(ANCHOR_CENTER);
 		}
 
 		CG_DrawCenterString();
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawPMItems();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
+		CG_SetScreenAnchor(ANCHOR_RIGHT);
 		CG_DrawPMItemsBig();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 
 		CG_DrawFollow();
 		CG_DrawWarmup();
 
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawNotify();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 
 		if (cg_drawCompass.integer) {
+			CG_SetScreenAnchor(ANCHOR_RIGHT);
 			CG_DrawNewCompass();
+			CG_SetScreenAnchor(ANCHOR_CENTER);
 		}
 
 		CG_DrawObjectiveInfo();
 
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawSpectatorMessage();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 
+		CG_SetScreenAnchor(ANCHOR_LEFT);
 		CG_DrawLimboMessage();
+		CG_SetScreenAnchor(ANCHOR_CENTER);
 	}
 	else {
 		if (cgs.eventHandling != CGAME_EVENT_NONE) {
@@ -4586,6 +4631,7 @@ void CG_DrawActive(stereoFrame_t stereoView) {
 		cg.refdef_current->height = h;
 
 		CG_Letterbox((LIMBO_3D_W / 640.f) * 100, (LIMBO_3D_H / 480.f) * 100, qfalse);
+		cg.refdef_current->width = (int)w & ~1;
 	}
 
 	CG_ShakeCamera();		// NERVE - SMF
@@ -4666,7 +4712,7 @@ qboolean CG_WorldToScreen(vec3_t point, float* x, float* y)
 		return qfalse;
 
 	if (x)
-		*x = xc - DotProduct(trans, cg.refdef.viewaxis[1]) * xc / (z * px);
+		*x = xc - DotProduct(trans, cg.refdef.viewaxis[1]) * (0.5f * cgs.glconfig.vidWidth / cgs.screenXScale) / (z * px);
 
 	if (y)
 		*y = yc - DotProduct(trans, cg.refdef.viewaxis[2]) * yc / (z * py);

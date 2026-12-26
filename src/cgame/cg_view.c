@@ -217,6 +217,7 @@ static void CG_CalcVrect(void) {
 		cg.refdef.height = h;
 
 		CG_Letterbox((LIMBO_3D_W / 640.f) * 100, (LIMBO_3D_H / 480.f) * 100, qfalse);
+		cg.refdef.width = (int)w & ~1;
 		return;
 	}
 
@@ -875,6 +876,23 @@ Fixed fov at intermissions, otherwise account for fov variable and zooms.
 #define	WAVE_AMPLITUDE	1
 #define	WAVE_FREQUENCY	0.4
 
+// cg_fov and the zoom values are horizontal angles for a 4:3 view. On wider
+// views keep the same vertical angle and widen the horizontal one.
+float CG_AspectFov(float fov_x, float width, float height) {
+	float scale;
+
+	if (!cg_fixedAspect.integer || height <= 0) {
+		return fov_x;
+	}
+
+	scale = (width / height) / (4.f / 3.f);
+	if (scale <= 1.001f) {
+		return fov_x;
+	}
+
+	return atan(tan(fov_x * M_PI / 360) * scale) * 360 / M_PI;
+}
+
 static int CG_CalcFov(void) {
 	static float lastfov = 90;		// for transitions back from zoomed in modes
 	float	x;
@@ -969,6 +987,8 @@ static int CG_CalcFov(void) {
 	if (cg.showGameView) {
 		fov_x = fov_y = 60.f;
 	}
+
+	fov_x = CG_AspectFov(fov_x, cg.refdef_current->width, cg.refdef_current->height);
 
 	// Arnout: this is weird... (but ensures square pixel ratio!)
 	x = cg.refdef_current->width / tan(fov_x / 360 * M_PI);
@@ -1606,6 +1626,8 @@ void CG_DrawSkyBoxPortal(qboolean fLocalView)
 			fov_x = 55;
 		}
 
+		fov_x = CG_AspectFov(fov_x, rd.width, rd.height);
+
 		x = rd.width / tan(fov_x / 360 * M_PI);
 		fov_y = atan2(rd.height, x);
 		fov_y = fov_y * 360 / M_PI;
@@ -1756,6 +1778,7 @@ void CG_DrawActiveFrame(int serverTime, stereoFrame_t stereoView, qboolean demoP
 
 		// update cvars
 		CG_UpdateCvars();
+	CG_UpdateScreenScale();
 
 	DEBUGTIME
 

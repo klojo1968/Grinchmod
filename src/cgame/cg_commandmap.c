@@ -275,7 +275,7 @@ static void CG_DrawGrid(float x, float y, float w, float h, mapScissor_t* scisso
 			else {
 				Vector4Set(line, x + grid_x, y + dim_y[0], 1.f, h);
 			}
-			line[0] *= cgs.screenXScale;
+			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
 			line[1] *= cgs.screenYScale;
 			line[3] *= cgs.screenYScale;
 			trap_R_DrawStretchPic(line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader);
@@ -303,7 +303,7 @@ static void CG_DrawGrid(float x, float y, float w, float h, mapScissor_t* scisso
 			else {
 				Vector4Set(line, x + dim_x[0], y + grid_y, w, 1);
 			}
-			line[0] *= cgs.screenXScale;
+			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
 			line[1] *= cgs.screenYScale;
 			line[2] *= cgs.screenXScale;
 			trap_R_DrawStretchPic(line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader);
@@ -354,7 +354,7 @@ static void CG_DrawGrid(float x, float y, float w, float h, mapScissor_t* scisso
 			trap_R_SetColor(gridColour);
 
 			Vector4Set(line, x + grid_x, y + dim_y[0], 1, dim_x[1] - dim_x[0]);
-			line[0] *= cgs.screenXScale;
+			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
 			line[1] *= cgs.screenYScale;
 			line[3] *= cgs.screenYScale;
 			trap_R_DrawStretchPic(line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader);
@@ -371,7 +371,7 @@ static void CG_DrawGrid(float x, float y, float w, float h, mapScissor_t* scisso
 			trap_R_SetColor(gridColour);
 
 			Vector4Set(line, x + dim_x[0], y + grid_y, dim_y[1] - dim_y[0], 1);
-			line[0] *= cgs.screenXScale;
+			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
 			line[1] *= cgs.screenYScale;
 			line[2] *= cgs.screenXScale;
 			trap_R_DrawStretchPic(line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader);
@@ -967,6 +967,7 @@ void CG_DrawExpandedAutoMap(void) {
 	float x, y, w, h;
 	float b_x, b_y, b_w, b_h;
 	float s1, t1, s2, t2;
+	int oldAnchor;
 	//	vec4_t colour = { 1.f, 1.f, 1.f, .5f };
 
 	x = SCREEN_WIDTH + 10.f;
@@ -991,6 +992,9 @@ void CG_DrawExpandedAutoMap(void) {
 			return;
 		}
 	}
+
+	// a centered panel, although the small map sits top right
+	oldAnchor = CG_SetScreenAnchor(ANCHOR_CENTER);
 
 	CG_DrawMap(x, y, w, h, cgs.ccFilter, NULL, qfalse, .7f, qfalse);
 
@@ -1085,6 +1089,8 @@ void CG_DrawExpandedAutoMap(void) {
 	b_h = h;
 	CG_AdjustFrom640(&b_x, &b_y, &b_w, &b_h);
 	trap_R_DrawStretchPic(b_x, b_y, b_w, b_h, s1, t1, s2, t2, cgs.media.commandCentreAutomapBorder2Shader);
+
+	CG_SetScreenAnchor(oldAnchor);
 }
 
 void CG_DrawAutoMap(void) {

@@ -2274,6 +2274,12 @@ void CG_AdjustFrom640(float* x, float* y, float* w, float* h);
 #define ANCHOR_RIGHT	1
 
 extern vmCvar_t	cg_fixedAspect;
+extern vmCvar_t	cg_hudTextScale;
+
+// cg_hudTextScale applies to text drawn between these two
+void	CG_HudTextBegin(void);
+void	CG_HudTextEnd(void);
+float	CG_HudTextScale(void);
 
 void	CG_UpdateScreenScale(void);
 int		CG_SetScreenAnchor(int anchor);

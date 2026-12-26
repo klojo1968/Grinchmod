@@ -22,11 +22,30 @@ void CG_Text_SetActiveFont(int font) {
 	activeFont = font;
 }
 
+static float cg_textMul = 1.f;
+
+float CG_HudTextScale(void) {
+	float s = cg_hudTextScale.value;
+
+	if (s < 0.75f) {
+		return 0.75f;
+	}
+	return s > 1.5f ? 1.5f : s;
+}
+
+void CG_HudTextBegin(void) {
+	cg_textMul = CG_HudTextScale();
+}
+
+void CG_HudTextEnd(void) {
+	cg_textMul = 1.f;
+}
+
 int CG_Text_Width_Ext(const char* text, float scale, int limit, fontInfo_t* font) {
 	int count, len;
 	glyphInfo_t* glyph;
 	const char* s = text;
-	float out, useScale = scale * font->glyphScale;
+	float out, useScale = scale * font->glyphScale * cg_textMul;
 
 	out = 0;
 	if (text) {
@@ -65,7 +84,7 @@ int CG_Text_Height_Ext(const char* text, float scale, int limit, fontInfo_t* fon
 	float useScale;
 	const char* s = text;
 
-	useScale = scale * font->glyphScale;
+	useScale = scale * font->glyphScale * cg_textMul;
 	max = 0;
 	if (text) {
 		len = strlen(text);
@@ -123,8 +142,8 @@ void CG_Text_Paint_Ext(float x, float y, float scalex, float scaley, vec4_t colo
 	vec4_t newColor;
 	glyphInfo_t* glyph;
 
-	scalex *= font->glyphScale;
-	scaley *= font->glyphScale;
+	scalex *= font->glyphScale * cg_textMul;
+	scaley *= font->glyphScale * cg_textMul;
 
 	if (text) {
 		const char* s = text;
@@ -461,15 +480,17 @@ static float CG_DrawFPS(float y) {
 		fps = 1000 * FPS_FRAMES / total;
 
 		s = va("%i FPS", fps);
+		CG_HudTextBegin();
 		w = CG_Text_Width_Ext(s, 0.19f, 0, &cgs.media.limboFont1);
 
-		CG_FillRect(UPPERRIGHT_X - w - 2, y, w + 5, 12 + 2, timerBackground);
-		CG_DrawRect_FixedBorder(UPPERRIGHT_X - w - 2, y, w + 5, 12 + 2, 1, timerBorder);
+		CG_FillRect(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, timerBackground);
+		CG_DrawRect_FixedBorder(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, 1, timerBorder);
 
-		CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11, 0.19f, 0.19f, tclr, s, 0, 0, 0, &cgs.media.limboFont1);
+		CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11 * CG_HudTextScale(), 0.19f, 0.19f, tclr, s, 0, 0, 0, &cgs.media.limboFont1);
+		CG_HudTextEnd();
 	}
 
-	return y + 12 + 4;
+	return y + 12 * CG_HudTextScale() + 4;
 }
 
 /*
@@ -519,14 +540,16 @@ static float CG_DrawTimer(float y) {
 		color[3] = 1.f;
 	}
 
+	CG_HudTextBegin();
 	w = CG_Text_Width_Ext(s, 0.19f, 0, &cgs.media.limboFont1);
 
-	CG_FillRect(UPPERRIGHT_X - w - 2, y, w + 5, 12 + 2, timerBackground);
-	CG_DrawRect_FixedBorder(UPPERRIGHT_X - w - 2, y, w + 5, 12 + 2, 1, timerBorder);
+	CG_FillRect(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, timerBackground);
+	CG_DrawRect_FixedBorder(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, 1, timerBorder);
 
-	CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11, 0.19f, 0.19f, color, s, 0, 0, 0, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11 * CG_HudTextScale(), 0.19f, 0.19f, color, s, 0, 0, 0, &cgs.media.limboFont1);
+	CG_HudTextEnd();
 
-	return y + 12 + 4;
+	return y + 12 * CG_HudTextScale() + 4;
 }
 
 // START	xkan, 8/29/2002
@@ -621,7 +644,7 @@ static void CG_DrawTeamInfo(void) {
 	vec4_t		hcolor;
 	int		chatHeight;
 	float	alphapercent;
-	float	lineHeight = 9.f;
+	float	lineHeight = 9.f * CG_HudTextScale();
 
 	int chatWidth = 640 - CHATLOC_X - 100;
 
@@ -688,7 +711,20 @@ static void CG_DrawTeamInfo(void) {
 			hcolor[3] = alphapercent;
 			trap_R_SetColor(hcolor);
 
-			CG_Text_Paint_Ext(CHATLOC_TEXT_X, CHATLOC_Y - (cgs.teamChatPos - i - 1) * lineHeight - 1, 0.2f, 0.2f, hcolor, cgs.teamChatMsgs[i % chatHeight], 0, 0, 0, &cgs.media.limboFont2);
+			{
+				const char* msg = cgs.teamChatMsgs[i % chatHeight];
+				float room = 640 - CHATLOC_TEXT_X - 2;
+				float size = 0.2f;
+				int width;
+
+				CG_HudTextBegin();
+				width = CG_Text_Width_Ext(msg, size, 0, &cgs.media.limboFont2);
+				if (width > room) {
+					size *= room / width;	// long lines must stay on screen
+				}
+				CG_Text_Paint_Ext(CHATLOC_TEXT_X, CHATLOC_Y - (cgs.teamChatPos - i - 1) * lineHeight - 1, size, size, hcolor, msg, 0, 0, 0, &cgs.media.limboFont2);
+				CG_HudTextEnd();
+			}
 		}
 	}
 }
@@ -1160,7 +1196,7 @@ static void CG_DrawCenterString(void) {
 
 	start = cg.centerPrint;
 
-	y = cg.centerPrintY - cg.centerPrintLines * BIGCHAR_HEIGHT / 2;
+	y = cg.centerPrintY - cg.centerPrintLines * BIGCHAR_HEIGHT * CG_HudTextScale() / 2;
 
 	while (1) {
 		char linebuffer[1024];
@@ -1173,13 +1209,21 @@ static void CG_DrawCenterString(void) {
 		}
 		linebuffer[l] = 0;
 
-		w = cg.centerPrintCharWidth * CG_DrawStrlen(linebuffer);
+		{
+			int chars = CG_DrawStrlen(linebuffer);
+			int cw = cg.centerPrintCharWidth * CG_HudTextScale();
 
-		x = (SCREEN_WIDTH - w) / 2;
+			if (chars && cw * chars > SCREEN_WIDTH) {
+				cw = SCREEN_WIDTH / chars;	// long lines must stay on screen
+			}
 
-		CG_DrawStringExt(x, y, linebuffer, color, qfalse, qtrue, cg.centerPrintCharWidth, (int)(cg.centerPrintCharWidth * 1.5), 0);
+			w = cw * chars;
+			x = (SCREEN_WIDTH - w) / 2;
 
-		y += cg.centerPrintCharWidth * 1.5;
+			CG_DrawStringExt(x, y, linebuffer, color, qfalse, qtrue, cw, (int)(cw * 1.5), 0);
+
+			y += cw * 1.5;
+		}
 
 		while (*start && (*start != '\n')) {
 			start++;
@@ -1944,6 +1988,15 @@ void CG_CheckForCursorHints(void) {
 	}
 }
 
+// bottom edge stays put so the health bar below is not covered
+static void CG_DrawCrosshairText(const char* s, vec4_t color) {
+	int cw = SMALLCHAR_WIDTH * CG_HudTextScale();
+	int ch = SMALLCHAR_HEIGHT * CG_HudTextScale();
+	int w = CG_DrawStrlen(s) * cw;
+
+	CG_DrawStringExt(320 - w / 2, 186 - ch, s, color, qtrue, qfalse, cw, ch, 0);
+}
+
 /*
 =====================
 CG_DrawCrosshairNames
@@ -1952,7 +2005,6 @@ CG_DrawCrosshairNames
 static void CG_DrawCrosshairNames(void) {
 	float* color;
 	char* name;
-	float		w;
 	const char* s, * playerClass;
 	int			playerHealth = 0;
 	vec4_t		c;
@@ -2006,14 +2058,12 @@ static void CG_DrawCrosshairNames(void) {
 					return;
 				}
 
-				w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-				CG_DrawSmallStringColor(320 - w / 2, 170, s, color);
+				CG_DrawCrosshairText(s, color);
 			}
 			else if (cg_entities[cg.crosshairClientNum].currentState.eType == ET_CONSTRUCTIBLE_MARKER) {
 				s = Info_ValueForKey(CG_ConfigString(CS_CONSTRUCTION_NAMES), va("%i", cg.crosshairClientNum));
 				if (*s) {
-					w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-					CG_DrawSmallStringColor(320 - w / 2, 170, s, color);
+					CG_DrawCrosshairText(s, color);
 				}
 				return;
 			}
@@ -2028,8 +2078,7 @@ static void CG_DrawCrosshairNames(void) {
 			if (cgs.clientinfo[cg.snap->ps.clientNum].team != TEAM_SPECTATOR &&
 				cgs.clientinfo[cg.snap->ps.clientNum].skill[SK_SIGNALS] >= 4 && cgs.clientinfo[cg.snap->ps.clientNum].cls == PC_FIELDOPS) {
 				s = CG_TranslateString("Disguised Enemy!");
-				w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-				CG_DrawSmallStringColor(320 - w / 2, 170, s, color);
+				CG_DrawCrosshairText(s, color);
 				return;
 			}
 			else if (dist > 512) {
@@ -2046,10 +2095,8 @@ static void CG_DrawCrosshairNames(void) {
 
 				playerRank = cgs.clientinfo[cg.crosshairClientNum].team != TEAM_AXIS ? rankNames_Axis[cgs.clientinfo[cg.crosshairClientNum].disguiseRank] : rankNames_Allies[cgs.clientinfo[cg.crosshairClientNum].disguiseRank];
 				s = va("[%s] %s %s", CG_TranslateString(playerClass), playerRank, name);
-				w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-
-				// draw the name and class
-				CG_DrawSmallStringColor(320 - w / 2, 170, s, color);
+								// draw the name and class
+				CG_DrawCrosshairText(s, color);
 
 				// set the health
 				// rain - #480 - make sure it's the health for the right entity;
@@ -2095,10 +2142,8 @@ static void CG_DrawCrosshairNames(void) {
 
 		playerRank = cgs.clientinfo[cg.crosshairClientNum].team == TEAM_AXIS ? rankNames_Axis[cgs.clientinfo[cg.crosshairClientNum].rank] : rankNames_Allies[cgs.clientinfo[cg.crosshairClientNum].rank];
 		s = va("[%s] %s %s", CG_TranslateString(playerClass), playerRank, name);
-		w = CG_DrawStrlen(s) * SMALLCHAR_WIDTH;
-
-		// draw the name and class
-		CG_DrawSmallStringColor(320 - w / 2, 170, s, color);
+				// draw the name and class
+		CG_DrawCrosshairText(s, color);
 
 		// set the health
 		if (cg.crosshairClientNum == cg.snap->ps.identifyClient) {
@@ -3977,6 +4022,7 @@ static void CG_DrawPlayerStatus(void) {
 	}
 
 	// Draw ammo
+	CG_HudTextBegin();
 	weap = CG_PlayerAmmoValue(&value, &value2, &value3);
 	if (value3 >= 0) {
 		Com_sprintf(buffer, sizeof(buffer), "%i|%i/%i", value3, value, value2);
@@ -3994,6 +4040,7 @@ static void CG_DrawPlayerStatus(void) {
 		//		CG_DrawPic( 640 - 2 * ( 12 + 2 ) - 16 - 4, 480 - 1 * ( 16 + 2 ) - 4, 16, 16, cgs.media.SPPlayerInfoAmmoIcon );
 	}
 
+	CG_HudTextEnd();
 	CG_SetScreenAnchor(ANCHOR_LEFT);
 
 	// ==
@@ -4102,9 +4149,11 @@ static void CG_DrawPlayerStats(void) {
 	CG_SetScreenAnchor(ANCHOR_LEFT);
 
 	str = va("%i", cg.snap->ps.stats[STAT_HEALTH]);
+	CG_HudTextBegin();
 	w = CG_Text_Width_Ext(str, 0.25f, 0, &cgs.media.limboFont1);
-	CG_Text_Paint_Ext(SKILLS_X - 28 - w, 480 - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
-	CG_Text_Paint_Ext(SKILLS_X - 28 + 2, 480 - 4, 0.2f, 0.2f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(SKILLS_X - 28 * CG_HudTextScale() - w, 480 - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(SKILLS_X - 28 * CG_HudTextScale() + 2, 480 - 4, 0.2f, 0.2f, colorWhite, "HP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_HudTextEnd();
 
 	if (cgs.gametype == GT_WOLF_LMS) {
 		return;
@@ -4128,9 +4177,11 @@ static void CG_DrawPlayerStats(void) {
 	}
 
 	str = va("%i", cg.snap->ps.stats[STAT_XP]);
+	CG_HudTextBegin();
 	w = CG_Text_Width_Ext(str, 0.25f, 0, &cgs.media.limboFont1);
-	CG_Text_Paint_Ext(SKILLS_X + 28 - w, 480 - 4, 0.25f, 0.25f, clr, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
-	CG_Text_Paint_Ext(SKILLS_X + 28 + 2, 480 - 4, 0.2f, 0.2f, clr, "XP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(SKILLS_X + 28 * CG_HudTextScale() - w, 480 - 4, 0.25f, 0.25f, clr, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_Text_Paint_Ext(SKILLS_X + 28 * CG_HudTextScale() + 2, 480 - 4, 0.2f, 0.2f, clr, "XP", 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1);
+	CG_HudTextEnd();
 
 	// draw treasure icon if we have the flag
 	// rain - #274 - use the playerstate instead of the clientinfo
@@ -4386,10 +4437,14 @@ static void CG_Draw2D(void) {
 
 		CG_DrawCenterString();
 		CG_SetScreenAnchor(ANCHOR_LEFT);
+		CG_HudTextBegin();
 		CG_DrawPMItems();
+		CG_HudTextEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 		CG_SetScreenAnchor(ANCHOR_RIGHT);
+		CG_HudTextBegin();
 		CG_DrawPMItemsBig();
+		CG_HudTextEnd();
 		CG_SetScreenAnchor(ANCHOR_CENTER);
 
 		CG_DrawFollow();
@@ -4440,7 +4495,9 @@ static void CG_Draw2D(void) {
 	// Ridah, draw flash blends now
 	CG_DrawFlashBlend();
 
+	CG_HudTextBegin();
 	CG_DrawDemoRecording();
+	CG_HudTextEnd();
 }
 
 // NERVE - SMF

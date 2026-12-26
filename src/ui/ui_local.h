@@ -1070,6 +1070,7 @@ void			trap_SetPbSvStatus(int status);								// TTimo
 void			trap_GetCDKey(char* buf, int buflen);
 void			trap_SetCDKey(char* buf);
 void			trap_R_RegisterFont(const char* pFontname, int pointSize, fontInfo_t* font);
+void			UI_LoadPanel_RegisterFonts(void);
 void			trap_S_StopBackgroundTrack(void);
 void			trap_S_StartBackgroundTrack(const char* intro, const char* loop, int fadeupTime);
 void			trap_S_FadeAllSound(float targetvol, int time, qboolean stopsound);

@@ -6,6 +6,7 @@
 */
 
 #include "cg_local.h"
+#include "../ui/ui_fonts.h"
 
 displayContextDef_t cgDC;
 
@@ -146,6 +147,8 @@ vmCvar_t	cg_autoswitch;
 vmCvar_t	cg_ignore;
 vmCvar_t	cg_fov;
 vmCvar_t	cg_fixedAspect;
+vmCvar_t	cg_hudTextScale;
+vmCvar_t	ui_fontSet;
 vmCvar_t	cg_zoomFov;
 vmCvar_t	cg_zoomStepBinoc;
 vmCvar_t	cg_zoomStepSniper;
@@ -329,6 +332,8 @@ cvarTable_t		cvarTable[] = {
 	{ &cg_zoomStepFG, "cg_zoomStepFG", "10", CVAR_ARCHIVE },			//----(SA)	added
 	{ &cg_fov, "cg_fov", "90", CVAR_ARCHIVE },
 	{ &cg_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
+	{ &cg_hudTextScale, "cg_hudTextScale", "1", CVAR_ARCHIVE },
+	{ &ui_fontSet, "ui_fontSet", "", CVAR_ARCHIVE },
 	{ &cg_letterbox, "cg_letterbox", "0", CVAR_TEMP },	//----(SA)	added
 	{ &cg_stereoSeparation, "cg_stereoSeparation", "0.4", CVAR_ARCHIVE  },
 	{ &cg_shadows, "cg_shadows", "1", CVAR_ARCHIVE  },
@@ -576,6 +581,15 @@ void CG_RegisterCvars(void) {
 	cvarsLoaded = qtrue;
 }
 
+static void CG_RegisterHudFonts(void) {
+	int h = cgs.glconfig.vidHeight;
+
+	Font_Register("ariblk", 27, h, &cgs.media.limboFont1, NULL, 0);
+	Font_Register("ariblk", 16, h, &cgs.media.limboFont1_lo, NULL, 0);
+	Font_Register("courbd", 30, h, &cgs.media.limboFont2, NULL, 0);
+	Font_Register("ariblk", 16, h, &cgDC.Assets.fonts[0], NULL, 0);
+}
+
 /*
 =================
 CG_UpdateCvars
@@ -625,6 +639,9 @@ void CG_UpdateCvars(void) {
 					else if (demo_infoWindow.integer > 0 && cg.demohelpWindow != SHOW_ON) {
 						CG_ShowHelp_On(&cg.demohelpWindow);
 					}
+				}
+				else if (cv->vmCvar == &ui_fontSet) {
+					CG_RegisterHudFonts();
 				}
 				else if (cv->vmCvar == &cg_errorDecay) {
 					// rain - cap errordecay because
@@ -1880,10 +1897,7 @@ static void CG_RegisterGraphics(void) {
 	// medic icon for commandmap
 	cgs.media.medicIcon = trap_R_RegisterShaderNoMip("sprites/voiceMedic");
 
-	trap_R_RegisterFont("ariblk", 27, &cgs.media.limboFont1);
-	trap_R_RegisterFont("ariblk", 16, &cgs.media.limboFont1_lo);
-	trap_R_RegisterFont("courbd", 30, &cgs.media.limboFont2);
-	trap_R_RegisterFont("ariblk", 16, &cgDC.Assets.fonts[0]);
+	CG_RegisterHudFonts();
 
 	cgs.media.medal_back = trap_R_RegisterShaderNoMip("gfx/limbo/medal_back");
 

@@ -7,6 +7,7 @@ USER INTERFACE MAIN
 */
 
 #include "ui_local.h"
+#include "ui_fonts.h"
 
 // NERVE - SMF
 #define AXIS_TEAM		0
@@ -372,6 +373,7 @@ void _UI_DrawRect(float x, float y, float width, float height, float size, const
 // NERVE - SMF
 
 extern vmCvar_t ui_textScale;
+extern vmCvar_t ui_fontSet;
 
 // The "Text Size" menu setting. All drawing and measuring of UI text goes
 // through here, so that alignment matches what is drawn.
@@ -1079,6 +1081,50 @@ char* GetMenuBuffer(const char* filename) {
 	return buf;
 }
 
+#define UI_FONT_SLOTS 6
+
+// what global.menu asked for in each slot, so a new set can be loaded later
+static char	uiFontFace[UI_FONT_SLOTS][32];
+static int	uiFontSize[UI_FONT_SLOTS];
+
+// distinct fonts handed to the renderer since it was last started
+static char	uiFontKeys[ENGINE_MAX_FONTS * 2][64];
+static int	uiNumFontKeys;
+
+static void UI_RegisterSlotFont(int slot) {
+	char key[64];
+	int i;
+
+	Font_Register(uiFontFace[slot], uiFontSize[slot], uiInfo.uiDC.glconfig.vidHeight,
+		&uiInfo.uiDC.Assets.fonts[slot], key, sizeof(key));
+
+	for (i = 0; i < uiNumFontKeys; i++) {
+		if (!Q_stricmp(uiFontKeys[i], key)) {
+			return;
+		}
+	}
+	if (uiNumFontKeys < ENGINE_MAX_FONTS * 2) {
+		Q_strncpyz(uiFontKeys[uiNumFontKeys++], key, sizeof(uiFontKeys[0]));
+	}
+}
+
+static void UI_ReloadFonts(void) {
+	int i;
+
+	for (i = 0; i < UI_FONT_SLOTS; i++) {
+		if (uiFontSize[i]) {
+			UI_RegisterSlotFont(i);
+		}
+	}
+	UI_LoadPanel_RegisterFonts();
+	Menus_ResetTextExtents();
+
+	// the renderer is out of font slots, only a restart frees them
+	if (uiNumFontKeys > ENGINE_MAX_FONTS) {
+		trap_Cmd_ExecuteText(EXEC_APPEND, "vid_restart\n");
+	}
+}
+
 qboolean Asset_Parse(int handle) {
 	pc_token_t token;
 	const char* tempStr;
@@ -1105,10 +1151,12 @@ qboolean Asset_Parse(int handle) {
 			if (!PC_Int_Parse(handle, &fontIndex) || !PC_String_Parse(handle, &tempStr) || !PC_Int_Parse(handle, &pointSize)) {
 				return qfalse;
 			}
-			if (fontIndex < 0 || fontIndex >= 6) {
+			if (fontIndex < 0 || fontIndex >= UI_FONT_SLOTS) {
 				return qfalse;
 			}
-			trap_R_RegisterFont(tempStr, pointSize, &uiInfo.uiDC.Assets.fonts[fontIndex]);
+			Q_strncpyz(uiFontFace[fontIndex], tempStr, sizeof(uiFontFace[0]));
+			uiFontSize[fontIndex] = pointSize;
+			UI_RegisterSlotFont(fontIndex);
 			uiInfo.uiDC.Assets.fontRegistered = qtrue;
 			continue;
 		}
@@ -8491,6 +8539,7 @@ vmCvar_t	ui_selectedPlayerName;
 vmCvar_t	ui_netSource;
 vmCvar_t	ui_menuFiles;
 vmCvar_t	ui_textScale;
+vmCvar_t	ui_fontSet;
 vmCvar_t	ui_fov;
 vmCvar_t	ui_fixedAspect;
 
@@ -8654,6 +8703,8 @@ cvarTable_t		cvarTable[] = {
 		{ &ui_netSource, "ui_netSource", "1", CVAR_ARCHIVE },
 		{ &ui_menuFiles, "ui_menuFiles", "ui/menus.txt", CVAR_ARCHIVE },
 		{ &ui_textScale, "ui_textScale", "1", CVAR_ARCHIVE },
+		{ &ui_fontSet, "ui_fontSet", "", CVAR_ARCHIVE },
+		{ NULL, "cg_hudTextScale", "1", CVAR_ARCHIVE },
 		// owned by the cgame, registered here so the menu shows their defaults
 		{ &ui_fov, "cg_fov", "90", CVAR_ARCHIVE },
 		{ &ui_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
@@ -8875,6 +8926,9 @@ void UI_UpdateCvars(void) {
 				// cached text widths are wrong after a size change
 				if( cv->vmCvar == &ui_textScale ) {
 					Menus_ResetTextExtents();
+				}
+				if (cv->vmCvar == &ui_fontSet) {
+					UI_ReloadFonts();
 				}
 
 

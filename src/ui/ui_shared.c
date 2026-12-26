@@ -1001,13 +1001,6 @@ menuDef_t* Menus_FindByName(const char* p) {
 	return NULL;
 }
 
-void Menus_ShowByName(const char* p) {
-	menuDef_t* menu = Menus_FindByName(p);
-	if (menu) {
-		Menus_Activate(menu);
-	}
-}
-
 void Menus_OpenByName(const char* p) {
 	Menus_ActivateByName(p, qtrue);
 }
@@ -2210,12 +2203,10 @@ int Item_Slider_OverSlider(itemDef_t* item, float x, float y) {
 
 int Item_ListBox_OverLB(itemDef_t* item, float x, float y) {
 	rectDef_t r;
-	listBoxDef_t* listPtr;
 	int thumbstart;
 	int count;
 
 	count = DC->feederCount(item->special);
-	listPtr = (listBoxDef_t*)item->typeData;
 	if (item->window.flags & WINDOW_HORIZONTAL) {
 		// check if on left arrow
 		r.x = item->window.rect.x;
@@ -2398,17 +2389,6 @@ void Item_MouseLeave(itemDef_t* item) {
 		Item_RunScript(item, NULL, item->mouseExit);
 		item->window.flags &= ~(WINDOW_LB_RIGHTARROW | WINDOW_LB_LEFTARROW);
 	}
-}
-
-itemDef_t* Menu_HitTest(menuDef_t* menu, float x, float y) {
-	int i;
-
-	for (i = 0; i < menu->itemCount; i++) {
-		if (Rect_ContainsPoint(&menu->items[i]->window.rect, x, y)) {
-			return menu->items[i];
-		}
-	}
-	return NULL;
 }
 
 void Item_SetMouseOver(itemDef_t* item, qboolean focus) {
@@ -3703,10 +3683,6 @@ void ToWindowCoords(float* x, float* y, windowDef_t* window) {
 	*y += window->rect.y;
 }
 
-void Rect_ToWindowCoords(rectDef_t* rect, windowDef_t* window) {
-	ToWindowCoords(&rect->x, &rect->y, window);
-}
-
 // Forget the cached text sizes so that they are measured again when next drawn
 void Menus_ResetTextExtents( void ) {
 	int i, j;
@@ -4844,13 +4820,6 @@ void Item_Model_Paint(itemDef_t* item) {
 	DC->renderScene(&refdef);
 }
 
-void Item_Image_Paint(itemDef_t* item) {
-	if (item == NULL) {
-		return;
-	}
-	DC->drawHandlePic(item->window.rect.x + 1, item->window.rect.y + 1, item->window.rect.w - 2, item->window.rect.h - 2, item->asset);
-}
-
 void Item_ListBox_Paint(itemDef_t* item) {
 	float x, y, size, count, i, thumb;
 	qhandle_t image;
@@ -5323,18 +5292,6 @@ void Menu_Init(menuDef_t* menu) {
 	Window_Init(&menu->window);
 }
 
-itemDef_t* Menu_GetFocusedItem(menuDef_t* menu) {
-	int i;
-	if (menu) {
-		for (i = 0; i < menu->itemCount; i++) {
-			if (menu->items[i]->window.flags & WINDOW_HASFOCUS) {
-				return menu->items[i];
-			}
-		}
-	}
-	return NULL;
-}
-
 menuDef_t* Menu_GetFocused() {
 	int i;
 	for (i = 0; i < menuCount; i++) {
@@ -5343,18 +5300,6 @@ menuDef_t* Menu_GetFocused() {
 		}
 	}
 	return NULL;
-}
-
-void Menu_ScrollFeeder(menuDef_t* menu, int feeder, qboolean down) {
-	if (menu) {
-		int i;
-		for (i = 0; i < menu->itemCount; i++) {
-			if (menu->items[i]->special == feeder) {
-				Item_ListBox_HandleKey(menu->items[i], (down) ? K_DOWNARROW : K_UPARROW, qtrue, qtrue);
-				return;
-			}
-		}
-	}
 }
 
 void Menu_SetFeederSelection(menuDef_t* menu, int feeder, int index, const char* name) {
@@ -5751,9 +5696,7 @@ qboolean ItemParse_group(itemDef_t* item, int handle) {
 // asset_model <string>
 qboolean ItemParse_asset_model(itemDef_t* item, int handle) {
 	const char* temp = NULL;
-	modelDef_t* modelPtr;
 	Item_ValidateTypeData(item);
-	modelPtr = (modelDef_t*)item->typeData;
 
 	if (!PC_String_Parse(handle, &temp)) {
 		return qfalse;
@@ -7290,25 +7233,8 @@ void Menu_Reset() {
 	menuCount = 0;
 }
 
-displayContextDef_t* Display_GetContext() {
-	return DC;
-}
-
 //static float captureX; // TTimo: unused
 //static float captureY; // TTimo: unused
-
-void* Display_CaptureItem(int x, int y) {
-	int i;
-
-	for (i = 0; i < menuCount; i++) {
-		// turn off focus each item
-		// menu->items[i].window.flags &= ~WINDOW_HASFOCUS;
-		if (Rect_ContainsPoint(&Menus[i].window.rect, x, y)) {
-			return &Menus[i];
-		}
-	}
-	return NULL;
-}
 
 // FIXME:
 qboolean Display_MouseMove(void* p, int x, int y) {
@@ -7335,30 +7261,6 @@ qboolean Display_MouseMove(void* p, int x, int y) {
 		Menu_UpdatePosition(menu);
 	}
 	return qtrue;
-}
-
-int Display_CursorType(int x, int y) {
-	int i;
-	for (i = 0; i < menuCount; i++) {
-		rectDef_t r2;
-		r2.x = Menus[i].window.rect.x - 3;
-		r2.y = Menus[i].window.rect.y - 3;
-		r2.w = r2.h = 7;
-		if (Rect_ContainsPoint(&r2, x, y)) {
-			return CURSOR_SIZER;
-		}
-	}
-	return CURSOR_ARROW;
-}
-
-void Display_HandleKey(int key, qboolean down, int x, int y) {
-	menuDef_t* menu = Display_CaptureItem(x, y);
-	if (menu == NULL) {
-		menu = Menu_GetFocused();
-	}
-	if (menu) {
-		Menu_HandleKey(menu, key, down);
-	}
 }
 
 static void Window_CacheContents(windowDef_t* window) {
@@ -7431,23 +7333,6 @@ static qboolean Menu_OverActiveItem(menuDef_t* menu, float x, float y) {
 		}
 	}
 	return qfalse;
-}
-
-/*
-=================
-PC_String_Parse_Trans
-
-NERVE - SMF - translates string
-=================
-*/
-qboolean PC_String_Parse_Trans(int handle, const char** out) {
-	pc_token_t token;
-
-	if (!trap_PC_ReadToken(handle, &token))
-		return qfalse;
-
-	*(out) = String_Alloc(DC->translateString(token.string));
-	return qtrue;
 }
 
 /*

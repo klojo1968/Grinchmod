@@ -177,71 +177,6 @@ gentity_t* G_TestEntityPosition(gentity_t* ent) {
 }
 
 /*
-============
-G_TestEntityDropToFloor
-
-============
-*/
-void G_TestEntityDropToFloor(gentity_t* ent, float maxdrop) {
-	trace_t	tr;
-	int		mask;
-	vec3_t endpos;
-
-	if (ent->clipmask) {
-		mask = ent->clipmask;
-	}
-	else {
-		mask = MASK_SOLID;
-	}
-	if (ent->client)
-		VectorCopy(ent->client->ps.origin, endpos);
-	else
-		VectorCopy(ent->s.pos.trBase, endpos);
-
-	endpos[2] -= maxdrop;
-	if (ent->client) {
-		trap_TraceCapsule(&tr, ent->client->ps.origin, ent->r.mins, ent->r.maxs, endpos, ent->s.number, mask);
-	}
-	else {
-		trap_Trace(&tr, ent->s.pos.trBase, ent->r.mins, ent->r.maxs, endpos, ent->s.number, mask);
-	}
-
-	VectorCopy(tr.endpos, ent->s.pos.trBase);
-	if (ent->client) {
-		VectorCopy(tr.endpos, ent->client->ps.origin);
-	}
-}
-
-/*
-============
-G_TestEntityMoveTowardsPos
-
-============
-*/
-void G_TestEntityMoveTowardsPos(gentity_t* ent, vec3_t pos) {
-	trace_t	tr;
-	int		mask;
-
-	if (ent->clipmask) {
-		mask = ent->clipmask;
-	}
-	else {
-		mask = MASK_SOLID;
-	}
-	if (ent->client) {
-		trap_TraceCapsule(&tr, ent->client->ps.origin, ent->r.mins, ent->r.maxs, pos, ent->s.number, mask);
-	}
-	else {
-		trap_Trace(&tr, ent->s.pos.trBase, ent->r.mins, ent->r.maxs, pos, ent->s.number, mask);
-	}
-
-	VectorCopy(tr.endpos, ent->s.pos.trBase);
-	if (ent->client) {
-		VectorCopy(tr.endpos, ent->client->ps.origin);
-	}
-}
-
-/*
 ==================
 G_TryPushingEntity
 
@@ -3825,16 +3760,6 @@ EXPLOSIVE
 
 /*
 ==============
-ThrowDebris
-==============
-*/
-void ThrowDebris(gentity_t* self, char* modelname, float speed, vec3_t origin)
-{
-	// probably use le->leType = LE_FRAGMENT like brass and gibs
-}
-
-/*
-==============
 BecomeExplosion
 	nuke the original entity and create all the debris entities that need to be synced to clients
 ==============
@@ -4383,60 +4308,6 @@ void SP_func_invisible_user(gentity_t* ent)
 		}
 		else {
 			ent->soundPos1 = G_SoundIndex("sound/movers/doors/default_door_locked.wav");
-		}
-	}
-}
-
-/*
-==========
-G_Activate
-
-  Generic activation routine for doors
-==========
-*/
-void G_Activate(gentity_t* ent, gentity_t* activator)
-{
-	if ((ent->s.apos.trType == TR_STATIONARY && ent->s.pos.trType == TR_STATIONARY)
-		&& ent->active == qfalse)
-	{
-		// trigger the ent if possible, if not, then we'll just wait at the marker until it opens, which could be never(!?)
-		if (ent->key < 0)	// ent force locked
-			return;
-
-		/*		// TAT 2/3/2003 - want keys for SP
-				if (G_IsSinglePlayerGame() && ent->key > 0)	// ent requires key
-				{
-					gitem_t *item = BG_FindItemForKey(ent->key, 0);
-					if (!(activator->client->ps.stats[STAT_KEYS] & (1<<item->giTag)))
-						return;
-				}
-				*/
-
-		if (!Q_stricmp(ent->classname, "script_mover")) { // RF, dont activate script_mover's
-			return;
-		}
-
-		// hack fix for bigdoor1 on tram1_21
-
-		if (!(ent->teammaster))
-		{
-			ent->active = qtrue;
-			Use_BinaryMover(ent, activator, activator);
-			G_UseTargets(ent->teammaster, activator);
-			return;
-		}
-
-		if (ent->team && ent != ent->teammaster)
-		{
-			ent->teammaster->active = qtrue;
-			Use_BinaryMover(ent->teammaster, activator, activator);
-			G_UseTargets(ent->teammaster, activator);
-		}
-		else
-		{
-			ent->active = qtrue;
-			Use_BinaryMover(ent, activator, activator);
-			G_UseTargets(ent->teammaster, activator);
 		}
 	}
 }

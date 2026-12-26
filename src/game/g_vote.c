@@ -961,7 +961,7 @@ int G_Warmupfire_v(gentity_t* ent, unsigned int dwVoteIndex, char* arg, char* ar
 			return(G_INVALID);
 		}
 
-		Com_sprintf(level.voteInfo.vote_value, VOTE_MAXSTRING, "%s", arg2);
+		Com_sprintf(level.voteInfo.vote_value, VOTE_MAXSTRING, "%d", i);
 		Com_sprintf(arg2, VOTE_MAXSTRING, "%s", warmupType[i]);
 
 		// Vote action (vote has passed)

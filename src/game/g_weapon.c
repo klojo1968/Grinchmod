@@ -87,7 +87,6 @@ KNIFE/GAUNTLET (NOTE: gauntlet is now the Zombie melee)
 #define KNIFE_DIST 48
 
 // Let's use the same angle between function we've used before
-extern float sAngleBetweenVectors(vec3_t a, vec3_t b);
 
 /*
 ==============
@@ -1771,25 +1770,6 @@ void Weapon_Engineer(gentity_t* ent) {
 				return;
 			}
 			//bani - no tripmine...
-#if 0
-		}
-		else if (traceEnt->methodOfDeath == MOD_TRIPMINE) {
-			// Give health until it is full, don't continue
-			traceEnt->health += 3;
-
-			G_PrintClientSpammyCenterPrint(ent - g_entities, "Disarming tripmine...");
-
-			if (traceEnt->health >= 250) {
-				traceEnt->health = 255;
-				traceEnt->think = G_FreeEntity;
-				traceEnt->nextthink = level.time + FRAMETIME;
-
-				Add_Ammo(ent, WP_TRIPMINE, 1, qfalse);
-			}
-			else {
-				return;
-			}
-#endif
 		}
 		else
 			if (traceEnt->methodOfDeath == MOD_DYNAMITE) {
@@ -2416,8 +2396,6 @@ qboolean weapon_checkAirStrike(gentity_t* ent) {
 
 	return qtrue;
 }
-
-void G_RailTrail(vec_t* start, vec_t* end);
 
 void weapon_callAirStrike(gentity_t* ent) {
 	int i, j;
@@ -3421,7 +3399,6 @@ GRENADE LAUNCHER
 
 ======================================================================
 */
-extern void G_ExplodeMissilePoisonGas(gentity_t* ent);
 
 gentity_t* weapon_gpg40_fire(gentity_t* ent, int grenType) {
 	gentity_t* m/*, *te*/; // JPW NERVE
@@ -4289,33 +4266,6 @@ void FireWeapon(gentity_t* ent) {
 		ent->client->sess.aWeaponStats[BG_WeapStatForWeapon(ent->s.weapon)].atts += shots;
 }
 
-//
-// IsSilencedWeapon
-//
-// Description: Is the specified weapon a silenced weapon?
-// Written: 12/26/2002
-//
-qboolean IsSilencedWeapon
-(
-	// The type of weapon in question.  Is it silenced?
-	int weaponType
-)
-{
-	// Local Variables ////////////////////////////////////////////////////////
-	///////////////////////////////////////////////////////////////////////////
-
-	// Return true for any of the silenced types
-	switch (weaponType)
-	{
-	case WP_SILENCED_COLT:
-	case WP_STEN:
-	case WP_SILENCER:
-		return qtrue;
-	};
-
-	// Otherwise, not silenced
-	return qfalse;
-}
 //
 // IsSilencedWeapon
 //

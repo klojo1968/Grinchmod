@@ -158,13 +158,6 @@ void CG_ImpactMark(qhandle_t markShader, vec3_t origin, vec4_t projection, float
 	}
 
 	/* debug code */
-#if 0
-	VectorSet(points[0], origin[0] - radius, origin[1] - radius, origin[2]);
-	VectorSet(points[1], origin[0] - radius, origin[1] + radius, origin[2]);
-	VectorSet(points[2], origin[0] + radius, origin[1] + radius, origin[2]);
-	VectorSet(points[3], origin[0] + radius, origin[1] - radius, origin[2]);
-	CG_Printf("Dir: %f %f %f\n", dir[0], dir[1], dir[2]);
-#endif
 
 	/* set color */
 	color[0] = r;

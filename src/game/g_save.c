@@ -971,46 +971,6 @@ void ReadTime(fileHandle_t f, qtime_t* tm) {
 	trap_FS_Read(&tm->tm_isdst, sizeof(tm->tm_isdst), f);
 }
 
-/*
-==============
-G_Save_TimeStr
-==============
-*/
-char* G_Save_TimeStr(void) {
-	qtime_t tm;
-	//
-	trap_RealTime(&tm);
-	//
-	return va("%2i:%s%i:%s%i %s",
-		(1 + (tm.tm_hour + 11) % 12),		// 12 hour format
-		(tm.tm_min > 9 ? "" : "0"),		// minute padding
-		tm.tm_min,
-		(tm.tm_sec > 9 ? "" : "0"),		// second padding
-		tm.tm_sec,
-		(tm.tm_hour < 12 ? "am" : "pm"));
-}
-
-static char* monthStr[12] =
-{
-	"JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
-};
-
-/*
-==============
-G_Save_DateStr
-==============
-*/
-char* G_Save_DateStr(void) {
-	qtime_t tm;
-	//
-	trap_RealTime(&tm);
-	//
-	return va("%s %i, %i",
-		monthStr[tm.tm_mon],
-		tm.tm_mday,
-		1900 + tm.tm_year);
-}
-
 //=========================================================
 
 byte botwaypointBuf[2 * sizeof(bot_waypoint_t)];
@@ -1830,22 +1790,6 @@ void G_LoadGame(void) {
 
 /*
 ===============
-PersWriteClient
-===============
-*/
-void PersWriteClient(fileHandle_t f, gclient_t* cl)
-{
-	persField_t* field;
-
-	// save the fields
-	for (field = gclientPersFields; field->len; field++)
-	{	// write the block
-		G_SaveWrite((void*)((byte*)cl + field->ofs), field->len, f);
-	}
-}
-
-/*
-===============
 PersReadClient
 ===============
 */
@@ -1864,22 +1808,6 @@ void PersReadClient(fileHandle_t f, gclient_t* cl)
 
 /*
 ===============
-PersWriteEntity
-===============
-*/
-void PersWriteEntity(fileHandle_t f, gentity_t* ent)
-{
-	persField_t* field;
-
-	// save the fields
-	for (field = gentityPersFields; field->len; field++)
-	{	// write the block
-		G_SaveWrite((void*)((byte*)ent + field->ofs), field->len, f);
-	}
-}
-
-/*
-===============
 PersReadEntity
 ===============
 */
@@ -1895,77 +1823,6 @@ void PersReadEntity(fileHandle_t f, gentity_t* cl)
 }
 
 //=========================================================
-
-/*
-===============
-G_SavePersistant
-
-  returns qtrue if successful
-
-  NOTE: only saves the local player's data, doesn't support AI characters
-
-  TODO: have G_SaveWrite return the number of byte's written, so if it doesn't
-  succeed, we can abort the save, and not save the file. This means we should
-  save to a temporary name, then copy it across to the real name after success,
-  so full disks don't result in lost saved games.
-===============
-*/
-qboolean G_SavePersistant(char* nextmap)
-{
-	char filename[MAX_QPATH];
-	fileHandle_t f;
-	int	persid;
-	char cl_profileStr[256];
-
-	saveByteCount = 0;
-
-	trap_Cvar_VariableStringBuffer("cl_profile", cl_profileStr, 256);
-
-	// open the file
-	Com_sprintf(filename, MAX_QPATH, "profiles/%s/save/temp.psw", cl_profileStr);
-	if (trap_FS_FOpenFile(filename, &f, FS_WRITE) < 0) {
-		G_Error("G_SavePersistant: cannot open '%s' for saving\n", filename);
-	}
-
-	// write the mapname
-	G_SaveWrite(nextmap, MAX_QPATH, f);
-
-	// save out the pers id
-	persid = trap_Milliseconds() + (rand() & 0xffff);
-	G_SaveWrite(&persid, sizeof(persid), f);
-	trap_Cvar_Set("persid", va("%i", persid));
-
-	// write out the entity structure
-	PersWriteEntity(f, &g_entities[0]);
-
-	// write out the client structure
-	PersWriteClient(f, &level.clients[0]);
-
-	trap_FS_FCloseFile(f);
-
-	// now check that it is the correct size
-	Com_sprintf(filename, MAX_QPATH, "profiles/%s/save/temp.psw", cl_profileStr);
-	if (trap_FS_FOpenFile(filename, &f, FS_READ) < saveByteCount) {
-		trap_FS_FCloseFile(f);
-		G_SaveWriteError();
-		return qfalse;
-	}
-	trap_FS_FCloseFile(f);
-
-	// rename it to the real file
-	trap_FS_Rename(va("profiles/%s/save/temp.psw", cl_profileStr), va("profiles/%s/save/current.psw", cl_profileStr));
-
-	// now check that it is the correct size
-	Com_sprintf(filename, MAX_QPATH, "profiles/%s/save/current.psw", cl_profileStr);
-	if (trap_FS_FOpenFile(filename, &f, FS_READ) < saveByteCount) {
-		trap_FS_FCloseFile(f);
-		G_SaveWriteError();
-		return qfalse;
-	}
-	trap_FS_FCloseFile(f);
-
-	return qtrue;
-}
 
 /*
 ===============

@@ -231,13 +231,11 @@ CG_SoundParseSounds
 */
 static void CG_SoundParseSounds(char* filename, char* buffer) {
 	char* token, ** text;
-	int s;
 	long	hash;
 	soundScript_t		sound;			// the current sound being read
 	soundScriptSound_t* scriptSound = NULL;
 	qboolean	inSound, wantSoundName;
 
-	s = 0;
 	inSound = qfalse;
 	wantSoundName = qtrue;
 	text = &buffer;
@@ -399,7 +397,7 @@ static void CG_SoundLoadSoundFiles(void) {
 		CG_Printf(S_COLOR_RED "WARNING: no sound files found (filelist.txt not found in sound/scripts)\n");
 		return;
 	}
-	if (len > sizeof(bigTextBuffer)) {
+	if (len >= sizeof(bigTextBuffer)) {
 		CG_Error("%s is too big, make it smaller (max = %i bytes)\n", filename, sizeof(bigTextBuffer));
 	}
 	// load the file into memory
@@ -414,7 +412,12 @@ static void CG_SoundLoadSoundFiles(void) {
 		if (!token[0]) {
 			break;
 		}
-		Com_sprintf(soundFiles[numSounds++], MAX_QPATH, token);
+		// keep one slot free for the map specific file
+		if (numSounds >= MAX_SOUND_FILES - 1) {
+			CG_Printf(S_COLOR_YELLOW "WARNING: too many sound files listed (max %i)\n", MAX_SOUND_FILES - 1);
+			break;
+		}
+		Q_strncpyz(soundFiles[numSounds++], token, MAX_QPATH);
 	}
 
 	// add the map specific soundfile

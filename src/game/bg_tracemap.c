@@ -680,13 +680,6 @@ int BG_GetTracemapGroundFloor(void) {
 	return tracemap.groundfloor;
 }
 
-int BG_GetTracemapGroundCeil(void) {
-	if (!tracemap.loaded) {
-		return MAX_WORLD_HEIGHT;
-	}
-	return tracemap.groundceil;
-}
-
 // rain - re-clamp the points, because a rounding error can cause
 // them to go outside the array
 void etpro_FinalizeTracemapClamp(int* x, int* y)

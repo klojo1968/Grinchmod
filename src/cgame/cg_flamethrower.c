@@ -86,7 +86,6 @@ static flameSoundStatus_t centFlameStatus[MAX_GENTITIES];
 // procedure defs
 flameChunk_t* CG_SpawnFlameChunk(flameChunk_t* headFlameChunk);
 void CG_FlameCalcOrg(flameChunk_t* f, int time, vec3_t outOrg);
-void CG_FlameGetMuzzlePoint(vec3_t org, vec3_t fwd, vec3_t right, vec3_t up, vec3_t outPos);
 
 // these must be globals, since they cannot expand or contract, since that might result in them getting
 //	stuck in geometry. therefore when a chunk hits a surface, we should deflect it away from the surface
@@ -554,7 +553,6 @@ void CG_MoveFlameChunk(flameChunk_t* f)
 {
 	vec3_t	newOrigin, sOrg;
 	trace_t	trace;
-	int		jiggleCount;
 	float	dot;
 	// TTimo: unused
 	  //static vec3_t	umins = {-1,-1,-1};
@@ -579,7 +577,6 @@ void CG_MoveFlameChunk(flameChunk_t* f)
 		}
 	}
 
-	jiggleCount = 0;
 	VectorCopy(f->baseOrg, sOrg);
 	while (f->velSpeed > 1 && f->baseOrgTime != cg.time) {
 		CG_FlameCalcOrg(f, cg.time, newOrigin);
@@ -656,11 +653,6 @@ static qboolean initFlameShaders = qtrue;
 
 #define	MAX_CLIPPED_FLAMES	8		// dont draw more than this many per frame
 static int numClippedFlames;
-
-void CG_FlameDamage(int owner, vec3_t org, float radius)
-{
-	return;
-}
 
 void CG_AddFlameSpriteToScene(flameChunk_t* f, float lifeFrac, float alpha)
 {

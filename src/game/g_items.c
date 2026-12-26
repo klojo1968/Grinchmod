@@ -29,207 +29,19 @@
 
 //======================================================================
 
-int Pickup_Powerup(gentity_t* ent, gentity_t* other) {
-	int			quantity;
-	int			i;
-	gclient_t* client;
-
-	if (!other->client->ps.powerups[ent->item->giTag]) {
-		// some powerups are time based on how long the powerup is /used/
-		// rather than timed from when the player picks it up.
-		if (ent->item->giTag == PW_NOFATIGUE) {
-		}
-		else {
-			// round timing to seconds to make multiple powerup timers
-			// count in sync
-			other->client->ps.powerups[ent->item->giTag] = level.time - (level.time % 1000);
-		}
-	}
-
-	// if an amount was specified in the ent, use it
-	if (ent->count) {
-		quantity = ent->count;
-	}
-	else {
-		quantity = ent->item->quantity;
-	}
-
-	other->client->ps.powerups[ent->item->giTag] += quantity * 1000;
-
-	// brandy also gives a little health (10)
-	if (ent->item->giTag == PW_NOFATIGUE) {
-		if (Q_stricmp(ent->item->classname, "item_stamina_brandy") == 0) {
-			other->health += 10;
-			if (other->health > other->client->ps.stats[STAT_MAX_HEALTH]) {
-				other->health = other->client->ps.stats[STAT_MAX_HEALTH];
-			}
-			other->client->ps.stats[STAT_HEALTH] = other->health;
-		}
-	}
-
-	// give any nearby players a "denied" anti-reward
-	for (i = 0; i < level.maxclients; i++) {
-		vec3_t		delta;
-		float		len;
-		vec3_t		forward;
-		trace_t		tr;
-
-		client = &level.clients[i];
-		if (client == other->client) {
-			continue;
-		}
-		if (client->pers.connected == CON_DISCONNECTED) {
-			continue;
-		}
-		if (client->ps.stats[STAT_HEALTH] <= 0) {
-			continue;
-		}
-
-		// if too far away, no sound
-		VectorSubtract(ent->s.pos.trBase, client->ps.origin, delta);
-		len = VectorNormalize(delta);
-		if (len > 192) {
-			continue;
-		}
-
-		// if not facing, no sound
-		AngleVectors(client->ps.viewangles, forward, NULL, NULL);
-		if (DotProduct(delta, forward) < 0.4) {
-			continue;
-		}
-
-		// if not line of sight, no sound
-		trap_Trace(&tr, client->ps.origin, NULL, NULL, ent->s.pos.trBase, ENTITYNUM_NONE, CONTENTS_SOLID);
-		if (tr.fraction != 1.0) {
-			continue;
-		}
-	}
-
-	if (ent->s.density == 2) {	// multi-stage health first stage
-		return RESPAWN_PARTIAL;
-	}
-	else if (ent->s.density == 1) {	// last stage, leave the plate
-		return RESPAWN_PARTIAL_DONE;
-	}
-
-	return RESPAWN_POWERUP;
-}
-
 //----(SA) Wolf keys
 //======================================================================
-int Pickup_Key(gentity_t* ent, gentity_t* other)
-{
-	other->client->ps.stats[STAT_KEYS] |= (1 << ent->item->giTag);
-	return RESPAWN_KEY;
-}
 
 #ifdef KITS
 
 // START Mad Doc - TDF
 // in single player, the player can pick up the 'kits' of dead allies. Kits contain ammo for the special weapons
 // that bot was carrying
-int Pickup_Kit(gentity_t* ent, gentity_t* other)
-{
-	switch (ent->item->giTag)
-	{
-	case KIT_ENGINEER:
-		drop->item->giAmmoIndex = ps->ammoclip[BG_FindClipForWeapon(WP_LANDMINE)];
-		drop->item->giClipIndex = ps->ammoclip[BG_FindClipForWeapon(WP_DYNAMITE)];
-		break;
-	}
-			case PC_FIELDOPS:
-			{
-				drop->item->giAmmoIndex = ps->ammoclip[BG_FindClipForWeapon(WP_AMMO)];
-				drop->item->giClipIndex = ps->ammoclip[BG_FindClipForWeapon(WP_SMOKE_MARKER)];
-				break;
-			}
-			case PC_COVERTOPS:
-			{
-				drop->item->giAmmoIndex = ps->ammoclip[BG_FindClipForWeapon(WP_SMOKE_BOMB)];
-				// no second special for covert ops
-				break;
-			}
-}
 // END Mad Doc - TDF
 
 #endif
 
-/*
-==============
-Pickup_Clipboard
-==============
-*/
-int Pickup_Clipboard(gentity_t* ent, gentity_t* other) {
-	if (ent->spawnflags & 4)
-		return 0;	// leave in world
-
-	return -1;
-}
-
-/*
-==============
-Pickup_Treasure
-==============
-*/
-int Pickup_Treasure(gentity_t* ent, gentity_t* other)
-{
-	return -1;
-}
-
-/*
-==============
-UseHoldableItem
-	server side handling of holdable item use
-==============
-*/
-void UseHoldableItem(gentity_t* ent, int item) {
-	switch (item) {
-	case HI_MEDKIT:
-		ent->health = ent->client->ps.stats[STAT_MAX_HEALTH];
-		break;
-
-	case HI_WINE:		// 1921 Chateu Lafite - gives 25 pts health up to max health
-		ent->health += 25;
-		if (ent->health > ent->client->ps.stats[STAT_MAX_HEALTH])
-			ent->health = ent->client->ps.stats[STAT_MAX_HEALTH];
-		break;
-
-	case HI_SKULL:		// skull of invulnerable - 30 sec invincible
-		ent->client->ps.powerups[PW_INVULNERABLE] = level.time + 30000;
-		break;
-
-	case HI_WATER:		// protection from drowning - 30 sec underwater breathing time
-		ent->client->ps.powerups[PW_BREATHER] = 30000;
-		break;
-
-	case HI_ELECTRIC:	// protection from electric attacks - absorbs 500 points of electric damage
-		ent->client->ps.powerups[PW_ELECTRIC] = 500;
-		break;
-
-	case HI_FIRE:		// protection from fire attacks - absorbs 500 points of fire damage
-		ent->client->ps.powerups[PW_FIRE] = 500;
-		break;
-
-	case HI_STAMINA:	// restores fatigue bar and sets "nofatigue" for a time period (currently forced to 60 sec)
-		//----(SA)	NOTE:	currently only gives free nofatigue time, doesn't reset fatigue bar.
-		//					(this is because I'd like the restore to be visually gradual (on the HUD item representing
-		//					current status of your fatigue) rather than snapping back to 'full')
-		ent->client->ps.powerups[PW_NOFATIGUE] = 60000;
-		break;
-
-	case HI_BOOK1:
-	case HI_BOOK2:
-	case HI_BOOK3:
-		//G_AddEvent(	ent, EV_POPUPBOOK, (item - HI_BOOK1)+1 );
-		break;
-	}
-}
-
 //======================================================================
-
-int Pickup_Holdable(gentity_t* ent, gentity_t* other) {
-	return RESPAWN_HOLDABLE;
-}
 
 // xkan, 10/26/2002
 // extracted from Fill_Clip: add the specified ammount of ammo into the clip
@@ -341,25 +153,6 @@ int Add_Ammo(gentity_t* ent, int weapon, int count, qboolean fillClip) {
 	}
 
 	return (ent->client->ps.ammo[ammoweap] > originalCount);
-}
-
-/*
-==============
-Pickup_Ammo
-==============
-*/
-int Pickup_Ammo(gentity_t* ent, gentity_t* other) {
-	// added some ammo pickups, so I'll use ent->item->quantity if no ent->count
-	if (ent->count)
-	{
-		Add_Ammo(other, ent->item->giTag, ent->count, qfalse);
-	}
-	else
-	{
-		Add_Ammo(other, ent->item->giTag, ent->item->quantity, qfalse);
-	}
-
-	return RESPAWN_AMMO;
 }
 
 // xkan, 9/18/2002 - Extracted AddMagicAmmo from Pickup_Weapon()
@@ -1090,11 +883,6 @@ void FinishSpawningItem(gentity_t* ent) {
 			trap_Trace(&tr, temp, ent->r.mins, maxs, dest, ent->s.number, MASK_SOLID);
 		}
 
-#if 0
-		// drop to floor
-		VectorSet(dest, ent->s.origin[0], ent->s.origin[1], ent->s.origin[2] - 4096);
-		trap_Trace(&tr, ent->s.origin, ent->r.mins, maxs, dest, ent->s.number, MASK_SOLID);
-#endif
 		if (tr.startsolid) {
 			G_Printf("FinishSpawningItem: %s startsolid at %s\n", ent->classname, vtos(ent->s.origin));
 			G_FreeEntity(ent);

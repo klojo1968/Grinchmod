@@ -232,29 +232,6 @@ const char* BG_ClassLetterForNumber(int classNum) {
 	}
 }
 
-int BG_ClassTextToClass(char* token) {
-	if (!Q_stricmp(token, "soldier")) {
-		return PC_SOLDIER;
-	}
-	else if (!Q_stricmp(token, "medic")) {
-		return PC_MEDIC;
-	}
-	else if (!Q_stricmp(token, "lieutenant")) { // FIXME: remove from missionpack
-		return PC_FIELDOPS;
-	}
-	else if (!Q_stricmp(token, "fieldops")) {
-		return PC_FIELDOPS;
-	}
-	else if (!Q_stricmp(token, "engineer")) {
-		return PC_ENGINEER;
-	}
-	else if (!Q_stricmp(token, "covertops")) {
-		return PC_COVERTOPS;
-	}
-
-	return -1;
-}
-
 skillType_t BG_ClassSkillForClass(int classnum) {
 	skillType_t classskill[NUM_PLAYER_CLASSES] = { SK_HEAVY_WEAPONS, SK_FIRST_AID, SK_EXPLOSIVES_AND_CONSTRUCTION, SK_SIGNALS, SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS };
 

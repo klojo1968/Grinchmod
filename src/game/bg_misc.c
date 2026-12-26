@@ -53,16 +53,6 @@ const char* skillNamesLine2[SK_NUM_SKILLS] = {
 	"Ops"
 };
 
-const char* medalNames[SK_NUM_SKILLS] = {
-	"Distinguished Service Medal",
-	"Steel Star",
-	"Silver Cross",
-	"Signals Medal",
-	"Infantry Medal",
-	"Bombardment Medal",
-	"Silver Snake"
-};
-
 const int skillLevels[NUM_SKILL_LEVELS] = {
 	0,		// reaching level 0
 	20,		// reaching level 1
@@ -413,111 +403,6 @@ char* animStrings[] = {
 };
 
 // old
-char* animStringsOld[] = {
-	"BOTH_DEATH1",
-	"BOTH_DEAD1",
-	"BOTH_DEATH2",
-	"BOTH_DEAD2",
-	"BOTH_DEATH3",
-	"BOTH_DEAD3",
-
-	"BOTH_CLIMB",
-	"BOTH_CLIMB_DOWN",
-	"BOTH_CLIMB_DISMOUNT",
-
-	"BOTH_SALUTE",
-
-	"BOTH_PAIN1",
-	"BOTH_PAIN2",
-	"BOTH_PAIN3",
-	"BOTH_PAIN4",
-	"BOTH_PAIN5",
-	"BOTH_PAIN6",
-	"BOTH_PAIN7",
-	"BOTH_PAIN8",
-
-	"BOTH_EXTRA1",
-	"BOTH_EXTRA2",
-	"BOTH_EXTRA3",
-	"BOTH_EXTRA4",
-	"BOTH_EXTRA5",
-
-	"TORSO_GESTURE",
-	"TORSO_GESTURE2",
-	"TORSO_GESTURE3",
-	"TORSO_GESTURE4",
-
-	"TORSO_DROP",
-
-	"TORSO_RAISE",	// (low)
-	"TORSO_ATTACK",
-	"TORSO_STAND",
-	"TORSO_READY",
-	"TORSO_RELAX",
-
-	"TORSO_RAISE2",	// (high)
-	"TORSO_ATTACK2",
-	"TORSO_STAND2",
-	"TORSO_READY2",
-	"TORSO_RELAX2",
-
-	"TORSO_RAISE3",	// (pistol)
-	"TORSO_ATTACK3",
-	"TORSO_STAND3",
-	"TORSO_READY3",
-	"TORSO_RELAX3",
-
-	"TORSO_RAISE4",	// (shoulder)
-	"TORSO_ATTACK4",
-	"TORSO_STAND4",
-	"TORSO_READY4",
-	"TORSO_RELAX4",
-
-	"TORSO_RAISE5",	// (throw)
-	"TORSO_ATTACK5",
-	"TORSO_ATTACK5B",
-	"TORSO_STAND5",
-	"TORSO_READY5",
-	"TORSO_RELAX5",
-
-	"TORSO_RELOAD1",	// (low)
-	"TORSO_RELOAD2",	// (high)
-	"TORSO_RELOAD3",	// (pistol)
-	"TORSO_RELOAD4",	// (shoulder)
-
-	"TORSO_MG42",		// firing tripod mounted weapon animation
-
-	"TORSO_MOVE",		// torso anim to play while moving and not firing (swinging arms type thing)
-
-	"TORSO_EXTRA2",
-	"TORSO_EXTRA3",
-	"TORSO_EXTRA4",
-	"TORSO_EXTRA5",
-
-	"LEGS_WALKCR",
-	"LEGS_WALKCR_BACK",
-	"LEGS_WALK",
-	"LEGS_RUN",
-	"LEGS_BACK",
-	"LEGS_SWIM",
-
-	"LEGS_JUMP",
-	"LEGS_LAND",
-
-	"LEGS_IDLE",
-	"LEGS_IDLE2",
-	"LEGS_IDLECR",
-
-	"LEGS_TURN",
-
-	"LEGS_BOOT",		// kicking animation
-
-	"LEGS_EXTRA1",
-	"LEGS_EXTRA2",
-	"LEGS_EXTRA3",
-	"LEGS_EXTRA4",
-	"LEGS_EXTRA5",
-};
 
 /*QUAKED item_***** ( 0 0 0 ) (-16 -16 -16) (16 16 16) SUSPENDED SPIN PERSISTANT
 DO NOT USE THIS CLASS, IT JUST HOLDS GENERAL INFORMATION.
@@ -2511,25 +2396,6 @@ model="models/powerups/xp_key/key.md3"
 int		bg_numItems = sizeof(bg_itemlist) / sizeof(bg_itemlist[0]) - 1;
 
 /*
-==============
-BG_FindItemForHoldable
-==============
-*/
-gitem_t* BG_FindItemForHoldable(holdable_t pw) {
-	int		i;
-
-	for (i = 0; i < bg_numItems; i++) {
-		if (bg_itemlist[i].giType == IT_HOLDABLE && bg_itemlist[i].giTag == pw) {
-			return &bg_itemlist[i];
-		}
-	}
-
-	//	Com_Error( ERR_DROP, "HoldableItem not found" );
-
-	return NULL;
-}
-
-/*
 ===============
 BG_FindItemForWeapon
 
@@ -2629,20 +2495,6 @@ qboolean BG_IsAkimboWeapon(int weaponNum) {
 
 /*
 ==============
-BG_IsAkimboSideArm
-==============
-*/
-qboolean BG_IsAkimboSideArm(int weaponNum, playerState_t* ps) {
-	switch (weaponNum)
-	{
-	case WP_COLT:	if (ps->weapon == WP_AKIMBO_COLT || ps->weapon == WP_AKIMBO_SILENCEDCOLT)		return qtrue;	break;
-	case WP_LUGER:	if (ps->weapon == WP_AKIMBO_LUGER || ps->weapon == WP_AKIMBO_SILENCEDLUGER)	return qtrue;	break;
-	}
-	return qfalse;
-}
-
-/*
-==============
 BG_AkimboSidearm
 ==============
 */
@@ -2699,23 +2551,6 @@ BG_FindItemForKey
 //----(SA) end
 
 //----(SA) added
-/*
-==============
-BG_FindItemForAmmo
-==============
-*/
-gitem_t* BG_FindItemForAmmo(int ammo)
-{
-	int		i = 0;
-
-	for (; i < bg_numItems; i++)
-	{
-		if (bg_itemlist[i].giType == IT_AMMO && bg_itemlist[i].giAmmoIndex == ammo)
-			return &bg_itemlist[i];
-	}
-	Com_Error(ERR_DROP, "Item not found for ammo: %d", ammo);
-	return NULL;
-}
 //----(SA) end
 
 /*
@@ -4639,28 +4474,6 @@ void BG_AdjustAAGunMuzzleForBarrel(vec_t* origin, vec_t* forward, vec_t* right, 
 
 /*
 =================
-PC_SourceWarning
-=================
-*/
-void PC_SourceWarning(int handle, char* format, ...) {
-	int line;
-	char filename[128];
-	va_list argptr;
-	static char string[4096];
-
-	va_start(argptr, format);
-	Q_vsnprintf(string, sizeof(string), format, argptr);
-	va_end(argptr);
-
-	filename[0] = '\0';
-	line = 0;
-	trap_PC_SourceFileAndLine(handle, filename, &line);
-
-	Com_Printf(S_COLOR_YELLOW "WARNING: %s, line %d: %s\n", filename, line, string);
-}
-
-/*
-=================
 PC_SourceError
 =================
 */
@@ -4966,49 +4779,6 @@ int BG_drawStrlen(const char* str)
 //		out_max = max size of target buffer
 //
 // Returns size of printable string
-int BG_colorstrncpyz(char* in, char* out, int str_max, int out_max)
-{
-	int str_len = 0;	// current printable string size
-	int out_len = 0;	// current true string size
-	const int in_len = strlen(in);
-
-	out_max--;
-	while (*in && out_len < out_max && str_len < str_max) {
-		if (*in == '^') {
-			if (out_len + 2 >= in_len && out_len + 2 >= out_max)
-				break;
-
-			*out++ = *in++;
-			*out++ = *in++;
-			out_len += 2;
-			continue;
-		}
-
-		*out++ = *in++;
-		str_len++;
-		out_len++;
-	}
-
-	*out = 0;
-
-	return(str_len);
-}
-
-int BG_strRelPos(char* in, int index)
-{
-	int cPrintable = 0;
-	const char* ref = in;
-
-	while (*ref && cPrintable < index) {
-		if (Q_IsColorString(ref)) ref += 2;
-		else {
-			ref++;
-			cPrintable++;
-		}
-	}
-
-	return(ref - in);
-}
 
 // strip colors and control codes, copying up to dwMaxLength-1 "good" chars and nul-terminating
 // returns the length of the cleaned string

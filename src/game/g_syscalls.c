@@ -166,16 +166,8 @@ qboolean trap_InPVS(const vec3_t p1, const vec3_t p2) {
 	return syscall(G_IN_PVS, p1, p2);
 }
 
-qboolean trap_InPVSIgnorePortals(const vec3_t p1, const vec3_t p2) {
-	return syscall(G_IN_PVS_IGNORE_PORTALS, p1, p2);
-}
-
 void trap_AdjustAreaPortalState(gentity_t* ent, qboolean open) {
 	syscall(G_ADJUST_AREA_PORTAL_STATE, ent, open);
-}
-
-qboolean trap_AreasConnected(int area1, int area2) {
-	return syscall(G_AREAS_CONNECTED, area1, area2);
 }
 
 void trap_LinkEntity(gentity_t* ent) {
@@ -190,28 +182,12 @@ int trap_EntitiesInBox(const vec3_t mins, const vec3_t maxs, int* list, int maxc
 	return syscall(G_ENTITIES_IN_BOX, mins, maxs, list, maxcount);
 }
 
-qboolean trap_EntityContact(const vec3_t mins, const vec3_t maxs, const gentity_t* ent) {
-	return syscall(G_ENTITY_CONTACT, mins, maxs, ent);
-}
-
 qboolean trap_EntityContactCapsule(const vec3_t mins, const vec3_t maxs, const gentity_t* ent) {
 	return syscall(G_ENTITY_CONTACTCAPSULE, mins, maxs, ent);
 }
 
 int trap_BotAllocateClient(int clientNum) {
 	return syscall(G_BOT_ALLOCATE_CLIENT, clientNum);
-}
-
-void trap_BotFreeClient(int clientNum) {
-	syscall(G_BOT_FREE_CLIENT, clientNum);
-}
-
-int trap_GetSoundLength(sfxHandle_t sfxHandle) {
-	return syscall(G_GET_SOUND_LENGTH, sfxHandle);
-}
-
-sfxHandle_t	trap_RegisterSound(const char* sample, qboolean compressed) {
-	return syscall(G_REGISTERSOUND, sample, compressed);
 }
 
 #ifdef DEBUG
@@ -278,10 +254,6 @@ int trap_DebugPolygonCreate(int color, int numPoints, vec3_t* points) {
 	return syscall(G_DEBUG_POLYGON_CREATE, color, numPoints, points);
 }
 
-void trap_DebugPolygonDelete(int id) {
-	syscall(G_DEBUG_POLYGON_DELETE, id);
-}
-
 int trap_RealTime(qtime_t* qtime) {
 	return syscall(G_REAL_TIME, qtime);
 }
@@ -312,14 +284,6 @@ int trap_BotLibVarSet(char* var_name, char* value) {
 	return syscall(BOTLIB_LIBVAR_SET, var_name, value);
 }
 
-int trap_BotLibVarGet(char* var_name, char* value, int size) {
-	return syscall(BOTLIB_LIBVAR_GET, var_name, value, size);
-}
-
-int trap_BotLibDefine(char* string) {
-	return syscall(BOTLIB_PC_ADD_GLOBAL_DEFINE, string);
-}
-
 int trap_PC_AddGlobalDefine(char* define) {
 	return syscall(BOTLIB_PC_ADD_GLOBAL_DEFINE, define);
 }
@@ -340,24 +304,12 @@ int trap_PC_SourceFileAndLine(int handle, char* filename, int* line) {
 	return syscall(BOTLIB_PC_SOURCE_FILE_AND_LINE, handle, filename, line);
 }
 
-int trap_PC_UnReadToken(int handle) {
-	return syscall(BOTLIB_PC_UNREAD_TOKEN, handle);
-}
-
 int trap_BotLibStartFrame(float time) {
 	return syscall(BOTLIB_START_FRAME, PASSFLOAT(time));
 }
 
-int trap_BotLibLoadMap(const char* mapname) {
-	return syscall(BOTLIB_LOAD_MAP, mapname);
-}
-
 int trap_BotLibUpdateEntity(int ent, void /* struct bot_updateentity_s */* bue) {
 	return syscall(BOTLIB_UPDATENTITY, ent, bue);
-}
-
-int trap_BotLibTest(int parm0, char* parm1, vec3_t parm2, vec3_t parm3) {
-	return syscall(BOTLIB_TEST, parm0, parm1, parm2, parm3);
 }
 
 int trap_BotGetSnapshotEntity(int clientNum, int sequence) {
@@ -378,10 +330,6 @@ void trap_AAS_EntityInfo(int entnum, void /* struct aas_entityinfo_s */* info) {
 
 int trap_AAS_Initialized(void) {
 	return syscall(BOTLIB_AAS_INITIALIZED);
-}
-
-void trap_AAS_PresenceTypeBoundingBox(int presencetype, vec3_t mins, vec3_t maxs) {
-	syscall(BOTLIB_AAS_PRESENCE_TYPE_BOUNDING_BOX, presencetype, mins, maxs);
 }
 
 float trap_AAS_Time(void) {
@@ -421,24 +369,8 @@ int trap_AAS_PointContents(vec3_t point) {
 	return syscall(BOTLIB_AAS_POINT_CONTENTS, point);
 }
 
-int trap_AAS_NextBSPEntity(int ent) {
-	return syscall(BOTLIB_AAS_NEXT_BSP_ENTITY, ent);
-}
-
 int trap_AAS_ValueForBSPEpairKey(int ent, char* key, char* value, int size) {
 	return syscall(BOTLIB_AAS_VALUE_FOR_BSP_EPAIR_KEY, ent, key, value, size);
-}
-
-int trap_AAS_VectorForBSPEpairKey(int ent, char* key, vec3_t v) {
-	return syscall(BOTLIB_AAS_VECTOR_FOR_BSP_EPAIR_KEY, ent, key, v);
-}
-
-int trap_AAS_FloatForBSPEpairKey(int ent, char* key, float* value) {
-	return syscall(BOTLIB_AAS_FLOAT_FOR_BSP_EPAIR_KEY, ent, key, value);
-}
-
-int trap_AAS_IntForBSPEpairKey(int ent, char* key, int* value) {
-	return syscall(BOTLIB_AAS_INT_FOR_BSP_EPAIR_KEY, ent, key, value);
 }
 
 int trap_AAS_AreaReachability(int areanum) {
@@ -453,18 +385,11 @@ int trap_AAS_AreaTravelTimeToGoalArea(int areanum, vec3_t origin, int goalareanu
 	return syscall(BOTLIB_AAS_AREA_TRAVEL_TIME_TO_GOAL_AREA, areanum, origin, goalareanum, travelflags);
 }
 
-int trap_AAS_Swimming(vec3_t origin) {
-	return syscall(BOTLIB_AAS_SWIMMING, origin);
-}
-
 int trap_AAS_PredictClientMovement(void /* struct aas_clientmove_s */* move, int entnum, vec3_t origin, int presencetype, int onground, vec3_t velocity, vec3_t cmdmove, int cmdframes, int maxframes, float frametime, int stopevent, int stopareanum, int visualize) {
 	return syscall(BOTLIB_AAS_PREDICT_CLIENT_MOVEMENT, move, entnum, origin, presencetype, onground, velocity, cmdmove, cmdframes, maxframes, PASSFLOAT(frametime), stopevent, stopareanum, visualize);
 }
 
 // Ridah, route-tables
-void trap_AAS_RT_ShowRoute(vec3_t srcpos, int	srcnum, int destnum) {
-	syscall(BOTLIB_AAS_RT_SHOWROUTE, srcpos, srcnum, destnum);
-}
 
 //qboolean trap_AAS_RT_GetHidePos( vec3_t srcpos, int srcnum, int srcarea, vec3_t destpos, int destnum, int destarea, vec3_t returnPos ) {
 //	return syscall( BOTLIB_AAS_RT_GETHIDEPOS, srcpos, srcnum, srcarea, destpos, destnum, destarea, returnPos );
@@ -474,37 +399,12 @@ void trap_AAS_RT_ShowRoute(vec3_t srcpos, int	srcnum, int destnum) {
 //	return syscall( BOTLIB_AAS_FINDATTACKSPOTWITHINRANGE, srcnum, rangenum, enemynum, PASSFLOAT(rangedist), travelflags, outpos );
 //}
 
-int trap_AAS_NearestHideArea(int srcnum, vec3_t origin, int areanum, int enemynum, vec3_t enemyorigin, int enemyareanum, int travelflags, float maxdist, vec3_t distpos)
-{
-	return syscall(BOTLIB_AAS_NEARESTHIDEAREA, srcnum, origin, areanum, enemynum, enemyorigin, enemyareanum, travelflags, PASSFLOAT(maxdist), distpos);
-}
-
 int trap_AAS_ListAreasInRange(vec3_t srcpos, int srcarea, float range, int travelflags, float** outareas, int maxareas) {
 	return syscall(BOTLIB_AAS_LISTAREASINRANGE, srcpos, srcarea, PASSFLOAT(range), travelflags, outareas, maxareas);
 }
 
 int trap_AAS_AvoidDangerArea(vec3_t srcpos, int srcarea, vec3_t dangerpos, int dangerarea, float range, int travelflags) {
 	return syscall(BOTLIB_AAS_AVOIDDANGERAREA, srcpos, srcarea, dangerpos, dangerarea, PASSFLOAT(range), travelflags);
-}
-
-int trap_AAS_Retreat
-(
-	// Locations of the danger spots (AAS area numbers)
-	int* dangerSpots,
-	// The number of danger spots
-	int dangerSpotCount,
-	vec3_t srcpos,
-	int srcarea,
-	vec3_t dangerpos,
-	int dangerarea,
-	// Min range from startpos
-	float range,
-	// Min range from danger
-	float dangerRange,
-	int travelflags
-)
-{
-	return syscall(BOTLIB_AAS_RETREAT, dangerSpots, dangerSpotCount, srcpos, srcarea, dangerpos, dangerarea, PASSFLOAT(range), PASSFLOAT(dangerRange), travelflags);
 }
 
 int trap_AAS_AlternativeRouteGoals(vec3_t start, vec3_t goal, int travelflags,
@@ -521,34 +421,6 @@ void trap_AAS_RecordTeamDeathArea(vec3_t srcpos, int srcarea, int team, int team
 	syscall(BOTLIB_AAS_RECORDTEAMDEATHAREA, srcpos, srcarea, team, teamCount, travelflags);
 }
 // done.
-
-void trap_EA_Say(int client, char* str) {
-	syscall(BOTLIB_EA_SAY, client, str);
-}
-
-void trap_EA_SayTeam(int client, char* str) {
-	syscall(BOTLIB_EA_SAY_TEAM, client, str);
-}
-
-void trap_EA_UseItem(int client, char* it) {
-	syscall(BOTLIB_EA_USE_ITEM, client, it);
-}
-
-void trap_EA_DropItem(int client, char* it) {
-	syscall(BOTLIB_EA_DROP_ITEM, client, it);
-}
-
-void trap_EA_UseInv(int client, char* inv) {
-	syscall(BOTLIB_EA_USE_INV, client, inv);
-}
-
-void trap_EA_DropInv(int client, char* inv) {
-	syscall(BOTLIB_EA_DROP_INV, client, inv);
-}
-
-void trap_EA_Gesture(int client) {
-	syscall(BOTLIB_EA_GESTURE, client);
-}
 
 void trap_EA_Command(int client, char* command) {
 	syscall(BOTLIB_EA_COMMAND, client, command);
@@ -582,32 +454,12 @@ void trap_EA_Jump(int client) {
 	syscall(BOTLIB_EA_JUMP, client);
 }
 
-void trap_EA_DelayedJump(int client) {
-	syscall(BOTLIB_EA_DELAYED_JUMP, client);
-}
-
 void trap_EA_Crouch(int client) {
 	syscall(BOTLIB_EA_CROUCH, client);
 }
 
 void trap_EA_Walk(int client) {
 	syscall(BOTLIB_EA_WALK, client);
-}
-
-void trap_EA_MoveUp(int client) {
-	syscall(BOTLIB_EA_MOVE_UP, client);
-}
-
-void trap_EA_MoveDown(int client) {
-	syscall(BOTLIB_EA_MOVE_DOWN, client);
-}
-
-void trap_EA_MoveForward(int client) {
-	syscall(BOTLIB_EA_MOVE_FORWARD, client);
-}
-
-void trap_EA_MoveBack(int client) {
-	syscall(BOTLIB_EA_MOVE_BACK, client);
 }
 
 void trap_EA_MoveLeft(int client) {
@@ -624,10 +476,6 @@ void trap_EA_Move(int client, vec3_t dir, float speed) {
 
 void trap_EA_View(int client, vec3_t viewangles) {
 	syscall(BOTLIB_EA_VIEW, client, viewangles);
-}
-
-void trap_EA_EndRegular(int client, float thinktime) {
-	syscall(BOTLIB_EA_END_REGULAR, client, PASSFLOAT(thinktime));
 }
 
 void trap_EA_GetInput(int client, float thinktime, void /* struct bot_input_s */* input) {
@@ -650,24 +498,10 @@ void trap_BotFreeCharacter(int character) {
 	syscall(BOTLIB_AI_FREE_CHARACTER, character);
 }
 
-float trap_Characteristic_Float(int character, int index) {
-	int temp;
-	temp = syscall(BOTLIB_AI_CHARACTERISTIC_FLOAT, character, index);
-	return (*(float*)&temp);
-}
-
 float trap_Characteristic_BFloat(int character, int index, float min, float max) {
 	int temp;
 	temp = syscall(BOTLIB_AI_CHARACTERISTIC_BFLOAT, character, index, PASSFLOAT(min), PASSFLOAT(max));
 	return (*(float*)&temp);
-}
-
-int trap_Characteristic_Integer(int character, int index) {
-	return syscall(BOTLIB_AI_CHARACTERISTIC_INTEGER, character, index);
-}
-
-int trap_Characteristic_BInteger(int character, int index, int min, int max) {
-	return syscall(BOTLIB_AI_CHARACTERISTIC_BINTEGER, character, index, min, max);
 }
 
 void trap_Characteristic_String(int character, int index, char* buf, int size) {
@@ -682,66 +516,8 @@ void trap_BotFreeChatState(int handle) {
 	syscall(BOTLIB_AI_FREE_CHAT_STATE, handle);
 }
 
-void trap_BotQueueConsoleMessage(int chatstate, int type, char* message) {
-	syscall(BOTLIB_AI_QUEUE_CONSOLE_MESSAGE, chatstate, type, message);
-}
-
-void trap_BotRemoveConsoleMessage(int chatstate, int handle) {
-	syscall(BOTLIB_AI_REMOVE_CONSOLE_MESSAGE, chatstate, handle);
-}
-
-int trap_BotNextConsoleMessage(int chatstate, void /* struct bot_consolemessage_s */* cm) {
-	return syscall(BOTLIB_AI_NEXT_CONSOLE_MESSAGE, chatstate, cm);
-}
-
-int trap_BotNumConsoleMessages(int chatstate) {
-	return syscall(BOTLIB_AI_NUM_CONSOLE_MESSAGE, chatstate);
-}
-
 void trap_BotInitialChat(int chatstate, char* type, int mcontext, char* var0, char* var1, char* var2, char* var3, char* var4, char* var5, char* var6, char* var7) {
 	syscall(BOTLIB_AI_INITIAL_CHAT, chatstate, type, mcontext, var0, var1, var2, var3, var4, var5, var6, var7);
-}
-
-int	trap_BotNumInitialChats(int chatstate, char* type) {
-	return syscall(BOTLIB_AI_NUM_INITIAL_CHATS, chatstate, type);
-}
-
-int trap_BotReplyChat(int chatstate, char* message, int mcontext, int vcontext, char* var0, char* var1, char* var2, char* var3, char* var4, char* var5, char* var6, char* var7) {
-	return syscall(BOTLIB_AI_REPLY_CHAT, chatstate, message, mcontext, vcontext, var0, var1, var2, var3, var4, var5, var6, var7);
-}
-
-int trap_BotChatLength(int chatstate) {
-	return syscall(BOTLIB_AI_CHAT_LENGTH, chatstate);
-}
-
-void trap_BotEnterChat(int chatstate, int client, int sendto) {
-	// RF, disabled
-	return;
-	syscall(BOTLIB_AI_ENTER_CHAT, chatstate, client, sendto);
-}
-
-void trap_BotGetChatMessage(int chatstate, char* buf, int size) {
-	syscall(BOTLIB_AI_GET_CHAT_MESSAGE, chatstate, buf, size);
-}
-
-int trap_StringContains(char* str1, char* str2, int casesensitive) {
-	return syscall(BOTLIB_AI_STRING_CONTAINS, str1, str2, casesensitive);
-}
-
-int trap_BotFindMatch(char* str, void /* struct bot_match_s */* match, unsigned long int context) {
-	return syscall(BOTLIB_AI_FIND_MATCH, str, match, context);
-}
-
-void trap_BotMatchVariable(void /* struct bot_match_s */* match, int variable, char* buf, int size) {
-	syscall(BOTLIB_AI_MATCH_VARIABLE, match, variable, buf, size);
-}
-
-void trap_UnifyWhiteSpaces(char* string) {
-	syscall(BOTLIB_AI_UNIFY_WHITE_SPACES, string);
-}
-
-void trap_BotReplaceSynonyms(char* string, unsigned long int context) {
-	syscall(BOTLIB_AI_REPLACE_SYNONYMS, string, context);
 }
 
 int trap_BotLoadChatFile(int chatstate, char* chatfile, char* chatname) {
@@ -764,18 +540,6 @@ void trap_BotResetAvoidGoals(int goalstate) {
 	syscall(BOTLIB_AI_RESET_AVOID_GOALS, goalstate);
 }
 
-void trap_BotRemoveFromAvoidGoals(int goalstate, int number) {
-	syscall(BOTLIB_AI_REMOVE_FROM_AVOID_GOALS, goalstate, number);
-}
-
-void trap_BotPushGoal(int goalstate, void /* struct bot_goal_s */* goal) {
-	syscall(BOTLIB_AI_PUSH_GOAL, goalstate, goal);
-}
-
-void trap_BotPopGoal(int goalstate) {
-	syscall(BOTLIB_AI_POP_GOAL, goalstate);
-}
-
 void trap_BotEmptyGoalStack(int goalstate) {
 	syscall(BOTLIB_AI_EMPTY_GOAL_STACK, goalstate);
 }
@@ -788,54 +552,8 @@ void trap_BotDumpGoalStack(int goalstate) {
 	syscall(BOTLIB_AI_DUMP_GOAL_STACK, goalstate);
 }
 
-void trap_BotGoalName(int number, char* name, int size) {
-	syscall(BOTLIB_AI_GOAL_NAME, number, name, size);
-}
-
-int trap_BotGetTopGoal(int goalstate, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_GET_TOP_GOAL, goalstate, goal);
-}
-
-int trap_BotGetSecondGoal(int goalstate, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_GET_SECOND_GOAL, goalstate, goal);
-}
-
-int trap_BotChooseLTGItem(int goalstate, vec3_t origin, int* inventory, int travelflags) {
-	return syscall(BOTLIB_AI_CHOOSE_LTG_ITEM, goalstate, origin, inventory, travelflags);
-}
-
-int trap_BotChooseNBGItem(int goalstate, vec3_t origin, int* inventory, int travelflags, void /* struct bot_goal_s */* ltg, float maxtime) {
-	return syscall(BOTLIB_AI_CHOOSE_NBG_ITEM, goalstate, origin, inventory, travelflags, ltg, PASSFLOAT(maxtime));
-}
-
 int trap_BotTouchingGoal(vec3_t origin, void /* struct bot_goal_s */* goal) {
 	return syscall(BOTLIB_AI_TOUCHING_GOAL, origin, goal);
-}
-
-int trap_BotItemGoalInVisButNotVisible(int viewer, vec3_t eye, vec3_t viewangles, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_ITEM_GOAL_IN_VIS_BUT_NOT_VISIBLE, viewer, eye, viewangles, goal);
-}
-
-int trap_BotGetLevelItemGoal(int index, char* classname, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_GET_LEVEL_ITEM_GOAL, index, classname, goal);
-}
-
-int trap_BotGetNextCampSpotGoal(int num, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_GET_NEXT_CAMP_SPOT_GOAL, num, goal);
-}
-
-int trap_BotGetMapLocationGoal(char* name, void /* struct bot_goal_s */* goal) {
-	return syscall(BOTLIB_AI_GET_MAP_LOCATION_GOAL, name, goal);
-}
-
-float trap_BotAvoidGoalTime(int goalstate, int number) {
-	int temp;
-	temp = syscall(BOTLIB_AI_AVOID_GOAL_TIME, goalstate, number);
-	return (*(float*)&temp);
-}
-
-void trap_BotInitLevelItems(void) {
-	syscall(BOTLIB_AI_INIT_LEVEL_ITEMS);
 }
 
 void trap_BotUpdateEntityItems(void) {
@@ -844,22 +562,6 @@ void trap_BotUpdateEntityItems(void) {
 
 int trap_BotLoadItemWeights(int goalstate, char* filename) {
 	return syscall(BOTLIB_AI_LOAD_ITEM_WEIGHTS, goalstate, filename);
-}
-
-void trap_BotFreeItemWeights(int goalstate) {
-	syscall(BOTLIB_AI_FREE_ITEM_WEIGHTS, goalstate);
-}
-
-void trap_BotInterbreedGoalFuzzyLogic(int parent1, int parent2, int child) {
-	syscall(BOTLIB_AI_INTERBREED_GOAL_FUZZY_LOGIC, parent1, parent2, child);
-}
-
-void trap_BotSaveGoalFuzzyLogic(int goalstate, char* filename) {
-	syscall(BOTLIB_AI_SAVE_GOAL_FUZZY_LOGIC, goalstate, filename);
-}
-
-void trap_BotMutateGoalFuzzyLogic(int goalstate, float range) {
-	syscall(BOTLIB_AI_MUTATE_GOAL_FUZZY_LOGIC, goalstate, range);
 }
 
 int trap_BotAllocGoalState(int state) {
@@ -890,10 +592,6 @@ void trap_BotResetLastAvoidReach(int movestate) {
 	syscall(BOTLIB_AI_RESET_LAST_AVOID_REACH, movestate);
 }
 
-int trap_BotReachabilityArea(vec3_t origin, int testground) {
-	return syscall(BOTLIB_AI_REACHABILITY_AREA, origin, testground);
-}
-
 int trap_BotMovementViewTarget(int movestate, void /* struct bot_goal_s */* goal, int travelflags, float lookahead, vec3_t target) {
 	return syscall(BOTLIB_AI_MOVEMENT_VIEW_TARGET, movestate, goal, travelflags, PASSFLOAT(lookahead), target);
 }
@@ -915,14 +613,7 @@ void trap_BotInitMoveState(int handle, void /* struct bot_initmove_s */* initmov
 }
 
 // Ridah
-void trap_BotInitAvoidReach(int handle) {
-	syscall(BOTLIB_AI_INIT_AVOID_REACH, handle);
-}
 // Done.
-
-int trap_BotChooseBestFightWeapon(int weaponstate, int* inventory) {
-	return syscall(BOTLIB_AI_CHOOSE_BEST_FIGHT_WEAPON, weaponstate, inventory);
-}
 
 void trap_BotGetWeaponInfo(int weaponstate, int weapon, void /* struct weaponinfo_s */* weaponinfo) {
 	syscall(BOTLIB_AI_GET_WEAPON_INFO, weaponstate, weapon, weaponinfo);
@@ -944,18 +635,7 @@ void trap_BotResetWeaponState(int weaponstate) {
 	syscall(BOTLIB_AI_RESET_WEAPON_STATE, weaponstate);
 }
 
-int trap_GeneticParentsAndChildSelection(int numranks, float* ranks, int* parent1, int* parent2, int* child) {
-	return syscall(BOTLIB_AI_GENETIC_PARENTS_AND_CHILD_SELECTION, numranks, ranks, parent1, parent2, child);
-}
-
 void trap_PbStat(int clientNum, char* category, char* values) {
 	syscall(PB_STAT_REPORT, clientNum, category, values);
 }
 
-void trap_SendMessage(int clientNum, char* buf, int buflen) {
-	syscall(G_SENDMESSAGE, clientNum, buf, buflen);
-}
-
-messageStatus_t trap_MessageStatus(int clientNum) {
-	return syscall(G_MESSAGESTATUS, clientNum);
-}

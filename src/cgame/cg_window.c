@@ -8,11 +8,6 @@
 
 extern pmove_t		cg_pmove;	// cg_predict.c
 
-vec4_t colorClear = { 0.0f, 0.0f, 0.0f, 0.0f };	// Transparent
-vec4_t colorBrown1 = { 0.3f, 0.2f, 0.1f, 0.9f };	// Brown
-vec4_t colorGreen1 = { 0.21f, 0.3f, 0.0f, 0.9f };	// Greenish (darker)
-vec4_t colorGreen2 = { 0.305f, 0.475f, 0.305f, 0.48f };	// Slightly off from default fill
-
 void CG_createStatsWindow(void)
 {
 	cg_window_t* sw = CG_windowAlloc(WFX_TEXTSIZING | WFX_FADEIN |/*WFX_SCROLLUP|*/WFX_TRUETYPE, 110);
@@ -28,57 +23,6 @@ void CG_createStatsWindow(void)
 	//	sw->y = (cg.snap->ps.pm_type == PM_INTERMISSION) ? -20 : -7;	// Align from bottom minus offset and height
 	sw->x = (cg.snap->ps.pm_type == PM_INTERMISSION) ? 10 : 4;
 	sw->y = (cg.snap->ps.pm_type == PM_INTERMISSION) ? -20 : -100;	// Align from bottom minus offset and height
-}
-
-void CG_createTopShotsWindow(void)
-{
-	cg_window_t* sw = CG_windowAlloc(WFX_TEXTSIZING | WFX_FLASH | WFX_FADEIN | WFX_SCROLLUP | WFX_TRUETYPE, 190);
-
-	cg.topshotsWindow = sw;
-	if (sw == NULL) return;
-
-	// Window specific
-	sw->id = WID_TOPSHOTS;
-	sw->fontScaleX = cf_wtopshots.value * 0.2f;
-	sw->fontScaleY = cf_wtopshots.value * 0.2f;
-	sw->x = (cg.snap->ps.pm_type == PM_INTERMISSION) ? -10 : -20;
-	sw->y = (cg.snap->ps.pm_type == PM_INTERMISSION) ? -20 : -60;	// Align from bottom minus offset and height
-	sw->flashMidpoint = sw->flashPeriod * 0.8f;
-	memcpy(&sw->colorBackground2, &colorGreen2, sizeof(vec4_t));
-}
-
-void CG_createMOTDWindow(void)
-{
-	const char* str = CG_ConfigString(CS_CUSTMOTD + 0);
-
-	if (str != NULL && *str != 0) {
-		int i;
-		cg_window_t* sw = CG_windowAlloc(WFX_TEXTSIZING | WFX_FADEIN, 500);
-
-		cg.motdWindow = sw;
-		if (sw == NULL) return;
-
-		// Window specific
-		sw->id = WID_MOTD;
-		sw->fontScaleX = 1.0f;
-		sw->fontScaleY = 1.0f;
-		sw->x = 10;
-		sw->y = -36;
-		sw->flashMidpoint = sw->flashPeriod * 0.8f;
-		memcpy(&sw->colorBackground2, &colorGreen2, sizeof(vec4_t));
-
-		// Copy all MOTD info into the window
-		cg.windowCurrent = sw;
-		for (i = 0; i < MAX_MOTDLINES; i++) {
-			str = CG_ConfigString(CS_CUSTMOTD + i);
-			if (str != NULL && *str != 0) {
-				CG_printWindow((char*)str);
-			}
-			else {
-				break;
-			}
-		}
-	}
 }
 
 /*

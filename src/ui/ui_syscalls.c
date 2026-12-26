@@ -67,18 +67,6 @@ void trap_Cvar_SetValue(const char* var_name, float value) {
 	syscall(UI_CVAR_SETVALUE, var_name, PASSFLOAT(value));
 }
 
-void trap_Cvar_Reset(const char* name) {
-	syscall(UI_CVAR_RESET, name);
-}
-
-void trap_Cvar_Create(const char* var_name, const char* var_value, int flags) {
-	syscall(UI_CVAR_CREATE, var_name, var_value, flags);
-}
-
-void trap_Cvar_InfoStringBuffer(int bit, char* buffer, int bufsize) {
-	syscall(UI_CVAR_INFOSTRINGBUFFER, bit, buffer, bufsize);
-}
-
 int trap_Argc(void) {
 	return syscall(UI_ARGC);
 }
@@ -256,10 +244,6 @@ void trap_Key_SetCatcher(int catcher) {
 	syscall(UI_KEY_SETCATCHER, catcher);
 }
 
-void trap_GetClipboardData(char* buf, int bufsize) {
-	syscall(UI_GETCLIPBOARDDATA, buf, bufsize);
-}
-
 void trap_GetClientState(uiClientState_t* state) {
 	syscall(UI_GETCLIENTSTATE, state);
 }
@@ -270,38 +254,6 @@ void trap_GetGlconfig(glconfig_t* glconfig) {
 
 int trap_GetConfigString(int index, char* buff, int buffsize) {
 	return syscall(UI_GETCONFIGSTRING, index, buff, buffsize);
-}
-
-int	trap_LAN_GetLocalServerCount(void) {
-	return syscall(UI_LAN_GETLOCALSERVERCOUNT);
-}
-
-void trap_LAN_GetLocalServerAddressString(int n, char* buf, int buflen) {
-	syscall(UI_LAN_GETLOCALSERVERADDRESSSTRING, n, buf, buflen);
-}
-
-int trap_LAN_GetGlobalServerCount(void) {
-	return syscall(UI_LAN_GETGLOBALSERVERCOUNT);
-}
-
-void trap_LAN_GetGlobalServerAddressString(int n, char* buf, int buflen) {
-	syscall(UI_LAN_GETGLOBALSERVERADDRESSSTRING, n, buf, buflen);
-}
-
-int trap_LAN_GetPingQueueCount(void) {
-	return syscall(UI_LAN_GETPINGQUEUECOUNT);
-}
-
-void trap_LAN_ClearPing(int n) {
-	syscall(UI_LAN_CLEARPING, n);
-}
-
-void trap_LAN_GetPing(int n, char* buf, int buflen, int* pingtime) {
-	syscall(UI_LAN_GETPING, n, buf, buflen, pingtime);
-}
-
-void trap_LAN_GetPingInfo(int n, char* buf, int buflen) {
-	syscall(UI_LAN_GETPINGINFO, n, buf, buflen);
 }
 
 // NERVE - SMF
@@ -415,10 +367,6 @@ int trap_PC_SourceFileAndLine(int handle, char* filename, int* line) {
 	return syscall(UI_PC_SOURCE_FILE_AND_LINE, handle, filename, line);
 }
 
-int trap_PC_UnReadToken(int handle) {
-	return syscall(UI_PC_UNREAD_TOKEN, handle);
-}
-
 void trap_S_StopBackgroundTrack(void) {
 	syscall(UI_S_STOPBACKGROUNDTRACK);
 }
@@ -466,9 +414,6 @@ qboolean trap_VerifyCDKey(const char* key, const char* chksum) {
 }
 
 // NERVE - SMF
-qboolean trap_GetLimboString(int index, char* buf) {
-	return syscall(UI_CL_GETLIMBOSTRING, index, buf);
-}
 
 #define	MAX_VA_STRING		32000
 

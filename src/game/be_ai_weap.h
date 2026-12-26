@@ -66,9 +66,7 @@ typedef struct weaponinfo_s
 } weaponinfo_t;
 
 //setup the weapon AI
-int BotSetupWeaponAI(void);
 //shut down the weapon AI
-void BotShutdownWeaponAI(void);
 //returns the best weapon to fight with
 int BotChooseBestFightWeapon(int weaponstate, int* inventory);
 //returns the information of the current weapon

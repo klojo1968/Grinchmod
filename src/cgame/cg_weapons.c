@@ -1989,16 +1989,6 @@ static void CG_CalculateWeaponPosition(vec3_t origin, vec3_t angles) {
 			(LAND_DEFLECT_TIME + LAND_RETURN_TIME - delta) / LAND_RETURN_TIME;
 	}
 
-#if 0
-	// drop the weapon when stair climbing
-	delta = cg.time - cg.stepTime;
-	if (delta < STEP_TIME / 2) {
-		origin[2] -= cg.stepChange * 0.25 * delta / (STEP_TIME / 2);
-	}
-	else if (delta < STEP_TIME) {
-		origin[2] -= cg.stepChange * 0.25 * (STEP_TIME - delta) / (STEP_TIME / 2);
-	}
-#endif
 
 	// idle drift
 	if ((!(cg.predictedPlayerState.eFlags & EF_MOUNTEDTANK)) && (cg.predictedPlayerState.weapon != WP_MORTAR_SET) && (cg.predictedPlayerState.weapon != WP_MOBILE_MG42_SET)) {
@@ -3870,7 +3860,6 @@ CG_LastWeaponUsed_f
 ==============
 */
 void CG_LastWeaponUsed_f(void) {
-	int lastweap;
 
 	//fretn - #447
 	//osp-rtcw & et pause bug
@@ -3897,7 +3886,6 @@ void CG_LastWeaponUsed_f(void) {
 	}
 
 	if (CG_WeaponSelectable(cg.switchbackWeapon)) {
-		lastweap = cg.weaponSelect;
 		CG_FinishWeaponChange(cg.weaponSelect, cg.switchbackWeapon);
 	}
 	else {	// switchback no longer selectable, reset cycle
@@ -5535,18 +5523,10 @@ void CG_MissileHitWallSmall(int weapon, int clientNum, vec3_t origin, vec3_t dir
 	//
 
 	// ydnar: testing omnidirectional marks
-#if 0
-	VectorSubtract(vec3_origin, dir, projection);
-	projection[3] = radius * 3;
-	VectorMA(origin, -4.0f, projection, markOrigin);
-
-	CG_ImpactMark(mark, markOrigin, projection, radius, random() * 360.0f, 1.0f, 1.0f, 1.0f, 1.0f, cg_markTime.integer);
-#else
 	VectorSet(projection, 0, 0, -1);
 	projection[3] = radius;
 	Vector4Set(color, 1.0f, 1.0f, 1.0f, 1.0f);
 	trap_R_ProjectDecal(mark, 1, (vec3_t*)origin, projection, color, cg_markTime.integer, (cg_markTime.integer >> 4));
-#endif
 }
 
 /*
@@ -5710,7 +5690,6 @@ CG_Tracer
 void CG_Tracer(vec3_t source, vec3_t dest, int sparks) {
 	float		len, begin, end;
 	vec3_t		start, finish;
-	vec3_t		midpoint;
 	vec3_t		forward;
 
 	// tracer
@@ -5731,9 +5710,6 @@ void CG_Tracer(vec3_t source, vec3_t dest, int sparks) {
 
 	CG_DrawTracer(start, finish);
 
-	midpoint[0] = (start[0] + finish[0]) * 0.5;
-	midpoint[1] = (start[1] + finish[1]) * 0.5;
-	midpoint[2] = (start[2] + finish[2]) * 0.5;
 }
 
 /*
@@ -5813,30 +5789,6 @@ qboolean CG_CalcMuzzlePoint(int entityNum, vec3_t muzzle) {
 		vec3_t		forward;
 
 		// ydnar: this is silly--the entity is a mg42 barrel, so just use itself
-#if 0
-
-	// find the mg42 we're attached to
-		for (num = 0; num < cg.snap->numEntities; num++)
-		{
-			mg42 = &cg_entities[cg.snap->entities[num].number];
-			if (mg42->currentState.eType == ET_MG42_BARREL)
-			{
-				if (mg42->currentState.number == cent->currentState.number)
-				{
-					// found it
-
-					VectorCopy(mg42->currentState.pos.trBase, muzzle);
-					AngleVectors(cent->lerpAngles, forward, NULL, NULL);
-					//VectorMA( muzzle, -36, forward, muzzle );
-					VectorMA(muzzle, 40, forward, muzzle);
-					muzzle[2] += DEFAULT_VIEWHEIGHT;
-
-					break;
-				}
-			}
-		}
-
-#else
 
 		if (cent->currentState.eType == ET_MG42_BARREL)
 		{
@@ -5846,7 +5798,6 @@ qboolean CG_CalcMuzzlePoint(int entityNum, vec3_t muzzle) {
 			muzzle[2] += DEFAULT_VIEWHEIGHT;
 		}
 
-#endif
 	}
 	else if (cent->currentState.eFlags & EF_MOUNTEDTANK) {
 		centity_t* tank = &cg_entities[cent->tagParent];
@@ -6077,19 +6028,11 @@ void CG_Bullet(vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, i
 				{
 					//%	CG_ImpactMark( cgs.media.bloodDotShaders[rand()%5], trace.endpos, trace.plane.normal, random()*360,
 					//%		1,1,1,1, qtrue, 15+random()*20, qfalse, cg_bloodTime.integer * 1000 );
-#if 0
-					VectorSubtract(vec3_origin, dir, projection);
-					projection[3] = 64;
-					VectorMA(trace.endpos, -8.0f, projection, markOrigin);
-					CG_ImpactMark(cgs.media.bloodDotShaders[rand() % 5], markOrigin, projection, 15.0f + random() * 20.0f, 360.0f * random(),
-						1.0f, 1.0f, 1.0f, 1.0f, cg_bloodTime.integer * 1000);
-#else
 					VectorSet(projection, 0, 0, -1);
 					projection[3] = 15.0f + random() * 20.0f;
 					Vector4Set(color, 1.0f, 1.0f, 1.0f, 1.0f);
 					trap_R_ProjectDecal(cgs.media.bloodDotShaders[rand() % 5], 1, (vec3_t*)origin, projection, color,
 						cg_bloodTime.integer * 1000, (cg_bloodTime.integer * 1000) >> 4);
-#endif
 					lastBloodSpat = cg.time;
 				}
 				else if (lastBloodSpat < cg.time - 1000)
@@ -6102,19 +6045,11 @@ void CG_Bullet(vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, i
 					if (trace.fraction < 1) {
 						//%	CG_ImpactMark( cgs.media.bloodDotShaders[rand()%5], trace.endpos, trace.plane.normal, random()*360,
 						//%		1,1,1,1, qtrue, 15+random()*10, qfalse, cg_bloodTime.integer * 1000 );
-#if 0
-						VectorSubtract(vec3_origin, dir, projection);
-						projection[3] = 64;
-						VectorMA(trace.endpos, -8.0f, projection, markOrigin);
-						CG_ImpactMark(cgs.media.bloodDotShaders[rand() % 5], markOrigin, projection, 15.0f + random() * 10.0f, 360.0f * random(),
-							1.0f, 1.0f, 1.0f, 1.0f, cg_bloodTime.integer * 1000);
-#else
 						VectorSet(projection, 0, 0, -1);
 						projection[3] = 15.0f + random() * 20.0f;
 						Vector4Set(color, 1.0f, 1.0f, 1.0f, 1.0f);
 						trap_R_ProjectDecal(cgs.media.bloodDotShaders[rand() % 5], 1, (vec3_t*)origin, projection, color,
 							cg_bloodTime.integer * 1000, (cg_bloodTime.integer * 1000) >> 4);
-#endif
 						lastBloodSpat = cg.time;
 					}
 				}

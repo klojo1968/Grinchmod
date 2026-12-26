@@ -26,16 +26,7 @@ vec4_t	colorMdYellow = { 0.5, 0.5, 0, 1 };
 vec4_t	colorMdOrange = { 0.5, 0.25, 0, 1 };
 vec4_t	colorMdBlue = { 0, 0, 0.5, 1 };
 
-vec4_t		clrBrown = { 0.68f,			0.68f,			0.56f,			1.f };
-vec4_t		clrBrownDk = { 0.58f * 0.75f,	0.58f * 0.75f,	0.46f * 0.75f,	1.f };
 vec4_t		clrBrownLine = { 0.0525f,		0.05f,			0.025f,			0.2f };
-vec4_t		clrBrownLineFull = { 0.0525f,		0.05f,			0.025f,			1.f };
-
-vec4_t		clrBrownTextLt2 = { 108 * 1.8 / 255.f,		88 * 1.8 / 255.f,	62 * 1.8 / 255.f,	1.f };
-vec4_t		clrBrownTextLt = { 108 * 1.3 / 255.f,		88 * 1.3 / 255.f,	62 * 1.3 / 255.f,	1.f };
-vec4_t		clrBrownText = { 108 / 255.f,			88 / 255.f,		62 / 255.f,		1.f };
-vec4_t		clrBrownTextDk = { 20 / 255.f,			2 / 255.f,		0 / 255.f,		1.f };
-vec4_t		clrBrownTextDk2 = { 108 * 0.75 / 255.f,	88 * 0.75 / 255.f,	62 * 0.75 / 255.f,	1.f };
 
 vec4_t	g_color_table[32] =
 {
@@ -175,26 +166,6 @@ float	Q_crandom(int* seed) {
 
 //=======================================================
 
-signed char ClampChar(int i) {
-	if (i < -128) {
-		return -128;
-	}
-	if (i > 127) {
-		return 127;
-	}
-	return i;
-}
-
-signed short ClampShort(int i) {
-	if (i < -32768) {
-		return -32768;
-	}
-	if (i > 0x7fff) {
-		return 0x7fff;
-	}
-	return i;
-}
-
 // this isn't a real cheap function to call!
 int DirToByte(vec3_t dir) {
 	int		i, best;
@@ -225,71 +196,6 @@ void ByteToDir(int b, vec3_t dir) {
 		return;
 	}
 	VectorCopy(bytedirs[b], dir);
-}
-
-unsigned ColorBytes3(float r, float g, float b) {
-	unsigned	i;
-
-	((byte*)&i)[0] = r * 255;
-	((byte*)&i)[1] = g * 255;
-	((byte*)&i)[2] = b * 255;
-
-	return i;
-}
-
-unsigned ColorBytes4(float r, float g, float b, float a) {
-	unsigned	i;
-
-	((byte*)&i)[0] = r * 255;
-	((byte*)&i)[1] = g * 255;
-	((byte*)&i)[2] = b * 255;
-	((byte*)&i)[3] = a * 255;
-
-	return i;
-}
-
-float NormalizeColor(const vec3_t in, vec3_t out) {
-	float	max;
-
-	max = in[0];
-	if (in[1] > max) {
-		max = in[1];
-	}
-	if (in[2] > max) {
-		max = in[2];
-	}
-
-	if (!max) {
-		VectorClear(out);
-	}
-	else {
-		out[0] = in[0] / max;
-		out[1] = in[1] / max;
-		out[2] = in[2] / max;
-	}
-	return max;
-}
-
-/*
-=====================
-PlaneFromPoints
-
-Returns false if the triangle is degenrate.
-The normal will point out of the clock for clockwise ordered points
-=====================
-*/
-qboolean PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c) {
-	vec3_t	d1, d2;
-
-	VectorSubtract(b, a, d1);
-	VectorSubtract(c, a, d2);
-	CrossProduct(d2, d1, plane);
-	if (VectorNormalize(plane) == 0) {
-		return qfalse;
-	}
-
-	plane[3] = DotProduct(a, plane);
-	return qtrue;
 }
 
 /*
@@ -505,36 +411,6 @@ void ProjectPointOnPlane(vec3_t dst, const vec3_t p, const vec3_t normal)
 	dst[2] = p[2] - d * n[2];
 }
 
-/*
-================
-MakeNormalVectors
-
-Given a normalized forward vector, create two
-other perpendicular vectors
-================
-*/
-void MakeNormalVectors(const vec3_t forward, vec3_t right, vec3_t up) {
-	float		d;
-
-	// this rotate and negate guarantees a vector
-	// not colinear with the original
-	right[1] = -forward[0];
-	right[2] = forward[1];
-	right[0] = forward[2];
-
-	d = DotProduct(right, forward);
-	VectorMA(right, -d, forward, right);
-	VectorNormalize(right);
-	CrossProduct(right, forward, up);
-}
-
-void VectorRotate(vec3_t in, vec3_t matrix[3], vec3_t out)
-{
-	out[0] = DotProduct(in, matrix[0]);
-	out[1] = DotProduct(in, matrix[1]);
-	out[2] = DotProduct(in, matrix[2]);
-}
-
 //============================================================================
 
 typedef union
@@ -639,17 +515,6 @@ float AngleMod(float a)
 
 /*
 =================
-AngleNormalize2Pi
-
-returns angle normalized to the range [0 <= angle < 2*M_PI]
-=================
-*/
-float AngleNormalize2Pi(float angle) {
-	return DEG2RAD(AngleNormalize360(RAD2DEG(angle)));
-}
-
-/*
-=================
 AngleNormalize360
 
 returns angle normalized to the range [0 <= angle < 360]
@@ -686,24 +551,6 @@ float AngleDelta(float angle1, float angle2) {
 }
 
 //============================================================
-
-/*
-=================
-SetPlaneSignbits
-=================
-*/
-void SetPlaneSignbits(cplane_t* out) {
-	int	bits, j;
-
-	// for fast box on planeside test
-	bits = 0;
-	for (j = 0; j < 3; j++) {
-		if (out->normal[j] < 0) {
-			bits |= 1 << j;
-		}
-	}
-	out->signbits = bits;
-}
 
 /*
 ==================
@@ -1080,11 +927,6 @@ float RadiusFromBounds(const vec3_t mins, const vec3_t maxs) {
 	return VectorLength(corner);
 }
 
-void ClearBounds(vec3_t mins, vec3_t maxs) {
-	mins[0] = mins[1] = mins[2] = 99999;
-	maxs[0] = maxs[1] = maxs[2] = -99999;
-}
-
 void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs) {
 	if (v[0] < mins[0]) {
 		mins[0] = v[0];
@@ -1260,23 +1102,6 @@ void VectorInverse(vec3_t v) {
 	v[2] = -v[2];
 }
 
-void Vector4Scale(const vec4_t in, vec_t scale, vec4_t out) {
-	out[0] = in[0] * scale;
-	out[1] = in[1] * scale;
-	out[2] = in[2] * scale;
-	out[3] = in[3] * scale;
-}
-
-int Q_log2(int val) {
-	int answer;
-
-	answer = 0;
-	while ((val >>= 1) != 0) {
-		answer++;
-	}
-	return answer;
-}
-
 /*
 =================
 PlaneTypeForNormal
@@ -1424,34 +1249,6 @@ void ProjectPointOntoVector(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vPr
 
 /*
 ================
-ProjectPointOntoVectorBounded
-================
-*/
-void ProjectPointOntoVectorBounded(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj)
-{
-	vec3_t pVec, vec;
-	int j;
-
-	VectorSubtract(point, vStart, pVec);
-	VectorSubtract(vEnd, vStart, vec);
-	VectorNormalize(vec);
-	// project onto the directional vector for this segment
-	VectorMA(vStart, DotProduct(pVec, vec), vec, vProj);
-	// check bounds
-	for (j = 0; j < 3; j++)
-		if ((vProj[j] > vStart[j] && vProj[j] > vEnd[j]) ||
-			(vProj[j] < vStart[j] && vProj[j] < vEnd[j]))
-			break;
-	if (j < 3) {
-		if (Q_fabs(vProj[j] - vStart[j]) < Q_fabs(vProj[j] - vEnd[j]))
-			VectorCopy(vStart, vProj);
-		else
-			VectorCopy(vEnd, vProj);
-	}
-}
-
-/*
-================
 DistanceFromLineSquared
 ================
 */
@@ -1471,19 +1268,6 @@ float DistanceFromLineSquared(vec3_t p, vec3_t lp1, vec3_t lp2) {
 			VectorSubtract(p, lp2, t);
 		return VectorLengthSquared(t);
 	}
-	VectorSubtract(p, proj, t);
-	return VectorLengthSquared(t);
-}
-
-/*
-================
-DistanceFromVectorSquared
-================
-*/
-float DistanceFromVectorSquared(vec3_t p, vec3_t lp1, vec3_t lp2) {
-	vec3_t proj, t;
-
-	ProjectPointOntoVector(p, lp1, lp2, proj);
 	VectorSubtract(p, proj, t);
 	return VectorLengthSquared(t);
 }

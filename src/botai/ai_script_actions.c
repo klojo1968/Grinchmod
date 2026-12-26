@@ -1915,7 +1915,6 @@ qboolean Bot_ScriptAction_SetSpeedCoefficient(bot_state_t* bs, char* params) {
 }
 
 // TAT 2/4/2003 - just force an update of current bot selection - used when who is selectable has changed
-extern void UpdateSelectedBots(gentity_t* ent);
 
 // TAT 11/16/2002 - Set the selected weapon of the bot - does NOT change which weapons the bot is holding
 qboolean Bot_ScriptAction_SetActiveWeapon(bot_state_t* bs, char* params)

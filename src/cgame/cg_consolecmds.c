@@ -218,10 +218,6 @@ int CG_LoadCamera(const char* name) {
 	return -1;
 }
 
-void CG_FreeCamera(int camNum) {
-	cameraInuse[camNum] = qfalse;
-}
-
 // @TEST.  See if we can get an initial camera started at the first frame.
 char g_initialCamera[256] = "";
 qboolean g_initialCameraStartBlack = qfalse;
@@ -268,23 +264,6 @@ void CG_StartCamera(const char* name, qboolean startBlack) {
 		trap_Cvar_Set("cg_letterbox", "0");
 		CG_Printf("Unable to load camera %s\n", lname);
 	}
-}
-
-/*
-==============
-CG_StartInitialCamera
-==============
-*/
-void CG_StartInitialCamera() {
-	// See if we've got a camera name
-	if (g_initialCamera[0] != 0) {
-		// Start a camera with the initial data we stored.
-		CG_StartCamera(g_initialCamera, g_initialCameraStartBlack);
-
-		// Clear it now so we don't get re-entrance problems
-		g_initialCamera[0] = 0;
-		g_initialCameraStartBlack = qfalse;
-	} // if (g_initialCamera[0] != 0)...
 }
 
 /*
@@ -748,29 +727,6 @@ void CG_dumpStats_f(void)
 		trap_SendClientCommand((cg.mvTotalClients < 1) ? "weaponstats" : "statsall");
 	}
 }
-void CG_wStatsDown_f(void)
-{
-	int i = (cg.mvTotalClients > 0) ? (cg.mvCurrentActive->mvInfo & MV_PID) : cg.snap->ps.clientNum;
-
-	if (cg.mvTotalClients < 1 && cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
-		Pri("You must be a player or following a player to use +wstats\n");
-		return;
-	}
-
-	if (cg.statsRequestTime < cg.time) {
-		cg.statsRequestTime = cg.time + 500;
-		trap_SendClientCommand(va("wstats %d", i));
-	}
-
-	cg.showStats = qtrue;
-}
-
-void CG_wStatsUp_f(void)
-{
-	cg.showStats = qfalse;
-	CG_windowFree(cg.statsWindow);
-	cg.statsWindow = NULL;
-}
 
 void CG_toggleSpecHelp_f(void)
 {
@@ -784,10 +740,6 @@ void CG_toggleSpecHelp_f(void)
 	}
 }
 // -OSP
-
-void CG_Obj_f(void) {
-	// Gordon: short circuit this
-}
 
 static void CG_EditSpeakers_f(void)
 {

@@ -293,12 +293,6 @@
   <ItemGroup>
     <ClCompile Include="..\game\bg_campaign.c" />
     <ClCompile Include="..\game\bg_classes.c" />
-    <ClCompile Include="..\game\bg_lib.c">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="..\game\bg_misc.c" />
     <ClCompile Include="..\game\q_math.c" />
     <ClCompile Include="..\game\q_shared.c" />
@@ -309,7 +303,6 @@
     <ClCompile Include="ui_players.c" />
     <ClCompile Include="ui_shared.c" />
     <ClCompile Include="ui_syscalls.c" />
-    <ClCompile Include="ui_util.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\game\bg_classes.h" />

@@ -768,7 +768,6 @@ typedef qboolean(*fCoverSpotCheck)(bot_state_t* bs, int leader, vec3_t leaderPos
 //resets the whole bot state
 void BotResetState(bot_state_t* bs);
 //returns the number of bots in the game
-int NumBots(void);
 //returns info about the entity
 void BotEntityInfo(int entnum, aas_entityinfo_t* info);
 
@@ -839,19 +838,8 @@ typedef enum {
 
 void BotBuildStaticEntityCache(void);
 gentity_t* BotFindNextStaticEntity(gentity_t* start, botStaticEntityEnum_t entityEnum);
-gentity_t* BotSpawnGameEntity(void);
 //void BotInitBotGameEntities(void);
 gentity_t* BotGetEntity(int entityNum);
-
-/*
-=================
-FindBotByName
-=================
-
-Get the bot state of a named bot
-
-*/
-bot_state_t* FindBotByName(char* botName);
 
 int BotGetTargetExplosives(team_t team, int* list, int listSize, qboolean ignoreDynamite);
 int BotGetTargetsForSatchelCharge(team_t team, int* list, int listSize, qboolean ignoreDynamite);

@@ -5,11 +5,8 @@
 
 #define	MISSILE_PRESTEP_TIME	50
 
-extern void gas_think(gentity_t* gas);
-extern void gas_touch(gentity_t* gas, gentity_t* other, trace_t* trace);
 extern void SP_target_smoke(gentity_t* ent);
 
-void M_think(gentity_t* ent);
 void G_ExplodeMissile(gentity_t* ent);
 
 /*
@@ -127,7 +124,6 @@ G_MissileImpact
 void G_MissileImpact(gentity_t* ent, trace_t* trace, int impactDamage) {
 	gentity_t* other;
 	gentity_t* temp;
-	qboolean		hitClient = qfalse;
 	vec3_t			velocity;
 	int				event = 0, param = 0, otherentnum = 0;
 
@@ -179,7 +175,6 @@ void G_MissileImpact(gentity_t* ent, trace_t* trace, int impactDamage) {
 	if (other->takedamage || other->dmgparent) {
 		if (ent->damage) {
 			if (AccuracyHit(other, &g_entities[ent->r.ownerNum])) {
-				hitClient = qtrue;
 			}
 			BG_EvaluateTrajectoryDelta(&ent->s.pos, level.time, velocity, qfalse, ent->s.effect2Time);
 			if (!VectorLengthSquared(velocity)) {
@@ -264,43 +259,6 @@ Concussive_think
 */
 
 /*
-==============
-M_think
-==============
-*/
-void M_think(gentity_t* ent)
-{
-	gentity_t* tent;
-
-	ent->count++;
-
-	if (ent->count == ent->health)
-		ent->think = G_FreeEntity;
-
-	tent = G_TempEntity(ent->s.origin, EV_SMOKE);
-	VectorCopy(ent->s.origin, tent->s.origin);
-	if (ent->s.density == 1)
-		tent->s.origin[2] += 16;
-	else
-		// tent->s.origin[2]+=32;
-		// Note to self Maxx said to lower the spawn loc for the smoke 16 units
-		tent->s.origin[2] += 16;
-
-	tent->s.time = 3000;
-	tent->s.time2 = 100;
-	tent->s.density = 0;
-	if (ent->s.density == 1)
-		tent->s.angles2[0] = 16;
-	else
-		// Note to self Maxx changed this to 24
-		tent->s.angles2[0] = 24;
-	tent->s.angles2[1] = 96;
-	tent->s.angles2[2] = 50;
-
-	ent->nextthink = level.time + FRAMETIME;
-}
-
-/*
 ================
 G_ExplodeMissile
 
@@ -310,7 +268,6 @@ Explode a missile without an impact
 void G_ExplodeMissile(gentity_t* ent) {
 	vec3_t		dir;
 	vec3_t		origin;
-	qboolean	small = qfalse;
 	int			etype;
 
 	if (ent->s.weapon == WP_SMOKE_MARKER && ent->active) {
@@ -361,11 +318,9 @@ void G_ExplodeMissile(gentity_t* ent) {
 
 	if (ent->accuracy == 1) {
 		G_AddEvent(ent, EV_MISSILE_MISS_SMALL, DirToByte(dir));
-		small = qfalse;
 	}
 	else if (ent->accuracy == 2) {
 		G_AddEvent(ent, EV_MISSILE_MISS_LARGE, DirToByte(dir));
-		small = qfalse;
 	}
 	else if (ent->accuracy == 3) {
 		ent->freeAfterEvent = qtrue;
@@ -460,19 +415,6 @@ void G_ExplodeMissile(gentity_t* ent) {
 
 /*
 ================
-G_MissileDie
-================
-*/
-void G_MissileDie(gentity_t* self, gentity_t* inflictor, gentity_t* attacker, int damage, int mod) {
-	if (inflictor == self)
-		return;
-	self->takedamage = qfalse;
-	self->think = G_ExplodeMissile;
-	self->nextthink = level.time + 10;
-}
-
-/*
-================
 G_ExplodeMissilePoisonGas
 
 Explode a missile without an impact
@@ -514,9 +456,6 @@ G_RunBomb
 */
 
 // just sits about doing nothing but tracing
-void G_RunBomb(gentity_t* ent) {
-	G_RunThink(ent);
-}
 
 /*
 =================
@@ -1367,33 +1306,6 @@ G_FindDroppedItem
 ==========
 */
 
-qboolean G_HasDroppedItem(gentity_t* ent, int modType) {
-	gentity_t* e;
-	int i;
-
-	e = &g_entities[MAX_CLIENTS];
-	for (i = MAX_CLIENTS; i < level.num_entities; i++, e++) {
-		if (!e->inuse) {
-			continue;
-		}
-
-		if (e->s.eType != ET_MISSILE) {
-			continue;
-		}
-
-		if (e->methodOfDeath != modType) {
-			continue;
-		}
-
-		if (e->parent != ent) {
-			continue;
-		}
-
-		return qtrue;
-	}
-	return qfalse;
-}
-
 /*
 ==========
 G_ExplodeMines
@@ -2030,63 +1942,6 @@ gentity_t* fire_flamebarrel(gentity_t* self, vec3_t start, vec3_t dir) {
 fire_lead
 =================
 */
-
-void fire_lead(gentity_t* self, vec3_t start, vec3_t dir, int damage) {
-	trace_t		tr;
-	vec3_t		end;
-	gentity_t* tent;
-	gentity_t* traceEnt;
-	vec3_t		forward, right, up;
-	vec3_t		angles;
-	float		r, u;
-	//	qboolean anti_tank_enable = qfalse;
-
-	r = crandom() * self->random;
-	u = crandom() * self->random;
-
-	vectoangles(dir, angles);
-	AngleVectors(angles, forward, right, up);
-
-	VectorMA(start, 8192, forward, end);
-	VectorMA(end, r, right, end);
-	VectorMA(end, u, up, end);
-
-	trap_Trace(&tr, start, NULL, NULL, end, self->s.number, MASK_SHOT);
-	if (tr.surfaceFlags & SURF_NOIMPACT) {
-		return;
-	}
-
-	traceEnt = &g_entities[tr.entityNum];
-
-	// snap the endpos to integers, but nudged towards the line
-	SnapVectorTowards(tr.endpos, start);
-
-	// send bullet impact
-	if (traceEnt->takedamage && traceEnt->client) {
-		tent = G_TempEntity(tr.endpos, EV_BULLET_HIT_FLESH);
-		tent->s.eventParm = traceEnt->s.number;
-	}
-	else {
-		// Ridah, bullet impact should reflect off surface
-		vec3_t	reflect;
-		float	dot;
-
-		tent = G_TempEntity(tr.endpos, EV_BULLET_HIT_WALL);
-
-		dot = DotProduct(forward, tr.plane.normal);
-		VectorMA(forward, -2 * dot, tr.plane.normal, reflect);
-		VectorNormalize(reflect);
-
-		tent->s.eventParm = DirToByte(reflect);
-		// done.
-	}
-	tent->s.otherEntityNum = self->s.number;
-
-	if (traceEnt->takedamage) {
-		G_Damage(traceEnt, self, self, forward, tr.endpos,
-			damage, 0, MOD_MACHINEGUN);
-	}
-}
 
 // Rafael sniper
 // visible

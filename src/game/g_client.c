@@ -463,16 +463,6 @@ void SetClientViewAngle(gentity_t* ent, vec3_t angle) {
 	VectorCopy(ent->s.angles, ent->client->ps.viewangles);
 }
 
-void SetClientViewAnglePitch(gentity_t* ent, vec_t angle) {
-	int	cmdAngle;
-
-	cmdAngle = ANGLE2SHORT(angle);
-	ent->client->ps.delta_angles[PITCH] = cmdAngle - ent->client->pers.cmd.angles[PITCH];
-
-	ent->s.angles[PITCH] = 0;
-	VectorCopy(ent->s.angles, ent->client->ps.viewangles);
-}
-
 /* JPW NERVE
 ================
 limbo
@@ -1278,9 +1268,6 @@ static void ClientCleanName(const char* in, char* out, int outSize)
 	}
 }
 
-void G_StartPlayerAppropriateSound(gentity_t* ent, char* soundType) {
-}
-
 /*
 ===========
 ClientUserInfoChanged
@@ -1865,64 +1852,9 @@ void ClientBegin(int clientNum)
 	// OSP
 }
 
-gentity_t* SelectSpawnPointFromList(char* list, vec3_t spawn_origin, vec3_t spawn_angles)
-{
-	char* pStr, * token;
-	gentity_t* spawnPoint = NULL, * trav;
-#define	MAX_SPAWNPOINTFROMLIST_POINTS	16
-	int	valid[MAX_SPAWNPOINTFROMLIST_POINTS];
-	int numValid;
-
-	memset(valid, 0, sizeof(valid));
-	numValid = 0;
-
-	pStr = list;
-	while ((token = COM_Parse(&pStr)) != NULL && token[0]) {
-		trav = g_entities + level.maxclients;
-		while ((trav = G_FindByTargetname(trav, token)) != NULL) {
-			if (!spawnPoint) spawnPoint = trav;
-			if (!SpotWouldTelefrag(trav)) {
-				valid[numValid++] = trav->s.number;
-				if (numValid >= MAX_SPAWNPOINTFROMLIST_POINTS) {
-					break;
-				}
-			}
-		}
-	}
-
-	if (numValid)
-	{
-		spawnPoint = &g_entities[valid[rand() % numValid]];
-
-		// Set the origin of where the bot will spawn
-		VectorCopy(spawnPoint->r.currentOrigin, spawn_origin);
-		spawn_origin[2] += 9;
-
-		// Set the angle we'll spawn in to
-		VectorCopy(spawnPoint->s.angles, spawn_angles);
-	}
-
-	return spawnPoint;
-}
-
 // TAT 1/14/2003 - init the bot's movement autonomy pos to it's current position
 void BotInitMovementAutonomyPos(gentity_t* bot);
 
-#if 0 // rain - not used
-static char* G_CheckVersion(gentity_t* ent)
-{
-	// Prevent nasty version mismatches (or people sticking in Q3Aimbot cgames)
-
-	char userinfo[MAX_INFO_STRING];
-	char* s;
-
-	trap_GetUserinfo(ent->s.number, userinfo, sizeof(userinfo));
-	s = Info_ValueForKey(userinfo, "cg_etVersion");
-	if (!s || strcmp(s, GAME_VERSION_DATED))
-		return(s);
-	return(NULL);
-}
-#endif
 
 /*
 ===========

@@ -612,10 +612,6 @@ void target_relay_use(gentity_t* self, gentity_t* other, gentity_t* activator) {
 	G_UseTargets(self, activator);
 }
 
-void relay_AIScript_AlertEntity(gentity_t* self) {
-	G_UseEntity(self, NULL, NULL);
-}
-
 /*
 ==============
 SP_target_relay
@@ -1093,7 +1089,6 @@ wait = default is 2 seconds = time the entity will enable rumble effect
 
 "duration" the amount of time the effect is to last ei 1.0 sec 3.6 sec
 */
-int rumble_snd;
 
 void target_rumble_think(gentity_t* ent)
 {

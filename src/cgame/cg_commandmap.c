@@ -1469,38 +1469,6 @@ void CG_DrawMortarMarker(int px, int py, int pw, int ph, qboolean draw, mapSciss
 	}
 }*/
 
-mapEntityData_t* CG_ScanForCommandCentreEntity(void) {
-	vec_t	rangeSquared = Square(1000);
-	int		ent = 0;
-	mapEntityData_t* mEnt = &mapEntities[0];
-	int i;
-
-	if (mapEntityCount <= 0) {
-		return NULL;
-	}
-
-	for (i = 0; i < mapEntityCount; i++, mEnt++) {
-		float rngSquared;
-
-		if (cgs.ccLayers) {
-			if (CG_CurLayerForZ(mEnt->z) != cgs.ccSelectedLayer)
-				continue;
-		}
-
-		rngSquared = Square(CC_2D_X + mEnt->transformed[0] - cgDC.cursorx) + Square(CC_2D_Y + mEnt->transformed[1] - cgDC.cursory);
-
-		if (i == 0 || rngSquared < rangeSquared) {
-			rangeSquared = rngSquared;
-			ent = i;
-		}
-	}
-
-	if (rangeSquared < Square(8)) {
-		return &mapEntities[ent];
-	}
-	return NULL;
-}
-
 typedef enum {
 	MT_CONSTRUCT,
 	MT_CONSTRUCT_BARE,
@@ -1511,49 +1479,7 @@ typedef enum {
 	MT_INFO
 } menuType_t;
 
-qboolean CG_PlayerSelected(void) {
-	snapshot_t* snap;
-	int i;
-
-	if (cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport) {
-		snap = cg.nextSnap;
-	}
-	else {
-		snap = cg.snap;
-	}
-
-	for (i = 0; i < MAX_CLIENTS; i++) {
-		if (cgs.clientinfo[i].team == snap->ps.persistant[PERS_TEAM]) {
-			if (cgs.clientinfo[i].ccSelected) {
-				return qtrue;
-			}
-		}
-	}
-	return qfalse;
-}
-
 #define CC_MENU_WIDTH 150
-
-qboolean CG_CommandCentreLayersClick(void) {
-	int x, y;
-	int i;
-
-	if (!cgs.ccLayers)
-		return qfalse;
-
-	x = CC_2D_X + CC_2D_W - 32;
-	y = CC_2D_Y + CC_2D_H - 32;
-
-	for (i = 0; i < cgs.ccLayers; i++) {
-		if (BG_RectContainsPoint(x, y, 32, 32, cgDC.cursorx, cgDC.cursory)) {
-			cgs.ccSelectedLayer = i;
-			return qtrue;
-		}
-		y -= 34;
-	}
-
-	return qfalse;
-}
 
 qboolean CG_CommandCentreSpawnPointClick(void) {
 	int i;
@@ -1587,16 +1513,6 @@ qboolean CG_CommandCentreSpawnPointClick(void) {
 	}
 
 	return qfalse;
-}
-
-void CG_CommandCentreClick(int key) {
-	switch (key) {
-	case K_MOUSE1:
-		if (CG_CommandCentreSpawnPointClick()) {
-			return;
-		}
-		break;
-	}
 }
 
 char		cg_highlightText[256];

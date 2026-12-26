@@ -106,59 +106,6 @@ GameEntity HandleFromEntity(gentity_t* _ent)
 //////////////////////////////////////////////////////////////////////////
 bool g_GoalSubmitReady = false;
 
-#if 0
-enum { MaxDeferredGoals = 64 };
-MapGoalDef g_DeferredGoals[MaxDeferredGoals];
-int g_NumDeferredGoals = 0;
-
-void AddDeferredGoal(gentity_t* ent)
-{
-	if (g_NumDeferredGoals >= MaxDeferredGoals - 1)
-	{
-		G_Error("Deferred Goal Buffer Full!");
-		return;
-	}
-
-	MapGoalDef& goaldef = g_DeferredGoals[g_NumDeferredGoals++];
-	MapGoalDef& goaldef2 = g_DeferredGoals[g_NumDeferredGoals++];
-
-	switch (ent->s.eType)
-	{
-	case ET_MG42_BARREL:
-	{
-		goaldef.Props.SetString("Type", "mountmg42");
-		goaldef.Props.SetEntity("Entity", HandleFromEntity(ent));
-		goaldef.Props.SetInt("Team", (1 << ET_TEAM_ALLIES) | (1 << ET_TEAM_AXIS));
-		goaldef.Props.SetString("TagName", _GetEntityName(ent));
-		goaldef.Props.SetInt("InterfaceGoal", 1);
-
-		// cs: this was done in et_goalmanager before
-		goaldef2.Props.SetString("Type", "repairmg42");
-		goaldef2.Props.SetEntity("Entity", HandleFromEntity(ent));
-		goaldef2.Props.SetInt("Team", (1 << ET_TEAM_ALLIES) | (1 << ET_TEAM_AXIS));
-		goaldef2.Props.SetString("TagName", _GetEntityName(ent));
-		goaldef2.Props.SetInt("InterfaceGoal", 1);
-		break;
-	}
-	default:
-	{
-		break;
-	}
-	}
-}
-
-void SendDeferredGoals()
-{
-	if (g_GoalSubmitReady)
-	{
-		for (int i = 0; i < g_NumDeferredGoals; ++i)
-		{
-			g_BotFunctions.pfnAddGoal(g_DeferredGoals[i]);
-		}
-		g_NumDeferredGoals = 0;
-	}
-}
-#endif
 
 //MG42 entity
 void UpdateGoalEntity(gentity_t* oldent, gentity_t* newent)

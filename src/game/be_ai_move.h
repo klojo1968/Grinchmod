@@ -97,11 +97,8 @@ void BotFreeMoveState(int handle);
 //initialize movement state
 void BotInitMoveState(int handle, bot_initmove_t* initmove);
 //must be called every map change
-void BotSetBrushModelTypes(void);
 //setup movement AI
-int BotSetupMoveAI(void);
 //shutdown movement AI
-void BotShutdownMoveAI(void);
 
 // Ridah
 //initialize avoid reachabilities

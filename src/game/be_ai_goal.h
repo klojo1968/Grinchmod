@@ -109,9 +109,7 @@ void BotFreeGoalState(int handle);
 //setup the goal AI
 // START	Arnout changes, 28-08-2002.
 // single player
-int BotSetupGoalAI(qboolean singleplayer);
 // END	Arnout changes, 28-08-2002.
 //shut down the goal AI
-void BotShutdownGoalAI(void);
 
 #endif

@@ -49,30 +49,6 @@ int CG_DrawField(int x, int y, int width, int value, int charWidth, int charHeig
 	*c = '\0';
 }*/
 
-int CG_TrimLeftPixels(char* instr, float scale, float w, int size) {
-	char buffer[1024];
-	char* p, * s;
-	int tw;
-	int i;
-
-	Q_strncpyz(buffer, instr, 1024);
-	memset(instr, 0, size);
-
-	for (i = 0, p = buffer; *p; p++, i++) {
-		instr[i] = *p;
-		tw = CG_Text_Width(instr, scale, 0);
-		if (tw >= w) {
-			memset(instr, 0, size);
-			for (s = instr, p = &buffer[i + 1]; *p && ((s - instr) < size); p++, s++) {
-				*s = *p;
-			}
-			return tw - w;
-		}
-	}
-
-	return -1;
-}
-
 void CG_FitTextToWidth_Ext(char* instr, float scale, float w, int size, fontInfo_t* font) {
 	char buffer[1024];
 	char* s, * p, * c, * ls;
@@ -120,72 +96,6 @@ void CG_FitTextToWidth_Ext(char* instr, float scale, float w, int size, fontInfo
 	}
 
 	*c = '\0';
-}
-
-void CG_FitTextToWidth2(char* instr, float scale, float w, int size) {
-	char buffer[1024];
-	char* s, * p, * c, * ls;
-	int		l;
-
-	Q_strncpyz(buffer, instr, 1024);
-	memset(instr, 0, size);
-
-	c = s = instr;
-	p = buffer;
-	ls = NULL;
-	l = 0;
-	while (*p) {
-		*c = *p++;
-		l++;
-
-		if (*c == ' ') {
-			ls = c;
-		} // store last space, to try not to break mid word
-
-		c++;
-
-		if (*p == '\n') {
-			s = c + 1;
-			l = 0;
-		}
-		else if (CG_Text_Width(s, scale, 0) > w) {
-			if (ls) {
-				*ls = '\n';
-				s = ls + 1;
-			}
-			else {
-				*c = *(c - 1);
-				*(c - 1) = '\n';
-				s = c++;
-			}
-
-			ls = NULL;
-			l = 0;
-		}
-	}
-
-	if (c != buffer && (*(c - 1) != '\n')) {
-		*c++ = '\n';
-	}
-
-	*c = '\0';
-}
-
-void CG_FitTextToWidth_SingleLine(char* instr, float scale, float w, int size) {
-	char* s, * p;
-	char	buffer[1024];
-
-	Q_strncpyz(buffer, instr, 1024);
-	memset(instr, 0, size);
-	p = instr;
-
-	for (s = buffer; *s; s++, p++) {
-		*p = *s;
-		if (CG_Text_Width(instr, scale, 0) > w) {
-			*p = '\0';
-			return;
-		}
-	}
 }
 
 /*
@@ -413,14 +323,6 @@ void CG_DrawCursorhint(rectDef_t* rect) {
 		// to be shifted in the way WEAPS_ONE_HANDED does on a 32-bit
 		// system.) If you want to use HINT_CHAIR, you'll need to fix
 		// this.
-#if 0
-		if (!(cg.predictedPlayerState.weapon) ||
-			WEAPS_ONE_HANDED & (1 << (cg.predictedPlayerState.weapon))
-			)
-		{
-			icon = cgs.media.chairHintShader;
-		}
-#endif
 		break;
 	case HINT_ALARM:
 		icon = cgs.media.alarmHintShader;
@@ -575,14 +477,6 @@ float CG_GetValue(int ownerDraw, int type) {
 		break;
 	}
 	return -1;
-}
-
-qboolean CG_OtherTeamHasFlag() {
-	return qfalse;
-}
-
-qboolean CG_YourTeamHasFlag() {
-	return qfalse;
 }
 
 // THINKABOUTME: should these be exclusive or inclusive..
@@ -878,16 +772,6 @@ void CG_KeyEvent(int key, qboolean down) {
 		}
 		break;
 	}
-}
-
-int CG_ClientNumFromName(const char* p) {
-	int i;
-	for (i = 0; i < cgs.maxclients; i++) {
-		if (cgs.clientinfo[i].infoValid && Q_stricmp(cgs.clientinfo[i].name, p) == 0) {
-			return i;
-		}
-	}
-	return -1;
 }
 
 void CG_GetTeamColor(vec4_t* color) {

@@ -202,37 +202,6 @@ void SP_props_box_64(gentity_t* self)
 
 // Rafael
 
-void Psmoke_think(gentity_t* ent)
-{
-	gentity_t* tent;
-
-	ent->count++;
-
-	if (ent->count == 30)
-		ent->think = G_FreeEntity;
-
-	tent = G_TempEntity(ent->s.origin, EV_SMOKE);
-	VectorCopy(ent->s.origin, tent->s.origin);
-	tent->s.time = 3000;
-	tent->s.time2 = 100;
-	tent->s.density = 0;
-	tent->s.angles2[0] = 4;
-	tent->s.angles2[1] = 32;
-	tent->s.angles2[2] = 50;
-
-	ent->nextthink = level.time + FRAMETIME;
-}
-
-void prop_smoke(gentity_t* ent)
-{
-	gentity_t* Psmoke;
-
-	Psmoke = G_Spawn();
-	VectorCopy(ent->r.currentOrigin, Psmoke->s.origin);
-	Psmoke->think = Psmoke_think;
-	Psmoke->nextthink = level.time + FRAMETIME;
-}
-
 /*QUAKED props_sparks (.8 .46 .16) (-8 -8 -8) (8 8 8) ELECTRIC
 the default direction is strait up use info_no_null for alt direction
 
@@ -470,37 +439,6 @@ void SP_Dust(gentity_t* ent)
 //////////////////////////////////////////////////////////
 
 extern void G_ExplodeMissile(gentity_t* ent);
-
-void propExplosionLarge(gentity_t* ent)
-{
-	gentity_t* bolt;
-
-	bolt = G_Spawn();
-
-	// Gordon: for explosion type
-	bolt->accuracy = 2;
-
-	bolt->classname = "props_explosion_large";
-	bolt->nextthink = level.time + FRAMETIME;
-	bolt->think = G_ExplodeMissile;
-	bolt->s.eType = ET_MISSILE;
-	bolt->r.svFlags = 0;
-
-	bolt->s.weapon = WP_NONE;
-
-	bolt->s.eFlags = EF_BOUNCE_HALF;
-	bolt->r.ownerNum = ent->s.number;
-	bolt->parent = ent;
-	bolt->damage = ent->health;
-	bolt->splashDamage = ent->health;
-	bolt->splashRadius = ent->health * 1.5;
-	bolt->methodOfDeath = MOD_GRENADE;
-	bolt->splashMethodOfDeath = MOD_GRENADE;
-	bolt->clipmask = MASK_SHOT;
-
-	VectorCopy(ent->r.currentOrigin, bolt->s.pos.trBase);
-	VectorCopy(ent->r.currentOrigin, bolt->r.currentOrigin);
-}
 
 void G_ExplodeMissile(gentity_t* ent);
 
@@ -849,7 +787,6 @@ void Just_Got_Thrown(gentity_t* self)
 {
 	float	len;
 	vec3_t	vec;
-	qboolean prop_hits = qfalse;
 
 	len = 0;
 
@@ -859,7 +796,6 @@ void Just_Got_Thrown(gentity_t* self)
 
 		if (self->enemy)
 		{
-			prop_hits = qtrue;
 
 			G_Damage(self->enemy, self, self, NULL, NULL, 5, 0, MOD_CRUSH);
 
@@ -878,14 +814,12 @@ void Just_Got_Thrown(gentity_t* self)
 		{
 			trace_t		trace;
 			vec3_t		end;
-			gentity_t* traceEnt;
 
 			VectorCopy(self->r.currentOrigin, end);
 			end[2] += 1;
 
 			trap_Trace(&trace, self->r.currentOrigin, self->r.mins, self->r.maxs, end, self->s.number, MASK_SHOT);
 
-			traceEnt = &g_entities[trace.entityNum];
 
 			if (trace.startsolid)
 			{
@@ -1228,17 +1162,6 @@ void Props_Chair_Touch(gentity_t* self, gentity_t* other, trace_t* trace)
 
 	has_moved = Prop_Touch(self, other, v);
 
-#if 0
-	if (!has_moved&& /* isBot */)
-	{
-		// RF, alert AI of sound event
-//		AICast_AudibleEvent( self->s.number, self->r.currentOrigin, 384 );
-
-		// other could play kick animation here
-		Props_Chair_Die(self, other, other, 100, 0);
-		return;
-	}
-#endif // 0
 
 	Prop_Check_Ground(self);
 
@@ -1703,39 +1626,6 @@ shard =
 
 */
 
-void Use_Props_Shard_Generator(gentity_t* ent, gentity_t* other, gentity_t* activator)
-{
-	int quantity;
-	int	type;
-	gentity_t* inflictor = NULL;
-
-	type = ent->count;
-	quantity = ent->wait;
-
-	inflictor = G_Find(NULL, FOFS(targetname), ent->target);
-
-	if (inflictor)
-		Spawn_Shard(ent, inflictor, quantity, type);
-
-	G_FreeEntity(ent);
-}
-
-void SP_props_shard_generator(gentity_t* ent)
-{
-	G_SetOrigin(ent, ent->s.origin);
-	ent->r.svFlags = 0;
-	ent->s.eType = ET_GENERAL;
-	ent->use = Use_Props_Shard_Generator;
-
-	if (!ent->count)
-		ent->count = FXTYPE_WOOD;
-
-	if (!ent->wait)
-		ent->wait = 5;
-
-	trap_LinkEntity(ent);
-}
-
 /*QUAKED props_desklamp (.8 .6 .2) (-16 -16 0) (16 16 32)
 point entity
 health = default = 10
@@ -1847,36 +1737,6 @@ void Props_Barrel_Animate(gentity_t* ent)
 	}
 }
 
-void barrel_smoke(gentity_t* ent)
-{
-	gentity_t* tent;
-	vec3_t		point;
-
-	VectorCopy(ent->r.currentOrigin, point);
-
-	tent = G_TempEntity(point, EV_SMOKE);
-	VectorCopy(point, tent->s.origin);
-	tent->s.time = 4000;
-	tent->s.time2 = 1000;
-	tent->s.density = 0;
-	tent->s.angles2[0] = 8;
-	tent->s.angles2[1] = 64;
-	tent->s.angles2[2] = 50;
-}
-
-void smoker_think(gentity_t* ent)
-{
-	ent->count--;
-
-	if (!ent->count)
-		G_FreeEntity(ent);
-	else
-	{
-		barrel_smoke(ent);
-		ent->nextthink = level.time + FRAMETIME;
-	}
-}
-
 void SP_OilSlick(gentity_t* ent)
 {
 	gentity_t* tent;
@@ -1921,47 +1781,6 @@ void OilParticles_think(gentity_t* ent)
 	}
 	else
 		G_FreeEntity(ent);
-}
-
-void Delayed_Leak_Think(gentity_t* ent)
-{
-	vec3_t point;
-	gentity_t* tent;
-
-	VectorCopy(ent->r.currentOrigin, point);
-
-	tent = G_TempEntity(point, EV_OILSLICK);
-	VectorCopy(point, tent->s.origin);
-
-	tent->s.angles2[0] = 0;
-	tent->s.angles2[1] = 0;
-	tent->s.angles2[2] = 2000;
-	tent->s.density = ent->count;
-}
-
-qboolean validOilSlickSpawnPoint(vec3_t point, gentity_t* ent)
-{
-	trace_t tr;
-	vec3_t	end;
-	gentity_t* traceEnt;
-
-	VectorCopy(point, end);
-	end[2] -= 9999;
-
-	trap_Trace(&tr, point, NULL, NULL, end, ent->s.number, MASK_SHOT);
-
-	traceEnt = &g_entities[tr.entityNum];
-
-	if (traceEnt && traceEnt->classname)
-	{
-		if (!Q_stricmp(traceEnt->classname, "worldspawn"))
-		{
-			if (tr.plane.normal[0] == 0 && tr.plane.normal[1] == 0 && tr.plane.normal[2] == 1)
-				return qtrue;
-		}
-	}
-
-	return qfalse;
 }
 
 void SP_OilParticles(gentity_t* ent)
@@ -2431,33 +2250,6 @@ void flippy_table_use(gentity_t* ent, gentity_t* other, gentity_t* activator)
 		Use_BinaryMover(ent, other, other);
 }
 
-void flippy_table_animate(gentity_t* ent)
-{
-	return;
-
-	if (ent->s.frame == 9)
-	{
-		G_UseTargets(ent, NULL);
-		ent->think = G_FreeEntity;
-		ent->nextthink = level.time + 2000;
-	}
-	else
-	{
-		ent->s.frame++;
-		ent->nextthink = level.time + (FRAMETIME / 2);
-	}
-}
-
-void props_flippy_table_die(gentity_t* ent, gentity_t* inflictor, gentity_t* attacker, int damage, int mod)
-{
-	ent->think = flippy_table_animate;
-	ent->nextthink = level.time + FRAMETIME;
-
-	ent->takedamage = qfalse;
-
-	G_UseTargets(ent, NULL);
-}
-
 void props_flippy_blocked(gentity_t* ent, gentity_t* other)
 {
 	vec3_t	velocity;
@@ -2630,73 +2422,6 @@ shard =
 	FXTYPE_METAL = 2
 
 */
-
-void props_castlebed_touch(gentity_t* ent, gentity_t* other, trace_t* trace)
-{
-	if (!other->client)
-		return;
-
-	if (other->client->ps.pm_flags & PMF_JUMP_HELD
-		&& other->s.groundEntityNum == ent->s.number
-		&& !other->client->ps.pm_time)
-	{
-		G_Damage(ent, other, other, NULL, NULL, 1, 0, MOD_CRUSH);
-
-		// TDB: need sound of bed springs for this
-		G_Printf("SOUND sqweeky\n");
-
-		other->client->ps.velocity[2] += 250;
-
-		other->client->ps.pm_time = 250;
-		other->client->ps.pm_flags |= PMF_TIME_KNOCKBACK;
-	}
-}
-
-void props_castlebed_animate(gentity_t* ent)
-{
-	ent->s.frame++;
-
-	if (ent->s.frame < 8)
-	{
-		ent->nextthink = level.time + (FRAMETIME / 2);
-	}
-	else
-	{
-		ent->clipmask = 0;
-		ent->r.contents = 0;
-		G_UseTargets(ent, NULL);
-	}
-}
-
-void props_castlebed_die(gentity_t* ent, gentity_t* inflictor, gentity_t* attacker, int damage, int mod)
-{
-	ent->think = props_castlebed_animate;
-	ent->nextthink = level.time + FRAMETIME;
-	ent->touch = NULL;
-	ent->takedamage = qfalse;
-
-	ent->count = FXTYPE_WOOD;
-	Prop_Break_Sound(ent);
-}
-
-void SP_props_castlebed(gentity_t* ent)
-{
-	trap_SetBrushModel(ent, ent->model);
-
-	InitProp(ent);
-
-	if (!ent->health)
-		ent->health = 20;
-
-	ent->takedamage = qtrue;
-
-	ent->clipmask = CONTENTS_SOLID;
-
-	ent->die = props_castlebed_die;
-	ent->touch = props_castlebed_touch;
-
-	trap_LinkEntity(ent);
-}
 
 /*QUAKED props_snowGenerator (3 2 7) ? TOGGLE_ON ALWAYS_ON
 entity brush need to be targeted to an info notnull this
@@ -3688,36 +3413,7 @@ void props_locker_death(gentity_t* ent, gentity_t* inflictor, gentity_t* attacke
 //////////////////////////////////////////////////
 #define MAX_LOCKER_DEBRIS		5
 
-int	locker_debris_model[MAX_LOCKER_DEBRIS];
 //////////////////////////////////////////////////
-
-void Spawn_Junk(gentity_t* ent)
-{
-	gentity_t* sfx;
-	vec3_t	dir, start;
-
-	VectorCopy(ent->r.currentOrigin, start);
-
-	start[0] += crandom() * 32;
-	start[1] += crandom() * 32;
-	start[2] += 16;
-
-	VectorSubtract(start, ent->r.currentOrigin, dir);
-	VectorNormalize(dir);
-
-	sfx = G_Spawn();
-
-	G_SetOrigin(sfx, start);
-	G_SetAngle(sfx, ent->r.currentAngles);
-
-	G_AddEvent(sfx, EV_JUNK, DirToByte(dir));
-
-	sfx->think = G_FreeEntity;
-
-	sfx->nextthink = level.time + 1000;
-
-	trap_LinkEntity(sfx);
-}
 
 /*
 ==============
@@ -3795,35 +3491,6 @@ void props_locker_spawn_item(gentity_t* ent)
 }
 
 extern qhandle_t	trap_R_GetShaderFromModel(qhandle_t modelid, int surfnum, int withlightmap);
-
-void props_locker_mass(gentity_t* ent)
-{
-	gentity_t* tent;
-	vec3_t		start;
-	vec3_t		dir;
-
-	VectorCopy(ent->r.currentOrigin, start);
-
-	start[0] += crandom() * 32;
-	start[1] += crandom() * 32;
-	start[2] += 16;
-
-	VectorSubtract(start, ent->r.currentOrigin, dir);
-	VectorNormalize(dir);
-
-	tent = G_TempEntity(ent->r.currentOrigin, EV_EFFECT);
-	VectorCopy(ent->r.currentOrigin, tent->s.origin);
-	VectorCopy(dir, tent->s.angles2);
-
-	tent->s.dl_intensity = 0;
-
-	trap_SetConfigstring(CS_TARGETEFFECT, ent->dl_shader);	//----(SA)	allow shader to be set from entity
-
-	tent->s.frame = ent->key;
-
-	tent->s.eventParm = 8;
-	tent->s.density = 100;
-}
 
 /*QUAKED props_footlocker (.6 .7 .3) (-12 -21 -12) (12 21 12) ? NO_JUNK
 "noise"  the sound entity is to make upon death

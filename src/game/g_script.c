@@ -1291,21 +1291,6 @@ void SP_script_model_med(gentity_t* ent) {
 
 "scriptname" name used for scripting purposes (like aiName in AI scripting)
 */
-void SP_script_camera(gentity_t* ent) {
-	if (!ent->scriptName)
-		G_Error("%s must have a \"scriptname\"\n", ent->classname);
-
-	ent->s.eType = ET_CAMERA;
-	ent->s.apos.trType = TR_STATIONARY;
-	ent->s.apos.trTime = 0;
-	ent->s.apos.trDuration = 0;
-	VectorCopy(ent->s.angles, ent->s.apos.trBase);
-	VectorClear(ent->s.apos.trDelta);
-
-	ent->s.frame = 0;
-
-	ent->r.svFlags |= SVF_NOCLIENT;		// only broadcast when in use
-}
 
 /*QUAKED script_multiplayer (1.0 0.25 1.0) (-8 -8 -8) (8 8 8)
 

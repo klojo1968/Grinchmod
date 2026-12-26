@@ -6,13 +6,7 @@
 // os x game bundles have no standard library links, and the defines are not always defined!
 
 #ifdef MACOS_X
-int qmax(int x, int y) {
-	return (((x) > (y)) ? (x) : (y));
-}
 
-int qmin(int x, int y) {
-	return (((x) < (y)) ? (x) : (y));
-}
 #endif
 
 float Com_Clamp(float min, float max, float value) {
@@ -29,16 +23,6 @@ float Com_Clamp(float min, float max, float value) {
 COM_FixPath()
 unixifies a pathname
 */
-
-void COM_FixPath(char* pathname)
-{
-	while (*pathname)
-	{
-		if (*pathname == '\\')
-			*pathname = '/';
-		pathname++;
-	}
-}
 
 /*
 ============
@@ -76,32 +60,6 @@ void COM_StripFilename(char* in, char* out) {
 	Q_strncpyz(out, in, strlen(in) + 1);
 	end = COM_SkipPath(out);
 	*end = 0;
-}
-
-/*
-==================
-COM_DefaultExtension
-==================
-*/
-void COM_DefaultExtension(char* path, int maxSize, const char* extension) {
-	char	oldPath[MAX_QPATH];
-	char* src;
-
-	//
-	// if path doesn't have a .EXT, append extension
-	// (extension should include the .)
-	//
-	src = path + strlen(path) - 1;
-
-	while (*src != '/' && src != path) {
-		if (*src == '.') {
-			return;                 // it has an extension
-		}
-		src--;
-	}
-
-	Q_strncpyz(oldPath, path, sizeof(oldPath));
-	Com_sprintf(path, maxSize, "%s%s", oldPath, extension);
 }
 
 //============================================================================
@@ -173,132 +131,6 @@ void COM_BitClear(int array[], int bitNum) {
 
 // can't just use function pointers, or dll linkage can
 // mess up when qcommon is included in multiple places
-static short	(*_BigShort) (short l) = NULL;
-static short	(*_LittleShort) (short l) = NULL;
-static int		(*_BigLong) (int l) = NULL;
-static int		(*_LittleLong) (int l) = NULL;
-static qint64(*_BigLong64) (qint64 l) = NULL;
-static qint64(*_LittleLong64) (qint64 l) = NULL;
-static float	(*_BigFloat) (float l) = NULL;
-static float	(*_LittleFloat) (float l) = NULL;
-
-short	LittleShort(short l) { return _LittleShort(l); }
-int		LittleLong(int l) { return _LittleLong(l); }
-qint64 	LittleLong64(qint64 l) { return _LittleLong64(l); }
-float	LittleFloat(float l) { return _LittleFloat(l); }
-
-short	BigShort(short l) { return _BigShort(l); }
-int		BigLong(int l) { return _BigLong(l); }
-qint64 	BigLong64(qint64 l) { return _BigLong64(l); }
-float	BigFloat(float l) { return _BigFloat(l); }
-
-short   ShortSwap(short l)
-{
-	byte    b1, b2;
-
-	b1 = l & 255;
-	b2 = (l >> 8) & 255;
-
-	return (b1 << 8) + b2;
-}
-
-short	ShortNoSwap(short l)
-{
-	return l;
-}
-
-int    LongSwap(int l)
-{
-	byte    b1, b2, b3, b4;
-
-	b1 = l & 255;
-	b2 = (l >> 8) & 255;
-	b3 = (l >> 16) & 255;
-	b4 = (l >> 24) & 255;
-
-	return ((int)b1 << 24) + ((int)b2 << 16) + ((int)b3 << 8) + b4;
-}
-
-int	LongNoSwap(int l)
-{
-	return l;
-}
-
-qint64 Long64Swap(qint64 ll)
-{
-	qint64	result;
-
-	result.b0 = ll.b7;
-	result.b1 = ll.b6;
-	result.b2 = ll.b5;
-	result.b3 = ll.b4;
-	result.b4 = ll.b3;
-	result.b5 = ll.b2;
-	result.b6 = ll.b1;
-	result.b7 = ll.b0;
-
-	return result;
-}
-
-qint64 Long64NoSwap(qint64 ll)
-{
-	return ll;
-}
-
-float FloatSwap(float f)
-{
-	union
-	{
-		float	f;
-		byte	b[4];
-	} dat1, dat2;
-
-	dat1.f = f;
-	dat2.b[0] = dat1.b[3];
-	dat2.b[1] = dat1.b[2];
-	dat2.b[2] = dat1.b[1];
-	dat2.b[3] = dat1.b[0];
-	return dat2.f;
-}
-
-float FloatNoSwap(float f)
-{
-	return f;
-}
-
-/*
-================
-Swap_Init
-================
-*/
-void Swap_Init(void)
-{
-	byte	swaptest[2] = { 1,0 };
-
-	// set the byte swapping variables in a portable manner
-	if (*(short*)swaptest == 1)
-	{
-		_BigShort = ShortSwap;
-		_LittleShort = ShortNoSwap;
-		_BigLong = LongSwap;
-		_LittleLong = LongNoSwap;
-		_BigLong64 = Long64Swap;
-		_LittleLong64 = Long64NoSwap;
-		_BigFloat = FloatSwap;
-		_LittleFloat = FloatNoSwap;
-	}
-	else
-	{
-		_BigShort = ShortNoSwap;
-		_LittleShort = ShortSwap;
-		_BigLong = LongNoSwap;
-		_LittleLong = LongSwap;
-		_BigLong64 = Long64NoSwap;
-		_LittleLong64 = Long64Swap;
-		_BigFloat = FloatNoSwap;
-		_LittleFloat = FloatSwap;
-	}
-}
 
 /*
 ============================================================================
@@ -331,11 +163,6 @@ void COM_RestoreParseSession(char** data_p)
 {
 	com_lines = backup_lines;
 	*data_p = backup_text;
-}
-
-void COM_SetCurrentParseLine(int line)
-{
-	com_lines = line;
 }
 
 int COM_GetCurrentParseLine(void)
@@ -399,62 +226,6 @@ static char* SkipWhitespace(char* data, qboolean* hasNewLines) {
 	}
 
 	return data;
-}
-
-int COM_Compress(char* data_p) {
-	char* datai, * datao;
-	int c, pc, size;
-	qboolean ws = qfalse;
-
-	size = 0;
-	pc = 0;
-	datai = datao = data_p;
-	if (datai) {
-		while ((c = *datai) != 0) {
-			if (c == 13 || c == 10) {
-				*datao = c;
-				datao++;
-				ws = qfalse;
-				pc = c;
-				datai++;
-				size++;
-				// skip double slash comments
-			}
-			else if (c == '/' && datai[1] == '/') {
-				while (*datai && *datai != '\n') {
-					datai++;
-				}
-				ws = qfalse;
-				// skip /* */ comments
-			}
-			else if (c == '/' && datai[1] == '*') {
-				datai += 2;	// Arnout: skip over '/*'
-				while (*datai && (*datai != '*' || datai[1] != '/'))
-				{
-					datai++;
-				}
-				if (*datai)
-				{
-					datai += 2;
-				}
-				ws = qfalse;
-			}
-			else {
-				if (ws) {
-					*datao = ' ';
-					datao++;
-				}
-				*datao = c;
-				datao++;
-				datai++;
-				ws = qfalse;
-				pc = c;
-				size++;
-			}
-		}
-	}
-	*datao = 0;
-	return size;
 }
 
 char* COM_ParseExt(char** data_p, qboolean allowLineBreaks)
@@ -622,28 +393,6 @@ void COM_MatchToken(char** buf_p, char* match) {
 
 /*
 =================
-SkipBracedSection_Depth
-
-=================
-*/
-void SkipBracedSection_Depth(char** program, int depth) {
-	char* token;
-
-	do {
-		token = COM_ParseExt(program, qtrue);
-		if (token[1] == 0) {
-			if (token[0] == '{') {
-				depth++;
-			}
-			else if (token[0] == '}') {
-				depth--;
-			}
-		}
-	} while (depth && *program);
-}
-
-/*
-=================
 SkipBracedSection
 
 The next token should be an open brace.
@@ -698,30 +447,6 @@ void Parse1DMatrix(char** buf_p, int x, float* m) {
 	for (i = 0; i < x; i++) {
 		token = COM_Parse(buf_p);
 		m[i] = atof(token);
-	}
-
-	COM_MatchToken(buf_p, ")");
-}
-
-void Parse2DMatrix(char** buf_p, int y, int x, float* m) {
-	int		i;
-
-	COM_MatchToken(buf_p, "(");
-
-	for (i = 0; i < y; i++) {
-		Parse1DMatrix(buf_p, x, m + i * x);
-	}
-
-	COM_MatchToken(buf_p, ")");
-}
-
-void Parse3DMatrix(char** buf_p, int z, int y, int x, float* m) {
-	int		i;
-
-	COM_MatchToken(buf_p, "(");
-
-	for (i = 0; i < z; i++) {
-		Parse2DMatrix(buf_p, y, x, m + i * x * y);
 	}
 
 	COM_MatchToken(buf_p, ")");
@@ -786,20 +511,6 @@ int Com_ParseInfos(char* buf, int max, char infos[][MAX_INFO_STRING]) {
 ============================================================================
 */
 
-int Q_isprint(int c)
-{
-	if (c >= 0x20 && c <= 0x7E)
-		return (1);
-	return (0);
-}
-
-int Q_islower(int c)
-{
-	if (c >= 'a' && c <= 'z')
-		return (1);
-	return (0);
-}
-
 int Q_isupper(int c)
 {
 	if (c >= 'A' && c <= 'Z')
@@ -834,26 +545,6 @@ int Q_isforfilename(int c)
 	if ((Q_isalphanumeric(c) || c == '_') && c != ' ')	// space not allowed in filename
 		return(1);
 	return (0);
-}
-
-char* Q_strrchr(const char* string, int c)
-{
-	char cc = c;
-	char* s;
-	char* sp = (char*)0;
-
-	s = (char*)string;
-
-	while (*s)
-	{
-		if (*s == cc)
-			sp = s;
-		s++;
-	}
-	if (cc == 0)
-		sp = s;
-
-	return sp;
 }
 
 /*
@@ -958,28 +649,6 @@ void Q_strcat(char* dest, int size, const char* src) {
 		Com_Error(ERR_FATAL, "Q_strcat: already overflowed");
 	}
 	Q_strncpyz(dest + l1, src, size - l1);
-}
-
-int Q_PrintStrlen(const char* string) {
-	int			len;
-	const char* p;
-
-	if (!string) {
-		return 0;
-	}
-
-	len = 0;
-	p = string;
-	while (*p) {
-		if (Q_IsColorString(p)) {
-			p += 2;
-			continue;
-		}
-		p++;
-		len++;
-	}
-
-	return len;
 }
 
 char* Q_CleanStr(char* string) {
@@ -1188,46 +857,6 @@ char* Info_ValueForKey(const char* s, const char* key) {
 
 /*
 ===================
-Info_NextPair
-
-Used to itterate through all the key/value pairs in an info string
-===================
-*/
-void Info_NextPair(const char** head, char* key, char* value) {
-	char* o;
-	const char* s;
-
-	s = *head;
-
-	if (*s == '\\') {
-		s++;
-	}
-	key[0] = 0;
-	value[0] = 0;
-
-	o = key;
-	while (*s != '\\') {
-		if (!*s) {
-			*o = 0;
-			*head = s;
-			return;
-		}
-		*o++ = *s++;
-	}
-	*o = 0;
-	s++;
-
-	o = value;
-	while (*s != '\\' && *s) {
-		*o++ = *s++;
-	}
-	*o = 0;
-
-	*head = s;
-}
-
-/*
-===================
 Info_RemoveKey
 ===================
 */
@@ -1274,60 +903,6 @@ void Info_RemoveKey(char* s, const char* key) {
 			// rain - arguments to strcpy must not overlap
 			//strcpy (start, s);	// remove this part
 			memmove(start, s, strlen(s) + 1); // remove this part
-			return;
-		}
-
-		if (!*s)
-			return;
-	}
-}
-
-/*
-===================
-Info_RemoveKey_Big
-===================
-*/
-void Info_RemoveKey_Big(char* s, const char* key) {
-	char* start;
-	char	pkey[BIG_INFO_KEY];
-	char	value[BIG_INFO_VALUE];
-	char* o;
-
-	if (strlen(s) >= BIG_INFO_STRING) {
-		Com_Error(ERR_DROP, "Info_RemoveKey_Big: oversize infostring [%s] [%s]", s, key);
-	}
-
-	if (strchr(key, '\\')) {
-		return;
-	}
-
-	while (1)
-	{
-		start = s;
-		if (*s == '\\')
-			s++;
-		o = pkey;
-		while (*s != '\\')
-		{
-			if (!*s)
-				return;
-			*o++ = *s++;
-		}
-		*o = 0;
-		s++;
-
-		o = value;
-		while (*s != '\\' && *s)
-		{
-			if (!*s)
-				return;
-			*o++ = *s++;
-		}
-		*o = 0;
-
-		if (!Q_stricmp(key, pkey))
-		{
-			strcpy(start, s);	// remove this part
 			return;
 		}
 
@@ -1395,53 +970,6 @@ void Info_SetValueForKey(char* s, const char* key, const char* value) {
 	if (strlen(newi) + strlen(s) > MAX_INFO_STRING)
 	{
 		Com_Printf("Info string length exceeded\n");
-		return;
-	}
-
-	strcat(s, newi);
-}
-
-/*
-==================
-Info_SetValueForKey_Big
-
-Changes or adds a key/value pair
-==================
-*/
-void Info_SetValueForKey_Big(char* s, const char* key, const char* value) {
-	char	newi[BIG_INFO_STRING];
-
-	if (strlen(s) >= BIG_INFO_STRING) {
-		Com_Error(ERR_DROP, "Info_SetValueForKey: oversize infostring [%s] [%s] [%s]", s, key, value);
-	}
-
-	if (strchr(key, '\\') || strchr(value, '\\'))
-	{
-		Com_Printf("Can't use keys or values with a \\\n");
-		return;
-	}
-
-	if (strchr(key, ';') || strchr(value, ';'))
-	{
-		Com_Printf("Can't use keys or values with a semicolon\n");
-		return;
-	}
-
-	if (strchr(key, '\"') || strchr(value, '\"'))
-	{
-		Com_Printf("Can't use keys or values with a \"\n");
-		return;
-	}
-
-	Info_RemoveKey_Big(s, key);
-	if (!value || !strlen(value))
-		return;
-
-	Com_sprintf(newi, sizeof(newi), "\\%s\\%s", key, value);
-
-	if (strlen(newi) + strlen(s) > BIG_INFO_STRING)
-	{
-		Com_Printf("BIG Info string length exceeded\n");
 		return;
 	}
 

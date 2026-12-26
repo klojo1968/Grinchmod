@@ -59,9 +59,6 @@ extern vmCvar_t	ui_server14;
 extern vmCvar_t	ui_server15;
 extern vmCvar_t	ui_server16;
 
-extern vmCvar_t	ui_smallFont;
-extern vmCvar_t	ui_bigFont;
-extern vmCvar_t	ui_cdkey;
 extern vmCvar_t	ui_cdkeychecked;
 extern vmCvar_t	ui_selectedPlayer;
 extern vmCvar_t	ui_selectedPlayerName;
@@ -287,75 +284,20 @@ typedef struct
 	float* color;
 } menutext_s;
 
-extern void			Menu_Cache(void);
-extern void			Menu_Focus(menucommon_s* m);
-extern void			Menu_AddItem(menuframework_s* menu, void* item);
-extern void			Menu_AdjustCursor(menuframework_s* menu, int dir);
-extern void			Menu_Draw(menuframework_s* menu);
 // JOSEPH 11-9-99
-extern void			Menu_Draw_Inactive(menuframework_s* menu);
 // END JOSEPH
-extern void* Menu_ItemAtCursor(menuframework_s* m);
-extern sfxHandle_t	Menu_ActivateItem(menuframework_s* s, menucommon_s* item);
-extern void			Menu_SetCursor(menuframework_s* s, int cursor);
-extern void			Menu_SetCursorToItem(menuframework_s* m, void* ptr);
-extern sfxHandle_t	Menu_DefaultKey(menuframework_s* s, int key);
-extern void			Bitmap_Init(menubitmap_s* b);
-extern void			Bitmap_Draw(menubitmap_s* b);
-extern void			ScrollList_Draw(menulist_s* l);
 // JOSEPH 11-23-99
-extern void			ScrollList_Draw2(menulist_s* l);
 // END JOSEPH
-extern sfxHandle_t	ScrollList_Key(menulist_s* l, int key);
-extern sfxHandle_t	menu_in_sound;
-extern sfxHandle_t	menu_move_sound;
-extern sfxHandle_t	menu_out_sound;
-extern sfxHandle_t	menu_buzz_sound;
-extern sfxHandle_t	menu_null_sound;
-extern vec4_t		menu_text_color;
-extern vec4_t		menu_grayed_color;
-extern vec4_t		menu_dark_color;
-extern vec4_t		menu_highlight_color;
-extern vec4_t		menu_red_color;
-extern vec4_t		menu_black_color;
-extern vec4_t		menu_dim_color;
-extern vec4_t		color_black;
 // JOSEPH 11-29-99
-extern vec4_t		color_halfblack;
 // END JOSEPH
-extern vec4_t		color_white;
-extern vec4_t		color_yellow;
-extern vec4_t		color_blue;
-extern vec4_t		color_orange;
-extern vec4_t		color_red;
-extern vec4_t		color_dim;
-extern vec4_t		name_color;
-extern vec4_t		list_color;
-extern vec4_t		listbar_color;
 // JOSEPH 11-23-99
-extern vec4_t		listbar_color2;
 // END JOSEPH
-extern vec4_t		text_color_disabled;
-extern vec4_t		text_color_normal;
-extern vec4_t		text_color_highlight;
-
-extern char* ui_medalNames[];
-extern char* ui_medalPicNames[];
-extern char* ui_medalSounds[];
 
 //
 // ui_mfield.c
 //
-extern void			MField_Clear(mfield_t* edit);
-extern void			MField_KeyDownEvent(mfield_t* edit, int key);
-extern void			MField_CharEvent(mfield_t* edit, int ch);
-extern void			MField_Draw(mfield_t* edit, int x, int y, int style, vec4_t color);
 // JOSEPH 11-23-99
-extern void			MenuField_Draw2(menufield_s* f, int specialtype);
 // END JOSEPH
-extern void			MenuField_Init(menufield_s* m);
-extern void			MenuField_Draw(menufield_s* f);
-extern sfxHandle_t	MenuField_Key(menufield_s* m, int* key);
 
 //
 // ui_main.c
@@ -365,7 +307,6 @@ void			UI_Load();
 void			UI_LoadMenus(const char* menuFile, qboolean reset);
 void			_UI_SetActiveMenu(uiMenuCommand_t menu);
 uiMenuCommand_t	_UI_GetActiveMenu(void);
-int				UI_AdjustTimeByGame(int time);
 void			UI_ShowPostGame(qboolean newHigh);
 void			UI_ClearScores();
 void			UI_LoadArenas(void);
@@ -383,39 +324,28 @@ void UI_ListCampaigns_f(void);
 //
 // ui_menu.c
 //
-extern void MainMenu_Cache(void);
-extern void UI_MainMenu(void);
 extern void UI_RegisterCvars(void);
 extern void UI_UpdateCvars(void);
 
 //
 // ui_credits.c
 //
-extern void UI_CreditMenu(void);
 
 //
 // ui_ingame.c
 //
-extern void InGame_Cache(void);
-extern void UI_InGameMenu(void);
 
 //
 // ui_confirm.c
 //
-extern void ConfirmMenu_Cache(void);
-extern void UI_ConfirmMenu(const char* question, void (*draw)(void), void (*action)(qboolean result));
 
 //
 // ui_setup.c
 //
-extern void UI_SetupMenu_Cache(void);
-extern void UI_SetupMenu(void);
 
 //
 // ui_team.c
 //
-extern void UI_TeamMainMenu(void);
-extern void TeamMain_Cache(void);
 
 //
 // ui_connect.c
@@ -425,28 +355,18 @@ extern void UI_DrawConnectScreen(qboolean overlay);
 //
 // ui_controls2.c
 //
-extern void UI_ControlsMenu(void);
-extern void Controls_Cache(void);
 
 //
 // ui_demo2.c
 //
-extern void UI_DemosMenu(void);
-extern void Demos_Cache(void);
 
 //
 // ui_cinematics.c
 //
-extern void UI_CinematicsMenu(void);
-extern void UI_CinematicsMenu_f(void);
-extern void UI_CinematicsMenu_Cache(void);
 
 //
 // ui_cdkey.c
 //
-extern void UI_CDKeyMenu(void);
-extern void UI_CDKeyMenu_Cache(void);
-extern void UI_CDKeyMenu_f(void);
 
 //
 // ui_loadpanel.c
@@ -456,56 +376,35 @@ extern void UI_DrawLoadPanel(qboolean forcerefresh, qboolean ownerdraw, qboolean
 //
 // ui_playermodel.c
 //
-extern void UI_PlayerModelMenu(void);
-extern void PlayerModel_Cache(void);
 
 //
 // ui_playersettings.c
 //
-extern void UI_PlayerSettingsMenu(void);
-extern void PlayerSettings_Cache(void);
 
 //
 // ui_preferences.c
 //
-extern void UI_PreferencesMenu(void);
-extern void Preferences_Cache(void);
 
 //
 // ui_specifyserver.c
 //
-extern void UI_SpecifyServerMenu(void);
-extern void SpecifyServer_Cache(void);
 
 //
 // ui_servers2.c
 //
 #define MAX_FAVORITESERVERS 16
 
-extern void UI_ArenaServersMenu(void);
-extern void ArenaServers_Cache(void);
-
 //
 // ui_startserver.c
 //
-extern void UI_StartServerMenu(qboolean multiplayer);
-extern void StartServer_Cache(void);
-extern void ServerOptions_Cache(void);
-extern void UI_BotSelectMenu(char* bot);
-extern void UI_BotSelectMenu_Cache(void);
 
 //
 // ui_serverinfo.c
 //
-extern void UI_ServerInfoMenu(void);
-extern void ServerInfo_Cache(void);
 
 //
 // ui_video.c
 //
-extern void UI_GraphicsOptionsMenu(void);
-extern void GraphicsOptions_Cache(void);
-extern void DriverInfo_Cache(void);
 
 //
 // ui_players.c
@@ -912,68 +811,31 @@ typedef struct {
 
 extern uiInfo_t uiInfo;
 
-extern void			UI_Init(void);
-extern void			UI_Shutdown(void);
-extern void			UI_KeyEvent(int key);
-extern void			UI_MouseEvent(int dx, int dy);
-extern void			UI_Refresh(int realtime);
 extern qboolean		UI_ConsoleCommand(int realTime);
-extern float		UI_ClampCvar(float min, float max, float value);
-extern void			UI_DrawNamedPic(float x, float y, float width, float height, const char* picname);
 extern void			UI_DrawHandlePic(float x, float y, float w, float h, qhandle_t hShader);
 extern void			UI_FillRect(float x, float y, float width, float height, const float* color);
-extern void			UI_DrawRect(float x, float y, float width, float height, const float* color);
-extern void			UI_DrawTopBottom(float x, float y, float w, float h);
-extern void			UI_DrawSides(float x, float y, float w, float h);
-extern void			UI_UpdateScreen(void);
 extern void			UI_SetColor(const float* rgba);
-extern void			UI_LerpColor(vec4_t a, vec4_t b, vec4_t c, float t);
-extern void			UI_DrawBannerString(int x, int y, const char* str, int style, vec4_t color);
-extern float		UI_ProportionalSizeScale(int style);
-extern void			UI_DrawProportionalString(int x, int y, const char* str, int style, vec4_t color);
-extern int			UI_ProportionalStringWidth(const char* str);
-extern void			UI_DrawString(int x, int y, const char* str, int style, vec4_t color);
-extern void			UI_DrawChar(int x, int y, int ch, int style, vec4_t color);
-extern qboolean 	UI_CursorInRect(int x, int y, int width, int height);
 extern void			UI_AdjustFrom640(float* x, float* y, float* w, float* h);
-extern void			UI_DrawTextBox(int x, int y, int width, int lines);
-extern qboolean		UI_IsFullscreen(void);
-extern void			UI_SetActiveMenu(uiMenuCommand_t menu);
-extern void			UI_PushMenu(menuframework_s* menu);
-extern void			UI_PopMenu(void);
-extern void			UI_ForceMenuOff(void);
 extern char* UI_Argv(int arg);
 extern char* UI_Cvar_VariableString(const char* var_name);
-extern void			UI_Refresh(int time);
-extern void			UI_KeyEvent(int key);
 void				UI_LoadBestScores(const char* map, int game);			// NERVE - SMF
-extern qboolean		m_entersound;
 extern uiStatic_t	uis;
 
 //
 // ui_spLevel.c
 //
-void UI_SPLevelMenu_Cache(void);
-void UI_SPLevelMenu(void);
-void UI_SPLevelMenu_f(void);
-void UI_SPLevelMenu_ReInit(void);
 
 //
 // ui_spArena.c
 //
-void UI_SPArena_Start(const char* arenaInfo);
 
 //
 // ui_spPostgame.c
 //
-void UI_SPPostgameMenu_Cache(void);
-void UI_SPPostgameMenu_f(void);
 
 //
 // ui_spSkill.c
 //
-void UI_SPSkillMenu(const char* arenaInfo);
-void UI_SPSkillMenu_Cache(void);
 
 //
 // ui_syscalls.c
@@ -988,9 +850,6 @@ float			trap_Cvar_VariableValue(const char* var_name);
 void			trap_Cvar_VariableStringBuffer(const char* var_name, char* buffer, int bufsize);
 void			trap_Cvar_LatchedVariableStringBuffer(const char* var_name, char* buffer, int bufsize);
 void			trap_Cvar_SetValue(const char* var_name, float value);
-void			trap_Cvar_Reset(const char* name);
-void			trap_Cvar_Create(const char* var_name, const char* var_value, int flags);
-void			trap_Cvar_InfoStringBuffer(int bit, char* buffer, int bufsize);
 int				trap_Argc(void);
 void			trap_Argv(int n, char* buffer, int bufferLength);
 void			trap_Cmd_ExecuteText(int exec_when, const char* text);	// don't use EXEC_NOW!
@@ -1029,19 +888,10 @@ void			trap_Key_SetOverstrikeMode(qboolean state);
 void			trap_Key_ClearStates(void);
 int				trap_Key_GetCatcher(void);
 void			trap_Key_SetCatcher(int catcher);
-void			trap_GetClipboardData(char* buf, int bufsize);
 void			trap_GetClientState(uiClientState_t* state);
 void			trap_GetGlconfig(glconfig_t* glconfig);
 int				trap_GetConfigString(int index, char* buff, int buffsize);
 int				trap_LAN_GetServerCount(int source);			// NERVE - SMF
-int				trap_LAN_GetLocalServerCount(void);
-void			trap_LAN_GetLocalServerAddressString(int n, char* buf, int buflen);
-int				trap_LAN_GetGlobalServerCount(void);
-void			trap_LAN_GetGlobalServerAddressString(int n, char* buf, int buflen);
-int				trap_LAN_GetPingQueueCount(void);
-void			trap_LAN_ClearPing(int n);
-void			trap_LAN_GetPing(int n, char* buf, int buflen, int* pingtime);
-void			trap_LAN_GetPingInfo(int n, char* buf, int buflen);
 int				trap_MemoryRemaining(void);
 
 // NERVE - SMF - multiplayer traps
@@ -1082,7 +932,6 @@ void			trap_CIN_SetExtents(int handle, int x, int y, int w, int h);
 int				trap_RealTime(qtime_t* qtime);
 void			trap_R_RemapShader(const char* oldShader, const char* newShader, const char* timeOffset);
 qboolean		trap_VerifyCDKey(const char* key, const char* chksum);
-qboolean		trap_GetLimboString(int index, char* buf);			// NERVE - SMF
 void			trap_CheckAutoUpdate(void);							// DHM - Nerve
 void			trap_GetAutoUpdate(void);								// DHM - Nerve
 
@@ -1093,51 +942,34 @@ char* trap_TranslateString(const char* string);				// NERVE - SMF - localization
 //
 // ui_addbots.c
 //
-void UI_AddBots_Cache(void);
-void UI_AddBotsMenu(void);
 
 //
 // ui_removebots.c
 //
-void UI_RemoveBots_Cache(void);
-void UI_RemoveBotsMenu(void);
 
 //
 // ui_teamorders.c
 //
-extern void UI_TeamOrdersMenu(void);
-extern void UI_TeamOrdersMenu_f(void);
-extern void UI_TeamOrdersMenu_Cache(void);
 
 //
 // ui_loadconfig.c
 //
-void UI_LoadConfig_Cache(void);
-void UI_LoadConfigMenu(void);
 
 //
 // ui_saveconfig.c
 //
-void UI_SaveConfigMenu_Cache(void);
-void UI_SaveConfigMenu(void);
 
 //
 // ui_display.c
 //
-void UI_DisplayOptionsMenu_Cache(void);
-void UI_DisplayOptionsMenu(void);
 
 //
 // ui_sound.c
 //
-void UI_SoundOptionsMenu_Cache(void);
-void UI_SoundOptionsMenu(void);
 
 //
 // ui_network.c
 //
-void UI_NetworkOptionsMenu_Cache(void);
-void UI_NetworkOptionsMenu(void);
 
 //
 // ui_gameinfo.c
@@ -1150,32 +982,6 @@ typedef enum {
 	AWARD_FRAGS,
 	AWARD_PERFECT
 } awardType_t;
-
-const char* UI_GetArenaInfoByNumber(int num);
-const char* UI_GetArenaInfoByMap(const char* map);
-const char* UI_GetSpecialArenaInfo(const char* tag);
-int UI_GetNumArenas(void);
-int UI_GetNumSPArenas(void);
-int UI_GetNumSPTiers(void);
-
-char* UI_GetBotInfoByNumber(int num);
-char* UI_GetBotInfoByName(const char* name);
-int UI_GetNumBots(void);
-
-void UI_GetBestScore(int level, int* score, int* skill);
-void UI_SetBestScore(int level, int score);
-int UI_TierCompleted(int levelWon);
-qboolean UI_ShowTierVideo(int tier);
-qboolean UI_CanShowTierVideo(int tier);
-int  UI_GetCurrentGame(void);
-void UI_NewGame(void);
-void UI_LogAwardData(int award, int data);
-int UI_GetAwardLevel(int award);
-
-void UI_SPUnlock_f(void);
-void UI_SPUnlockMedals_f(void);
-
-void UI_InitGameinfo(void);
 
 const char* UI_DescriptionForCampaign(void);
 const char* UI_NameForCampaign(void);

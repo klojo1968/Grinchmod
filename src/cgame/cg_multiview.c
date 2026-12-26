@@ -214,21 +214,6 @@ void CG_mvProcessClientList(void)
 }
 
 // Give handle to the current selected MV window
-cg_window_t* CG_mvCurrent(void)
-{
-	int i;
-	cg_window_t* w;
-	cg_windowHandler_t* wh = &cg.winHandler;
-
-	for (i = 0; i < wh->numActiveWindows; i++) {
-		w = &wh->window[wh->activeWindows[i]];
-		if ((w->effects & WFX_MULTIVIEW) && (w->mvInfo & MV_SELECTED)) {
-			return(w);
-		}
-	}
-
-	return(NULL);
-}
 
 // Give handle to any MV window that isnt the mainview
 cg_window_t* CG_mvFindNonMainview(void)
@@ -534,11 +519,6 @@ void CG_mvDraw(cg_window_t* sw)
 
 	cg.refdef_current = &cg.refdef;
 
-#if 0
-	cg.refdef_current = &refdef;
-	CG_DrawStringExt(1, 1, ci->name, colorWhite, qtrue, qtrue, 8, 8, 0);
-	cg.refdef_current = &cg.refdef;
-#endif
 
 	CG_mvWindowOverlay(pID, b_x, b_y, b_w, b_h, s, sw->state, (sw == cg.mvCurrentActive));
 	if (sw == cg.mvCurrentActive) {
@@ -775,25 +755,6 @@ void CG_mvOverlayDisplay(void)
 // Wolf-specific utilities
 //
 //////////////////////////////////////
-void CG_mvZoomSniper(float x, float y, float w, float h)
-{
-	float ws = w / 640;
-	float hs = h / 480;
-
-	// sides
-	CG_FillRect(x, y, 80.0f * ws, 480.0f * hs, colorBlack);
-	CG_FillRect(x + 560.0f * ws, y, 80.0f * ws, 480.0f * hs, colorBlack);
-
-	// center
-	if (cgs.media.reticleShaderSimple)
-		CG_DrawPic(x + 80.0f * ws, y, 480.0f * ws, 480.0f * hs, cgs.media.reticleShaderSimple);
-
-	// hairs
-	CG_FillRect(x + 84.0f * ws, y + 239.0f * hs, 177.0f * ws, 2.0f, colorBlack);	// left
-	CG_FillRect(x + 320.0f * ws, y + 242.0f * hs, 1.0f, 58.0f * hs, colorBlack);	// center top
-	CG_FillRect(x + 319.0f * ws, y + 300.0f * hs, 2.0f, 178.0f * hs, colorBlack);	// center bot
-	CG_FillRect(x + 380.0f * ws, y + 239.0f * hs, 177.0f * ws, 2.0f, colorBlack);	// right
-}
 
 void CG_mvZoomBinoc(float x, float y, float w, float h)
 {

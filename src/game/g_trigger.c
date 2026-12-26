@@ -168,9 +168,6 @@ trigger_push
 ==============================================================================
 */
 
-void trigger_push_touch(gentity_t* self, gentity_t* other, trace_t* trace) {
-}
-
 /*
 =================
 AimAtTarget
@@ -210,9 +207,6 @@ void AimAtTarget(gentity_t* self) {
 	VectorScale(self->s.origin2, forward, self->s.origin2);
 
 	self->s.origin2[2] = time * gravity;
-}
-
-void trigger_push_use(gentity_t* self, gentity_t* other, gentity_t* activator) {
 }
 
 /*QUAKED trigger_push (.5 .5 .5) ? TOGGLE REMOVEAFTERTOUCH PUSHPLAYERONLY

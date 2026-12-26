@@ -116,16 +116,6 @@ typedef struct {
 	int			items;
 } playerType_t;
 
-static playerType_t playerTypes[] = {
-	{ "player_window_soldier",		PT_KNIFE | PT_PISTOL | PT_RIFLE | PT_GRENADES },
-	{ "player_window_medic",		PT_KNIFE | PT_PISTOL | PT_MEDKIT },
-	{ "player_window_engineer",		PT_KNIFE | PT_PISTOL | PT_LIGHTONLY | PT_GRENADES },
-	{ "player_window_lieutenant",	PT_KNIFE | PT_PISTOL | PT_RIFLE | PT_EXPLOSIVES },
-	{ "player_window_covertops",	PT_KNIFE | PT_PISTOL | PT_GRENADES }
-};
-
-int numPlayerTypes = sizeof(playerTypes) / sizeof(playerTypes[0]);
-
 /*typedef struct {
 	int			weapindex;
 
@@ -194,21 +184,6 @@ typedef struct {
 #define UI_ITEM1_PIC	"window_item1_pic"
 #define UI_ITEM2_PIC	"window_item2_pic"
 
-#if 0 // rain - not used
-static uiitemType_t itemTypes[] = {
-	{ UI_KNIFE_PIC,		PT_KNIFE,		"ui/assets/weapon_knife.tga" },
-	{ UI_PISTOL_PIC,	PT_PISTOL,		"ui/assets/weapon_colt1911.tga" },
-
-	{ UI_WEAPON_PIC,	PT_RIFLE,		"ui/assets/weapon_mauser.tga" },
-
-	{ UI_ITEM1_PIC,		PT_MEDKIT,		"ui/assets/item_medkit.tga" },
-
-	{ UI_ITEM1_PIC,		PT_GRENADES,	"ui/assets/weapon_grenade.tga" },
-	{ UI_ITEM2_PIC,		PT_EXPLOSIVES,	"ui/assets/weapon_dynamite.tga" },
-
-	{ NULL, 0, NULL }
-};
-#endif
 
 extern displayContextDef_t* DC;
 
@@ -221,8 +196,6 @@ This must be the very first function compiled into the .qvm file
 ================
 */
 vmCvar_t  ui_new;
-vmCvar_t  ui_debug;
-vmCvar_t  ui_initialized;
 vmCvar_t  ui_teamArenaFirstRun;
 
 extern itemDef_t* g_bindItem;
@@ -661,151 +634,8 @@ void Text_Paint(float x, float y, float scale, vec4_t color, const char* text, f
 // returns the next char to be printed after wrap, or the ending \0 of the string
 // NOTE: this is clearly non-optimal implementation, see Item_Text_AutoWrap_Paint for one
 // if color_save != NULL, use to keep track of the current color between wraps
-char* Text_AutoWrap_Paint_Chunk(float x, float y, int width, float scale, vec4_t color, char* text, float adjust, int limit, int style, qboolean dummy, vec4_t color_save)
-{
-	int len, count;
-	vec4_t newColor;
-	glyphInfo_t* glyph;
-	float useScale;
-	fontInfo_t* font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
-	int index;
-	char* wrap_point = NULL;
-
-	float wrap_x = x + width;
-
-	useScale = scale * UI_GlyphScale( font );
-
-	if (text) {
-		char* s = text;
-		trap_R_SetColor(color);
-		memcpy(&newColor[0], &color[0], sizeof(vec4_t));
-		len = strlen(text);
-		if (limit > 0 && len > limit) {
-			len = limit;
-		}
-		count = 0;
-		while (s && *s && count < len) {
-			index = (unsigned char)*s;
-			if (*s == ' ' || *s == '\t' || *s == '\n')
-				wrap_point = s;
-
-			// NERVE - SMF - don't draw tabs and newlines
-			if (index < 20) {
-				s++;
-				count++;
-				continue;
-			}
-
-			glyph = &font->glyphs[index];			// NERVE - SMF - this needs to be an unsigned cast for localization
-			if (Q_IsColorString(s)) {
-				if (*(s + 1) == COLOR_NULL) {
-					memcpy(&newColor[0], &color[0], sizeof(vec4_t));
-				}
-				else {
-					memcpy(newColor, g_color_table[ColorIndex(*(s + 1))], sizeof(newColor));
-					newColor[3] = color[3];
-				}
-				if (!dummy)
-					trap_R_SetColor(newColor);
-				if (color_save)
-					memcpy(&color_save[0], &newColor[0], sizeof(vec4_t));
-				s += 2;
-				continue;
-			}
-			else {
-				float yadj = useScale * glyph->top;
-
-				if (x + (glyph->xSkip * useScale) + adjust > wrap_x)
-				{
-					if (wrap_point)
-						return wrap_point + 1; // the next char to be printed after line wrap
-					// we haven't found the wrap point .. cut
-					return s;
-				}
-
-				if (!dummy)
-				{
-					if (style == ITEM_TEXTSTYLE_SHADOWED || style == ITEM_TEXTSTYLE_SHADOWEDMORE) {
-						int ofs = style == ITEM_TEXTSTYLE_SHADOWED ? 1 : 2;
-						colorBlack[3] = newColor[3];
-						trap_R_SetColor(colorBlack);
-						Text_PaintChar(x + ofs, y - yadj + ofs,
-							glyph->imageWidth,
-							glyph->imageHeight,
-							useScale,
-							glyph->s,
-							glyph->t,
-							glyph->s2,
-							glyph->t2,
-							glyph->glyph);
-						trap_R_SetColor(newColor);
-						colorBlack[3] = 1.0;
-					}
-					Text_PaintChar(x, y - yadj,
-						glyph->imageWidth,
-						glyph->imageHeight,
-						useScale,
-						glyph->s,
-						glyph->t,
-						glyph->s2,
-						glyph->t2,
-						glyph->glyph);
-				}
-
-				x += (glyph->xSkip * useScale) + adjust;
-				s++;
-				count++;
-			}
-		}
-		if (!dummy)
-			trap_R_SetColor(NULL);
-	}
-	return text + strlen(text);
-}
 
 // count the lines that we will need to have to print with the given wrap parameters
-int Count_Text_AutoWrap_Paint(float x, float y, int width, float scale, vec4_t color, const char* text, float adjust, int style)
-{
-	const char* ret, * end;
-	int i = 0;
-
-	ret = text;
-	end = text + strlen(text);
-
-	do
-	{
-		ret = Text_AutoWrap_Paint_Chunk(x, y, width, scale, color, (char*)ret, adjust, 0, style, qtrue, NULL);
-		i++;
-	} while (ret < end);
-
-	return i;
-}
-
-void Text_AutoWrap_Paint(float x, float y, int width, int height, float scale, vec4_t color, const char* l_text, float adjust, int style)
-{
-	char text[1024];
-	char* ret, * end, * next;
-	char s;
-	vec4_t aux_color, next_color;
-
-	Q_strncpyz(text, l_text, sizeof(text) - 1);
-	ret = text;
-	end = text + strlen(text);
-	memcpy(&aux_color[0], &color[0], sizeof(vec4_t));
-
-	do
-	{
-		// one run to get the word wrap
-		next = Text_AutoWrap_Paint_Chunk(x, y, width, scale, aux_color, ret, adjust, 0, style, qtrue, next_color);
-		// now print - hack around a bit to avoid the word wrapped chars
-		s = *next; *next = '\0';
-		Text_Paint(x, y, scale, aux_color, ret, adjust, 0, style);
-		*next = s;
-		ret = next;
-		memcpy(&aux_color[0], &next_color[0], sizeof(vec4_t));
-		y += height;
-	} while (ret < end);
-}
 
 void Text_PaintWithCursor(float x, float y, float scale, vec4_t color, const char* text, int cursorPos, char cursor, int limit, int style) {
 	int len, count;
@@ -971,13 +801,6 @@ void UI_ShowPostGame(qboolean newHigh) {
 _UI_Refresh
 =================
 */
-
-void UI_DrawCenteredPic(qhandle_t image, int w, int h) {
-	int x, y;
-	x = (SCREEN_WIDTH - w) / 2;
-	y = (SCREEN_HEIGHT - h) / 2;
-	UI_DrawHandlePic(x, y, w, h, image);
-}
 
 int frameCount = 0;
 int startTime;
@@ -4277,28 +4100,6 @@ UI_StartSkirmish
 static void UI_StartSkirmish(qboolean next) {
 }
 
-void WM_setItemPic(char* name, const char* shader) {
-	menuDef_t* menu = Menu_GetFocused();
-	itemDef_t* item;
-
-	item = Menu_FindItemByName(menu, name);
-	if (item)
-		item->window.background = DC->registerShaderNoMip(shader);
-}
-
-void WM_setVisibility(char* name, qboolean show) {
-	menuDef_t* menu = Menu_GetFocused();
-	itemDef_t* item;
-
-	item = Menu_FindItemByName(menu, name);
-	if (item) {
-		if (show)
-			item->window.flags |= WINDOW_VISIBLE;
-		else
-			item->window.flags &= ~(WINDOW_VISIBLE | WINDOW_MOUSEOVER);
-	}
-}
-
 qboolean UI_CheckExecKey(int key) {
 	menuDef_t* menu = Menu_GetFocused();
 
@@ -4323,25 +4124,6 @@ qboolean UI_CheckExecKey(int key) {
 	return qfalse;
 }
 
-void WM_ActivateLimboChat() {
-	menuDef_t* menu;
-	itemDef_t* itemdef;
-
-	menu = Menu_GetFocused();
-	menu = Menus_ActivateByName("wm_limboChat", qtrue);
-
-	if (!menu || g_editItem)
-		return;
-
-	itemdef = Menu_FindItemByName(menu, "window_limbo_chat");
-
-	if (itemdef) {
-		itemdef->cursorPos = 0;
-		g_editingField = qtrue;
-		g_editItem = itemdef;
-		DC->setOverstrikeMode(qtrue);
-	}
-}
 // -NERVE - SMF
 
 /*
@@ -5725,23 +5507,6 @@ static int UI_MapCountByGameType(qboolean singlePlayer) {
 UI_MapCountByCampaign
 ==================
 */
-#if 0 // rain - unused
-static int UI_MapCountByCampaign(qboolean singlePlayer) {
-	int campaign;
-	int i, count = 0;
-
-	campaign = singlePlayer ? ui_currentCampaign.integer : ui_currentNetCampaign.integer;
-
-	for (i = 0; i < uiInfo.campaignList[campaign].mapCount; i++) {
-		if (singlePlayer && (uiInfo.campaignList[i].typeBits & (1 << GT_SINGLE_PLAYER)))
-			count++;
-		else if (!singlePlayer && !(uiInfo.campaignList[i].typeBits & (1 << GT_SINGLE_PLAYER)))
-			count++;
-	}
-
-	return(count);
-}
-#endif
 
 /*
 ==================
@@ -7434,73 +7199,6 @@ static qboolean GameType_Parse(char** p, qboolean join) {
 	return qfalse;
 }
 
-#if 0
-static qboolean MapList_Parse(char** p) {
-	char* token;
-
-	token = COM_ParseExt(p, qtrue);
-
-	if (token[0] != '{') {
-		return qfalse;
-	}
-
-	uiInfo.mapCount = 0;
-
-	while (1) {
-		token = COM_ParseExt(p, qtrue);
-
-		if (Q_stricmp(token, "}") == 0) {
-			return qtrue;
-		}
-
-		if (!token[0]) {
-			return qfalse;
-		}
-
-		if (token[0] == '{') {
-			if (!String_Parse(p, &uiInfo.mapList[uiInfo.mapCount].mapName) || !String_Parse(p, &uiInfo.mapList[uiInfo.mapCount].mapLoadName)
-				|| !Int_Parse(p, &uiInfo.mapList[uiInfo.mapCount].teamMembers)) {
-				return qfalse;
-			}
-
-			if (!String_Parse(p, &uiInfo.mapList[uiInfo.mapCount].opponentName)) {
-				return qfalse;
-			}
-
-			uiInfo.mapList[uiInfo.mapCount].typeBits = 0;
-
-			while (1) {
-				token = COM_ParseExt(p, qtrue);
-				if (token[0] >= '0' && token[0] <= '9') {
-					uiInfo.mapList[uiInfo.mapCount].typeBits |= (1 << (token[0] - 0x030));
-					if (!Int_Parse(p, &uiInfo.mapList[uiInfo.mapCount].timeToBeat[token[0] - 0x30])) {
-						return qfalse;
-					}
-				}
-				else {
-					break;
-				}
-			}
-
-			//mapList[mapCount].imageName = String_Alloc(va("levelshots/%s", mapList[mapCount].mapLoadName));
-			//if (uiInfo.mapCount == 0) {
-			  // only load the first cinematic, selection loads the others
-			//  uiInfo.mapList[uiInfo.mapCount].cinematic = trap_CIN_PlayCinematic(va("%s.roq",uiInfo.mapList[uiInfo.mapCount].mapLoadName), qfalse, qfalse, qtrue, 0, 0, 0, 0);
-			//}
-			uiInfo.mapList[uiInfo.mapCount].cinematic = -1;
-			uiInfo.mapList[uiInfo.mapCount].levelShot = trap_R_RegisterShaderNoMip(va("levelshots/%s_small", uiInfo.mapList[uiInfo.mapCount].mapLoadName));
-
-			if (uiInfo.mapCount < MAX_MAPS) {
-				uiInfo.mapCount++;
-			}
-			else {
-				Com_Printf("Too many maps, last one replaced!\n");
-			}
-		}
-	}
-	return qfalse;
-}
-#endif
 
 static void UI_ParseGameInfo(const char* teamFile) {
 	char* token;
@@ -7949,16 +7647,6 @@ void _UI_MouseEvent(int dx, int dy)
 	}
 }
 
-void UI_LoadNonIngame() {
-	const char* menuSet = UI_Cvar_VariableString("ui_menuFiles");
-
-	if (menuSet == NULL || menuSet[0] == '\0') {
-		menuSet = "ui/menus.txt";
-	}
-	UI_LoadMenus(menuSet, qfalse);
-	uiInfo.inGameLoad = qfalse;
-}
-
 //----(SA)	added
 static uiMenuCommand_t menutype = UIMENU_NONE;
 
@@ -8220,105 +7908,6 @@ void UI_PrintTime(char* buf, int bufsize, int time) {
 	}
 }
 
-void Text_PaintCenter(float x, float y, float scale, vec4_t color, const char* text, float adjust) {
-	int len = Text_Width(text, scale, 0);
-	Text_Paint(x - len / 2, y, scale, color, text, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-}
-
-#if 0 // rain - unused
-#define ESTIMATES 80
-static void UI_DisplayDownloadInfo(const char* downloadName, float centerPoint, float yStart, float scale) {
-	static char dlText[] = "Downloading:";
-	static char etaText[] = "Estimated time left:";
-	static char xferText[] = "Transfer rate:";
-	static int	tleEstimates[ESTIMATES] = { 60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,
-											60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,
-											60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,
-											60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60 };
-	static int	tleIndex = 0;
-
-	int downloadSize, downloadCount, downloadTime;
-	char dlSizeBuf[64], totalSizeBuf[64], xferRateBuf[64], dlTimeBuf[64];
-	int xferRate;
-	const char* s;
-
-	vec4_t bg_color = { 0.3f, 0.3f, 0.3f, 0.8f };
-
-	downloadSize = trap_Cvar_VariableValue("cl_downloadSize");
-	downloadCount = trap_Cvar_VariableValue("cl_downloadCount");
-	downloadTime = trap_Cvar_VariableValue("cl_downloadTime");
-
-	// Background
-	UI_FillRect(0, yStart + 185, 640, 83, bg_color);
-
-	UI_SetColor(colorYellow);
-	Text_Paint(92, yStart + 210, scale, colorYellow, dlText, 0, 64, ITEM_TEXTSTYLE_SHADOWEDMORE);
-	Text_Paint(35, yStart + 235, scale, colorYellow, etaText, 0, 64, ITEM_TEXTSTYLE_SHADOWEDMORE);
-	Text_Paint(86, yStart + 260, scale, colorYellow, xferText, 0, 64, ITEM_TEXTSTYLE_SHADOWEDMORE);
-
-	if (downloadSize > 0) {
-		s = va("%s (%d%%)", downloadName, downloadCount * 100 / downloadSize);
-	}
-	else {
-		s = downloadName;
-	}
-
-	Text_Paint(260, yStart + 210, scale, colorYellow, s, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-
-	UI_ReadableSize(dlSizeBuf, sizeof dlSizeBuf, downloadCount);
-	UI_ReadableSize(totalSizeBuf, sizeof totalSizeBuf, downloadSize);
-
-	if (downloadCount < 4096 || !downloadTime) {
-		Text_PaintCenter(centerPoint, yStart + 235, scale, colorYellow, "estimating", 0);
-		Text_PaintCenter(centerPoint, yStart + 340, scale, colorYellow, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
-	}
-	else {
-		if ((uiInfo.uiDC.realTime - downloadTime) / 1000) {
-			xferRate = downloadCount / ((uiInfo.uiDC.realTime - downloadTime) / 1000);
-		}
-		else {
-			xferRate = 0;
-		}
-		UI_ReadableSize(xferRateBuf, sizeof xferRateBuf, xferRate);
-
-		// Extrapolate estimated completion time
-		if (downloadSize && xferRate) {
-			int n = downloadSize / xferRate; // estimated time for entire d/l in secs
-			int timeleft = 0, i;
-
-			// We do it in K (/1024) because we'd overflow around 4MB
-			tleEstimates[tleIndex] = (n - (((downloadCount / 1024) * n) / (downloadSize / 1024)));
-			tleIndex++;
-			if (tleIndex >= ESTIMATES)
-				tleIndex = 0;
-
-			for (i = 0; i < ESTIMATES; i++)
-				timeleft += tleEstimates[i];
-
-			timeleft /= ESTIMATES;
-
-			UI_PrintTime(dlTimeBuf, sizeof dlTimeBuf, timeleft);
-
-			Text_Paint(260, yStart + 235, scale, colorYellow, dlTimeBuf, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-			Text_PaintCenter(centerPoint, yStart + 340, scale, colorYellow, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
-		}
-		else {
-			Text_PaintCenter(centerPoint, yStart + 235, scale, colorYellow, "estimating", 0);
-			if (downloadSize) {
-				Text_PaintCenter(centerPoint, yStart + 340, scale, colorYellow, va("(%s of %s copied)", dlSizeBuf, totalSizeBuf), 0);
-			}
-			else {
-				Text_PaintCenter(centerPoint, yStart + 340, scale, colorYellow, va("(%s copied)", dlSizeBuf), 0);
-			}
-		}
-
-		if (xferRate) {
-			Text_Paint(260, yStart + 260, scale, colorYellow, va("%s/Sec", xferRateBuf), 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
-		}
-	}
-}
-#endif
-
 /*
 ========================
 UI_DrawConnectScreen
@@ -8578,7 +8167,6 @@ vmCvar_t	ui_serverStatusTimeOut;
 
 vmCvar_t	ui_Q3Model;
 vmCvar_t	ui_headModel;
-vmCvar_t	ui_model;
 
 vmCvar_t	ui_limboOptions;
 vmCvar_t	ui_limboPrevOptions;
@@ -9105,11 +8693,6 @@ void UI_Campaign_f(void) {
 
 	// we got a campaign, start it
 	trap_Cvar_Set("g_gametype", va("%i", GT_WOLF_CAMPAIGN));
-#if 0
-	if (trap_Cvar_VariableValue("developer"))
-		trap_Cmd_ExecuteText(EXEC_APPEND, va("devmap %s\n", campaign->mapInfos[0]->mapLoadName));
-	else
-#endif
 		trap_Cmd_ExecuteText(EXEC_APPEND, va("map %s\n", campaign->mapInfos[0]->mapLoadName));
 }
 

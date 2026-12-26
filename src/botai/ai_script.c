@@ -454,7 +454,6 @@ Bot_ScriptParse
 void Bot_ScriptParse(bot_script_data_t* bsd, char** text)
 {
 	char* token;
-	qboolean	inScript;
 	int			eventNum;
 	bot_script_event_t	events[BOT_MAX_SCRIPT_EVENTS];
 	int			numEventItems;
@@ -469,7 +468,6 @@ void Bot_ScriptParse(bot_script_data_t* bsd, char** text)
 	int			bracketLevel;
 	int			strPoolCount;
 
-	inScript = qfalse;		// not inside the given bot's script
 
 	bracketLevel = 0;
 	numEventItems = 0;
@@ -914,32 +912,6 @@ void Bot_ScriptEvent(int entityNum, char* eventStr, char* params)
 			}
 		}
 	}
-}
-
-/*
-================
-Bot_ForceScriptEvent
-
-  Definately run this event now, overriding any paused state
-================
-*/
-void Bot_ForceScriptEvent(int entityNum, char* eventStr, char* params)
-{
-	int oldPauseTime;
-	bot_state_t* bs;
-
-	if (entityNum >= MAX_CLIENTS) return;
-
-	bs = &botstates[entityNum];
-	if (!bs->inuse) return;
-	if (!bs->script.data) return;
-
-	oldPauseTime = bs->script.pauseTime;
-	bs->script.pauseTime = 0;
-
-	Bot_ScriptEvent(entityNum, eventStr, params);
-
-	bs->script.pauseTime = oldPauseTime;
 }
 
 /*

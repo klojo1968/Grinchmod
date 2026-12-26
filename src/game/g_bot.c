@@ -18,9 +18,6 @@
 static int		g_numBots;
 static char		g_botInfos[MAX_BOTS][MAX_INFO_STRING];
 
-int				g_numArenas;
-static char		g_arenaInfos[MAX_ARENAS][MAX_INFO_STRING];
-
 #define BOT_BEGIN_DELAY_BASE		2000
 #define BOT_BEGIN_DELAY_INCREMENT	1500
 
@@ -31,230 +28,23 @@ typedef struct {
 	int		spawnTime;
 } botSpawnQueue_t;
 
-static int				botBeginDelay;
 static botSpawnQueue_t	botSpawnQueue[BOT_SPAWN_QUEUE_DEPTH];
 
 vmCvar_t bot_minplayers;
-vmCvar_t bot_eventeams;
-vmCvar_t bot_defaultskill;
 
 // Mad Doc - TDF
 // for bot debugging purposes only.
 vmCvar_t	bot_debug;					// if set, draw "thought bubbles" for crosshair-selected bot
-vmCvar_t	bot_debug_curAINode;		// the text of the current ainode for the bot begin debugged
-vmCvar_t	bot_debug_alertState;		// alert state of the bot being debugged
-vmCvar_t	bot_debug_pos;				// coords of the bot being debugged
-vmCvar_t	bot_debug_weaponAutonomy;	// weapon autonomy of the bot being debugged
-vmCvar_t	bot_debug_movementAutonomy;	// movement autonomy of the bot being debugged
-vmCvar_t	bot_debug_cover_spot;		// What cover spot are we going to?
-vmCvar_t	bot_debug_anim;				// what animation is the bot playing?
-
-extern gentity_t* podium1;
-extern gentity_t* podium2;
-extern gentity_t* podium3;
 
 // TTimo gcc: defined but not used
-#if 0
-/*
-===============
-G_LoadArenas
-===============
-*/
-static void G_LoadArenas(void) {
-#ifdef QUAKESTUFF
-	int			len;
-	char* filename;
-	vmCvar_t	arenasFile;
-	fileHandle_t	f;
-	int			n;
-	char		buf[MAX_ARENAS_TEXT];
-
-	trap_Cvar_Register(&arenasFile, "g_arenasFile", "", CVAR_INIT | CVAR_ROM);
-	if (*arenasFile.string) {
-		filename = arenasFile.string;
-	}
-	else {
-		filename = "scripts/arenas.txt";
-	}
-
-	len = trap_FS_FOpenFile(filename, &f, FS_READ);
-	if (!f) {
-		trap_Printf(va(S_COLOR_RED "file not found: %s\n", filename));
-		return;
-	}
-	if (len >= MAX_ARENAS_TEXT) {
-		trap_Printf(va(S_COLOR_RED "file too large: %s is %i, max allowed is %i", filename, len, MAX_ARENAS_TEXT));
-		trap_FS_FCloseFile(f);
-		return;
-	}
-
-	trap_FS_Read(buf, len, f);
-	buf[len] = 0;
-	trap_FS_FCloseFile(f);
-
-	g_numArenas = Com_ParseInfos(buf, MAX_ARENAS, g_arenaInfos);
-	trap_Printf(va("%i arenas parsed\n", g_numArenas));
-
-	for (n = 0; n < g_numArenas; n++) {
-		Info_SetValueForKey(g_arenaInfos[n], "num", va("%i", n));
-	}
-#endif
-}
-#endif
 
 /*
 ===============
 G_GetArenaInfoByNumber
 ===============
 */
-const char* G_GetArenaInfoByMap(const char* map) {
-	int			n;
-
-	for (n = 0; n < g_numArenas; n++) {
-		if (Q_stricmp(Info_ValueForKey(g_arenaInfos[n], "map"), map) == 0) {
-			return g_arenaInfos[n];
-		}
-	}
-
-	return NULL;
-}
 
 // TTimo: defined but not used
-#if 0
-/*
-=================
-PlayerIntroSound
-=================
-*/
-static void PlayerIntroSound(const char* modelAndSkin) {
-	char	model[MAX_QPATH];
-	char* skin;
-
-	Q_strncpyz(model, modelAndSkin, sizeof(model));
-	skin = Q_strrchr(model, '/');
-	if (skin) {
-		*skin++ = '\0';
-	}
-	else {
-		skin = model;
-	}
-
-	if (Q_stricmp(skin, "default") == 0) {
-		skin = model;
-	}
-
-	trap_SendConsoleCommand(EXEC_APPEND, va("play sound/player/announce/%s.wav\n", skin));
-}
-#endif
-
-/*
-===============
-G_AddRandomBot
-===============
-*/
-void G_AddRandomBot(int team) {
-	char* teamstr;
-	int skill;
-
-	skill = trap_Cvar_VariableIntegerValue("bot_defaultskill");
-	if (team == TEAM_AXIS) teamstr = "red";
-	else if (team == TEAM_ALLIES) teamstr = "blue";
-	else teamstr = "";
-
-	trap_SendConsoleCommand(EXEC_INSERT, va("addbot %i %s %i\n", skill, teamstr, 0));
-	/*
-		int		i, n, num, skill;
-		char	*value, netname[36], *teamstr;
-		gclient_t	*cl;
-
-		num = 0;
-		for ( n = 0; n < g_numBots ; n++ ) {
-			value = Info_ValueForKey( g_botInfos[n], "name" );
-			//
-			for ( i=0 ; i< g_maxclients.integer ; i++ ) {
-				cl = level.clients + i;
-				if ( cl->pers.connected != CON_CONNECTED ) {
-					continue;
-				}
-				if ( !(g_entities[cl->ps.clientNum].r.svFlags & SVF_BOT) ) {
-					continue;
-				}
-				if ( team >= 0 && cl->sess.sessionTeam != team ) {
-					continue;
-				}
-				if ( !Q_stricmp( value, cl->pers.netname ) ) {
-					break;
-				}
-			}
-			if (i >= g_maxclients.integer) {
-				num++;
-			}
-		}
-		num = random() * num;
-		for ( n = 0; n < g_numBots ; n++ ) {
-			value = Info_ValueForKey( g_botInfos[n], "name" );
-			//
-			for ( i=0 ; i< g_maxclients.integer ; i++ ) {
-				cl = level.clients + i;
-				if ( cl->pers.connected != CON_CONNECTED ) {
-					continue;
-				}
-				if ( !(g_entities[cl->ps.clientNum].r.svFlags & SVF_BOT) ) {
-					continue;
-				}
-				if ( team >= 0 && cl->sess.sessionTeam != team ) {
-					continue;
-				}
-				if ( !Q_stricmp( value, cl->pers.netname ) ) {
-					break;
-				}
-			}
-			if (i >= g_maxclients.integer) {
-				num--;
-				if (num <= 0) {
-					skill = trap_Cvar_VariableIntegerValue( "g_spSkill" );
-					if (team == TEAM_AXIS) teamstr = "red";
-					else if (team == TEAM_ALLIES) teamstr = "blue";
-					else teamstr = "";
-					strncpy(netname, value, sizeof(netname)-1);
-					netname[sizeof(netname)-1] = '\0';
-					Q_CleanStr(netname);
-					trap_SendConsoleCommand( EXEC_INSERT, va("addbot %i %s %i\n", skill, teamstr, 0) );
-					return;
-				}
-			}
-		}
-	*/
-}
-
-/*
-===============
-G_RemoveRandomBot
-===============
-*/
-int G_RemoveRandomBot(int team) {
-	int i;
-	char netname[36];
-	gclient_t* cl;
-
-	for (i = 0; i < g_maxclients.integer; i++) {
-		cl = level.clients + i;
-		if (cl->pers.connected != CON_CONNECTED) {
-			continue;
-		}
-		if (!(g_entities[cl->ps.clientNum].r.svFlags & SVF_BOT)) {
-			continue;
-		}
-		if (team >= 0 && cl->sess.sessionTeam != team) {
-			continue;
-		}
-		strcpy(netname, cl->pers.netname);
-		Q_CleanStr(netname);
-		trap_SendConsoleCommand(EXEC_INSERT, va("kick \"%s\" 0\n", netname));
-		return qtrue;
-	}
-	return qfalse;
-}
 
 /*
 ===============
@@ -431,36 +221,6 @@ void G_CheckBotSpawn(void) {
 
 /*
 ===============
-AddBotToSpawnQueue
-===============
-*/
-static void AddBotToSpawnQueue(int clientNum, int delay) {
-	int		n;
-
-	for (n = 0; n < BOT_SPAWN_QUEUE_DEPTH; n++) {
-		if (!botSpawnQueue[n].spawnTime) {
-			botSpawnQueue[n].spawnTime = level.time + delay;
-			botSpawnQueue[n].clientNum = clientNum;
-			return;
-		}
-	}
-
-	G_Printf(S_COLOR_YELLOW "Unable to delay spawn\n");
-	ClientBegin(clientNum);
-}
-
-/*
-===============
-G_QueueBotBegin
-===============
-*/
-void G_QueueBotBegin(int clientNum) {
-	AddBotToSpawnQueue(clientNum, botBeginDelay);
-	botBeginDelay += BOT_BEGIN_DELAY_INCREMENT;
-}
-
-/*
-===============
 G_BotConnect
 ===============
 */
@@ -564,39 +324,6 @@ G_AddBot
 Find the next free slot number (for allies bot)
 =================================
 */
-#if 0 // rain - unused
-static void G_AssignBotSlot(gentity_t* bot)
-{
-	int i;
-	gentity_t* ent;
-	int slotUsed[MAX_SLOT_NUMBER];
-
-	for (i = 0; i < MAX_SLOT_NUMBER; i++)
-		slotUsed[i] = qfalse;
-
-	for (i = 0; i < MAX_CLIENTS; i++)
-	{
-		ent = g_entities + i;
-		if (ent->client && ent != bot && ent->r.svFlags & SVF_BOT
-			&& ent->client->sess.sessionTeam == TEAM_ALLIES)
-		{
-			if (ent->client->botSlotNumber > 0)
-				slotUsed[ent->client->botSlotNumber - 1] = qtrue;
-			else
-				G_Error("Buddy %s is not assigned to any number", ent->client->pers.netname);
-		}
-	}
-	for (i = 0; i < MAX_SLOT_NUMBER; i++)
-	{
-		if (!slotUsed[i])
-		{
-			bot->client->botSlotNumber = i + 1;	// slot number is non-0
-			return;
-		}
-	}
-	G_Error("Maximum number of allies buddies exceeded");
-}
-#endif
 
 static void G_AddBot(const char* name, int skill, const char* team, const char* spawnPoint, int playerClass, int playerWeapon, int characerIndex, const char* respawn, const char* scriptName, int rank, int skills[], qboolean pow) {
 #define	MAX_BOTNAMES 1024
@@ -768,66 +495,6 @@ static void G_AddBot(const char* name, int skill, const char* team, const char* 
 			}
 		}*/
 	return;
-}
-
-/*
-===============
-Svcmd_AddBot_f
-===============
-*/
-void Svcmd_AddBot_f(void) {
-	int				skill;
-	int				delay;
-	char			name[MAX_TOKEN_CHARS];
-	char			string[MAX_TOKEN_CHARS];
-	char			team[MAX_TOKEN_CHARS];
-
-	// are bots enabled?
-	if (!bot_enable.integer) {
-		return;
-	}
-
-	// name
-	trap_Argv(1, name, sizeof(name));	/// read it just so we can check if it's a name (old method)
-	if (name[0] && !Q_stricmp(name, "?")) {
-		trap_Printf("Usage: Addbot [skill 1-4] [team (RED/BLUE)] [msec delay]\n");
-		return;
-	}
-	Q_strncpyz(name, "wolfbot", sizeof(name));	// RF, hard code the bots for wolf
-	if (!name[0]) {
-		trap_Printf("Usage: Addbot [skill 1-4] [team (RED/BLUE)] [msec delay]\n");
-		return;
-	}
-
-	// skill
-	trap_Argv(1, string, sizeof(string));
-	if (!string[0]) {
-		trap_Cvar_Update(&bot_defaultskill);
-		skill = bot_defaultskill.integer;
-	}
-	else {
-		skill = atoi(string);
-	}
-
-	// team
-	trap_Argv(2, team, sizeof(team));
-
-	// delay
-	trap_Argv(3, string, sizeof(string));
-	if (!string[0]) {
-		delay = 0;
-	}
-	else {
-		delay = atoi(string);
-	}
-
-	G_AddBot(name, skill, team, NULL, 0, 0, -1, NULL, NULL, -1, NULL, qfalse);
-
-	// if this was issued during gameplay and we are playing locally,
-	// go ahead and load the bot's media immediately
-	if (level.time - level.startTime > 1000 &&
-		trap_Cvar_VariableIntegerValue("cl_running")) {
-	}
 }
 
 typedef struct
@@ -1186,30 +853,6 @@ int G_RemoveNamedBot(char* name) {
 }
 
 /*
-TDF - Mad Doc
-===============
-Svcmd_RemoveBot_f
-===============
-*/
-void Svcmd_RemoveBot_f(void) {
-	char			name[MAX_TOKEN_CHARS];
-
-	// are bots enabled?
-	if (!bot_enable.integer) {
-		return;
-	}
-
-	// name
-	trap_Argv(1, name, sizeof(name));	/// read it just so we can check if it's a name (old method)
-	if (!name[0]) {
-		trap_Printf("Usage: Removebot name\n");
-		return;
-	}
-
-	G_RemoveNamedBot(name);
-}
-
-/*
 ===============
 G_LoadBots
 ===============
@@ -1257,19 +900,6 @@ static void G_LoadBots(void) {
 
 /*
 ===============
-G_GetBotInfoByNumber
-===============
-*/
-char* G_GetBotInfoByNumber(int num) {
-	if (num < 0 || num >= g_numBots) {
-		trap_Printf(va(S_COLOR_RED "Invalid bot number: %i\n", num));
-		return NULL;
-	}
-	return g_botInfos[num];
-}
-
-/*
-===============
 G_GetBotInfoByName
 ===============
 */
@@ -1289,24 +919,6 @@ char* G_GetBotInfoByName(const char* name) {
 
 void BotBuildStaticEntityCache(void);
 void BotCalculateMg42Spots(void);
-
-/*
-=================
-G_BotDelayedInit
-=================
-*/
-void G_BotDelayedInit(gentity_t* ent) {
-	G_FreeEntity(ent);
-
-	BotBuildStaticEntityCache();
-
-	// are there explosiveTargets?
-	level.explosiveTargets[0] = GetTargetExplosives(TEAM_AXIS, qtrue);
-	level.explosiveTargets[1] = GetTargetExplosives(TEAM_ALLIES, qtrue);
-
-	// calculate mg42 spots
-	BotCalculateMg42Spots();
-}
 
 /*
 ===============
@@ -1372,41 +984,6 @@ void BotDropToFloor(gentity_t* ent)
 }
 
 // Equivalent of BotDropToFloor for server entities
-void ServerEntityDropToFloor(g_serverEntity_t* ent)
-{
-	vec3_t   dest;
-	trace_t	 tr;
-	vec3_t	checkMins, checkMaxs;
-
-	//----(SA)	move the bounding box for the check in 1 unit on each side so they can butt up against a wall and not startsolid
-	VectorCopy(playerMins, checkMins);
-	checkMins[0] += 1;
-	checkMins[1] += 1;
-	VectorCopy(playerMaxs, checkMaxs);
-	checkMaxs[0] -= 1;
-	checkMaxs[1] -= 1;
-
-	// use low max Z in case this is a crouch spot
-	checkMaxs[2] = 0;
-
-	// drop to floor
-	ent->origin[2] += 1.0;	// fixes QErad -> engine bug?
-	VectorSet(dest, ent->origin[0], ent->origin[1], ent->origin[2] - 4096);
-	trap_Trace(&tr, ent->origin, checkMins, checkMaxs, dest, -1, MASK_PLAYERSOLID);
-
-	if (tr.startsolid) {
-		// try raising us up some
-		if (fabs(ent->origin[2] - ent->origin[2]) < 48) {
-			ent->origin[2] += 4;
-			ServerEntityDropToFloor(ent);
-			return;
-		}
-		G_Printf("WARNING: %s (%s) in solid at %s\n", ent->classname, ent->name, vtos(ent->origin));
-		return;
-	}
-
-	VectorCopy(tr.endpos, ent->origin);
-}
 
 /*QUAKED ai_marker (1 0.5 0) (-18 -18 -24) (18 18 48) NODROP CROUCHING
 AI marker
@@ -1417,14 +994,6 @@ NODROP means dont drop it to the ground
 */
 
 // TAT 11/18/2002 - Use this function as the setup func for ai_markers that are NOT generated from q3map, but are parsed from the external file
-void SP_AIMarker_Setup(g_serverEntity_t* ent)
-{
-	// since we didn't spawn, we haven't done this yet
-	if (!(ent->spawnflags & 1))
-	{
-		ServerEntityDropToFloor(ent);
-	}
-}
 
 void SP_ai_marker(gentity_t* ent)
 {
@@ -1604,17 +1173,6 @@ void bot_seek_cover_spot_think(g_serverEntity_t* ent)
 }
 
 // TAT 11/18/2002 - Use this function as the setup func for cover spots that are NOT generated from q3map, but are parsed from the external file
-void SP_SeekCover_Setup(g_serverEntity_t* ent)
-{
-	// since we didn't spawn, we haven't done this yet
-	if (!(ent->spawnflags & 1))
-	{
-		ServerEntityDropToFloor(ent);
-	}
-
-	// now do the normal thing
-	bot_seek_cover_spot_think(ent);
-}
 
 void SP_Seek_Cover_Spawn(gentity_t* ent, int team)
 {

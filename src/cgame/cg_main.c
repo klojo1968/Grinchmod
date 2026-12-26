@@ -184,7 +184,6 @@ vmCvar_t	cg_enableBreath;
 vmCvar_t	cg_autoactivate;
 vmCvar_t	cg_blinktime;	//----(SA)	added
 
-vmCvar_t 	cg_smoothClients;
 vmCvar_t	pmove_fixed;
 vmCvar_t	pmove_msec;
 
@@ -256,8 +255,6 @@ vmCvar_t	cg_specHelp;
 vmCvar_t	cg_uinfo;
 vmCvar_t	cg_useScreenshotJPEG;
 
-vmCvar_t	ch_font;
-
 vmCvar_t	demo_avifpsF1;
 vmCvar_t	demo_avifpsF2;
 vmCvar_t	demo_avifpsF3;
@@ -272,7 +269,6 @@ vmCvar_t	int_cl_maxpackets;
 vmCvar_t	int_cl_timenudge;
 vmCvar_t	int_m_pitch;
 vmCvar_t	int_sensitivity;
-vmCvar_t	int_timescale;
 vmCvar_t	int_ui_blackout;
 // -OSP
 
@@ -784,43 +780,6 @@ const char* CG_Argv(int arg) {
 }
 
 // Cleans a string for filesystem compatibility
-void CG_nameCleanFilename(const char* pszIn, char* pszOut, unsigned int dwOutSize)
-{
-	unsigned int dwCurrLength = 0;
-
-	while (*pszIn && dwCurrLength < dwOutSize) {
-		if (*pszIn == 27 || *pszIn == '^') {
-			pszIn++;
-			dwCurrLength++;
-
-			if (*pszIn) {
-				pszIn++;		// skip color code
-				dwCurrLength++;
-				continue;
-			}
-		}
-
-		// Illegal Windows characters
-		if (*pszIn == '\\' || *pszIn == '/' || *pszIn == ':' || *pszIn == '"' ||
-			*pszIn == '*' || *pszIn == '?' || *pszIn == '<' || *pszIn == '>' ||
-			*pszIn == '|' || *pszIn == '.') {
-			pszIn++;
-			dwCurrLength++;
-			continue;
-		}
-
-		if (*pszIn <= 32) {
-			pszIn++;
-			dwCurrLength++;
-			continue;
-		}
-
-		*pszOut++ = *pszIn++;
-		dwCurrLength++;
-	}
-
-	*pszOut = 0;
-}
 
 // Standard naming for screenshots/demos
 char* CG_generateFilename(void)
@@ -1298,8 +1257,6 @@ This function may execute for a couple of minutes with a slow disk.
 =================
 */
 
-qboolean CG_RegisterClientSkin(bg_playerclass_t* classInfo);
-qboolean CG_RegisterClientModelname(bg_playerclass_t* classInfo);
 void WM_RegisterWeaponTypeShaders();
 
 static void CG_RegisterGraphics(void) {
@@ -2082,302 +2039,11 @@ void CG_QueueMusic(void) {
 	trap_S_StartBackgroundTrack(parm, "", -2);	// '-2' for 'queue looping track' (QUEUED_PLAY_LOOPED)
 }
 
-#if 0	//DAJ unused
-char* CG_GetMenuBuffer(const char* filename) {
-	int	len;
-	fileHandle_t	f;
-	static char buf[MAX_MENUFILE];
-
-	len = trap_FS_FOpenFile(filename, &f, FS_READ);
-	if (!f) {
-		trap_Print(va(S_COLOR_RED "menu file not found: %s, using default\n", filename));
-		return NULL;
-	}
-	if (len >= MAX_MENUFILE) {
-		trap_Print(va(S_COLOR_RED "menu file too large: %s is %i, max allowed is %i", filename, len, MAX_MENUFILE));
-		trap_FS_FCloseFile(f);
-		return NULL;
-	}
-
-	trap_FS_Read(buf, len, f);
-	buf[len] = 0;
-	trap_FS_FCloseFile(f);
-
-	return buf;
-}
-#endif
 //
 // ==============================
 // new hud stuff ( mission pack )
 // ==============================
 //
-qboolean CG_Asset_Parse(int handle) {
-	pc_token_t token;
-	const char* tempStr;
-
-	if (!trap_PC_ReadToken(handle, &token))
-		return qfalse;
-	if (Q_stricmp(token.string, "{") != 0) {
-		return qfalse;
-	}
-
-	while (1) {
-		if (!trap_PC_ReadToken(handle, &token))
-			return qfalse;
-
-		if (Q_stricmp(token.string, "}") == 0) {
-			return qtrue;
-		}
-
-		// font
-		if (Q_stricmp(token.string, "font") == 0) {
-			int pointSize, fontIndex;
-			if (!PC_Int_Parse(handle, &fontIndex) || !PC_String_Parse(handle, &tempStr) || !PC_Int_Parse(handle, &pointSize)) {
-				return qfalse;
-			}
-			if (fontIndex < 0 || fontIndex >= 6) {
-				return qfalse;
-			}
-			cgDC.registerFont(tempStr, pointSize, &cgDC.Assets.fonts[fontIndex]);
-			continue;
-		}
-
-		// gradientbar
-		if (Q_stricmp(token.string, "gradientbar") == 0) {
-			if (!PC_String_Parse(handle, &tempStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.gradientBar = trap_R_RegisterShaderNoMip(tempStr);
-			continue;
-		}
-
-		// enterMenuSound
-		if (Q_stricmp(token.string, "menuEnterSound") == 0) {
-			if (!PC_String_Parse(handle, &tempStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.menuEnterSound = trap_S_RegisterSound(tempStr, qtrue);
-			continue;
-		}
-
-		// exitMenuSound
-		if (Q_stricmp(token.string, "menuExitSound") == 0) {
-			if (!PC_String_Parse(handle, &tempStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.menuExitSound = trap_S_RegisterSound(tempStr, qtrue);
-			continue;
-		}
-
-		// itemFocusSound
-		if (Q_stricmp(token.string, "itemFocusSound") == 0) {
-			if (!PC_String_Parse(handle, &tempStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.itemFocusSound = trap_S_RegisterSound(tempStr, qtrue);
-			continue;
-		}
-
-		// menuBuzzSound
-		if (Q_stricmp(token.string, "menuBuzzSound") == 0) {
-			if (!PC_String_Parse(handle, &tempStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.menuBuzzSound = trap_S_RegisterSound(tempStr, qtrue);
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "cursor") == 0) {
-			if (!PC_String_Parse(handle, &cgDC.Assets.cursorStr)) {
-				return qfalse;
-			}
-			cgDC.Assets.cursor = trap_R_RegisterShaderNoMip(cgDC.Assets.cursorStr);
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "fadeClamp") == 0) {
-			if (!PC_Float_Parse(handle, &cgDC.Assets.fadeClamp)) {
-				return qfalse;
-			}
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "fadeCycle") == 0) {
-			if (!PC_Int_Parse(handle, &cgDC.Assets.fadeCycle)) {
-				return qfalse;
-			}
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "fadeAmount") == 0) {
-			if (!PC_Float_Parse(handle, &cgDC.Assets.fadeAmount)) {
-				return qfalse;
-			}
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "shadowX") == 0) {
-			if (!PC_Float_Parse(handle, &cgDC.Assets.shadowX)) {
-				return qfalse;
-			}
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "shadowY") == 0) {
-			if (!PC_Float_Parse(handle, &cgDC.Assets.shadowY)) {
-				return qfalse;
-			}
-			continue;
-		}
-
-		if (Q_stricmp(token.string, "shadowColor") == 0) {
-			if (!PC_Color_Parse(handle, &cgDC.Assets.shadowColor)) {
-				return qfalse;
-			}
-			cgDC.Assets.shadowFadeClamp = cgDC.Assets.shadowColor[3];
-			continue;
-		}
-	}
-	//return qfalse;
-}
-
-void CG_ParseMenu(const char* menuFile) {
-	pc_token_t token;
-	int handle;
-
-	handle = trap_PC_LoadSource(menuFile);
-	if (!handle)
-		handle = trap_PC_LoadSource("ui/testhud.menu");
-	if (!handle)
-		return;
-
-	while (1) {
-		if (!trap_PC_ReadToken(handle, &token)) {
-			break;
-		}
-
-		//if ( Q_stricmp( token, "{" ) ) {
-		//	Com_Printf( "Missing { in menu file\n" );
-		//	break;
-		//}
-
-		//if ( menuCount == MAX_MENUS ) {
-		//	Com_Printf( "Too many menus!\n" );
-		//	break;
-		//}
-
-		if (token.string[0] == '}') {
-			break;
-		}
-
-		if (Q_stricmp(token.string, "assetGlobalDef") == 0) {
-			if (CG_Asset_Parse(handle)) {
-				continue;
-			}
-			else {
-				break;
-			}
-		}
-
-		if (Q_stricmp(token.string, "menudef") == 0) {
-			// start a new menu
-			Menu_New(handle);
-		}
-	}
-	trap_PC_FreeSource(handle);
-}
-
-qboolean CG_Load_Menu(char** p) {
-	char* token;
-
-	token = COM_ParseExt(p, qtrue);
-
-	if (token[0] != '{') {
-		return qfalse;
-	}
-
-	while (1) {
-		token = COM_ParseExt(p, qtrue);
-
-		if (Q_stricmp(token, "}") == 0) {
-			return qtrue;
-		}
-
-		if (!token[0]) {
-			return qfalse;
-		}
-
-		CG_ParseMenu(token);
-	}
-	return qfalse;
-}
-
-void CG_LoadMenus(const char* menuFile) {
-	char* token;
-	char* p;
-	int	len, start;
-	fileHandle_t	f;
-	static char buf[MAX_MENUDEFFILE];
-
-	start = trap_Milliseconds();
-
-	len = trap_FS_FOpenFile(menuFile, &f, FS_READ);
-	if (!f) {
-		trap_Error(va(S_COLOR_YELLOW "menu file not found: %s, using default\n", menuFile));
-		len = trap_FS_FOpenFile("ui/hud.txt", &f, FS_READ);
-		if (!f) {
-			trap_Error(S_COLOR_RED "default menu file not found: ui/hud.txt, unable to continue!\n");
-		}
-	}
-
-	if (len >= MAX_MENUDEFFILE) {
-		trap_Error(va(S_COLOR_RED "menu file too large: %s is %i, max allowed is %i", menuFile, len, MAX_MENUDEFFILE));
-		trap_FS_FCloseFile(f);
-		return;
-	}
-
-	trap_FS_Read(buf, len, f);
-	buf[len] = 0;
-	trap_FS_FCloseFile(f);
-
-	COM_Compress(buf);
-
-	Menu_Reset();
-
-	p = buf;
-
-	while (1) {
-		token = COM_ParseExt(&p, qtrue);
-		if (!token || token[0] == 0 || token[0] == '}') {
-			break;
-		}
-
-		//if ( Q_stricmp( token, "{" ) ) {
-		//	Com_Printf( "Missing { in menu file\n" );
-		//	break;
-		//}
-
-		//if ( menuCount == MAX_MENUS ) {
-		//	Com_Printf( "Too many menus!\n" );
-		//	break;
-		//}
-
-		if (Q_stricmp(token, "}") == 0) {
-			break;
-		}
-
-		if (Q_stricmp(token, "loadmenu") == 0) {
-			if (CG_Load_Menu(&p)) {
-				continue;
-			}
-			else {
-				break;
-			}
-		}
-	}
-
-	Com_Printf("UI menu load time = %d milli seconds\n", trap_Milliseconds() - start);
-}
 
 static qboolean CG_OwnerDrawHandleKey(int ownerDraw, int flags, float* special, int key) {
 	return qfalse;

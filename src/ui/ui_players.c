@@ -644,43 +644,6 @@ static void UI_PlayerFloatSprite(playerInfo_t* pi, vec3_t origin, qhandle_t shad
 	trap_R_AddRefEntityToScene(&ent);
 }
 
-/*
-======================
-UI_MachinegunSpinAngle
-======================
-*/
-float	UI_MachinegunSpinAngle(playerInfo_t* pi) {
-	int		delta;
-	float	angle;
-	float	speed;
-	int		torsoAnim;
-
-	delta = dp_realtime - pi->barrelTime;
-	if (pi->barrelSpinning) {
-		angle = pi->barrelAngle + delta * SPIN_SPEED;
-	}
-	else {
-		if (delta > COAST_TIME) {
-			delta = COAST_TIME;
-		}
-
-		speed = 0.5 * (SPIN_SPEED + (float)(COAST_TIME - delta) / COAST_TIME);
-		angle = pi->barrelAngle + delta * speed;
-	}
-
-	torsoAnim = pi->torsoAnim & ~ANIM_TOGGLEBIT;
-	if (torsoAnim == TORSO_ATTACK2) {
-		torsoAnim = TORSO_ATTACK;
-	}
-	if (pi->barrelSpinning == !(torsoAnim == TORSO_ATTACK)) {
-		pi->barrelTime = dp_realtime;
-		pi->barrelAngle = AngleMod(angle);
-		pi->barrelSpinning = !!(torsoAnim == TORSO_ATTACK);
-	}
-
-	return angle;
-}
-
 // NERVE - SMF
 /*
 ===============
@@ -1243,16 +1206,9 @@ UI_ParseAnimationFile
 static qboolean UI_ParseAnimationFile(const char* filename, playerInfo_t* pi) {
 	char* text_p, * prev;
 	int			len;
-	int			i;
-	char* token;
-	float		fps;
-	int			skip;
 	char		text[20000];
 	fileHandle_t	f;
 
-	token = NULL;
-	i = 0;
-	fps = 0;
 	prev = 0;
 
 	memset(pi->animations, 0, sizeof(animation_t) * MAX_ANIMATIONS);
@@ -1272,7 +1228,6 @@ static qboolean UI_ParseAnimationFile(const char* filename, playerInfo_t* pi) {
 
 	// parse the text
 	text_p = text;
-	skip = 0;	// quite the compiler warning
 
 	// NERVE - SMF - new!!!!
 	AnimParseAnimConfig(pi, filename, text);
@@ -1371,7 +1326,6 @@ static qboolean UI_ParseAnimationFile(const char* filename, playerInfo_t* pi) {
 UI_RegisterClientModelname
 ==========================
 */
-int WM_getWeaponIndex();
 
 qboolean UI_RegisterClientModelname(playerInfo_t* pi, const char* modelSkinName) {
 	char		modelName[MAX_QPATH];

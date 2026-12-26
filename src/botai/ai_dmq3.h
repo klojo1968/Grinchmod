@@ -54,7 +54,6 @@ typedef struct BotTarget_s
 ///////////////////////////////////////////////////////////////////////////////
 
 // Did this bot just shoot me?
-qboolean BotJustShotMe(bot_state_t* bs, int suspect);
 
 void BotCountLandMines(void);
 int BotBestTargetWeapon(bot_state_t* bs, int targetNum);
@@ -65,30 +64,18 @@ int BotGetNumVisibleSniperSpots(bot_state_t* bs);
 int BotCanSnipe(bot_state_t* bs, qboolean checkAmmo);
 qboolean BotIsConstructible(team_t botTeam, int toiNum);
 qboolean BotGetReachableEntityArea(bot_state_t* bs, int entityNum, bot_goal_t* goal);
-qboolean BotEntityTargetClassnameMatch(int entityNum, const char* classname);
 qboolean BotDirectMoveToGoal(bot_state_t* bs, bot_goal_t* goal, bot_moveresult_t* moveresult);
-int BotLastHurt(bot_state_t* bs);
-qboolean BotBattleNewNode(bot_state_t* bs);
-int BotLastAttacked(bot_state_t* bs);
 int BotTravelTimeToEntity(bot_state_t* bs, int entnum);
 int BotReduceListByTravelTime(int* list, int numList, vec3_t destpos, int destarea, int traveltime);
-qboolean BotCanAttack(bot_state_t* bs);
 float* BotGetOrigin(int entnum);
-float* BotGetEye(int entnum);
 int BotGetArea(int entnum);
-qboolean BotSeekCover(bot_state_t* bs);
 void BotShareLastAttacked(bot_state_t* bs);
-char* BotStringForMovementAutonomy(int value);
-char* BotStringForWeaponAutonomy(int value);
-qboolean BotCanPursue(bot_state_t* bs, int enemy);
 int BotGetMovementAutonomyLevel(bot_state_t* bs);
-void BotEnemyFire(bot_state_t* bs);
 void BotDefaultNode(bot_state_t* bs);
 qboolean BotGetMovementAutonomyPos(bot_state_t* bs, vec3_t pos);
 qboolean BotCheckEmergencyTargets(bot_state_t* bs);
 qboolean BotFindSpecialGoals(bot_state_t* bs);
 void BotCheckVoiceChats(bot_state_t* bs);
-int BotWeaponAutonomyForString(char* string);
 int BotMovementAutonomyForString(char* string);
 int BotScriptAutonomyForString(char* string);
 float BotGetRawMovementAutonomyRange(bot_state_t* bs);
@@ -100,15 +87,12 @@ qboolean BotEntInvisibleBySmokeBomb(vec3_t start, vec3_t end);
 float BotGetFollowAutonomyDist(bot_state_t* bs);
 
 // Is a bot within the desired distance of its leader?
-qboolean BotWithinLeaderFollowDist(bot_state_t* bs);
 // End - TAT 9/18/2002
 
 // Start	TAT 9/23/2002
 // Update recon state information for a bot
-void BotUpdateReconInfo(bot_state_t* bs);
 
 qboolean BotPointWithinMovementAutonomy(bot_state_t* bs, bot_goal_t* goal, vec3_t point);
-qboolean BotPointWithinRawMovementAutonomy(bot_state_t* bs, vec3_t point);
 qboolean BotGoalWithinMovementAutonomy(bot_state_t* bs, bot_goal_t* goal, int urgency);
 qboolean BotCheckMovementAutonomy(bot_state_t* bs, bot_goal_t* goal);
 qboolean BotGoalForEntity(bot_state_t* bs, int entityNum, bot_goal_t* goal, int urgency);
@@ -118,11 +102,9 @@ qboolean BotFindNearbyGoal(bot_state_t* bs);
 
 float BotWeaponWantScale(bot_state_t* bs, weapon_t weapon);
 qboolean BotWeaponCharged(bot_state_t* bs, int weapon);
-void BotRecordTeamChange(int client);
 void BotRecordKill(int client, int enemy);
 void BotRecordPain(int client, int enemy, int mod);
 void BotRecordDeath(int client, int enemy);
-void BotGetAimAccuracySkill(bot_state_t* bs, float* outAimAccuracy, float* outSkill);
 int BotBestSniperSpot(bot_state_t* bs);
 int BotBestLandmineSpotingSpot(bot_state_t* bs);
 int BotGetRandomVisibleSniperSpot(bot_state_t* bs);
@@ -133,9 +115,7 @@ void BotDropFlag(bot_state_t* bs);
 int BotBestMG42Spot(bot_state_t* bs, qboolean force);
 
 //setup the deathmatch AI
-void BotSetupDeathmatchAI(void);
 //shutdown the deathmatch AI
-void BotShutdownDeathmatchAI(void);
 //let the bot live within it's deathmatch AI net
 void BotDeathmatchAI(bot_state_t* bs, float thinktime);
 //free waypoints
@@ -144,7 +124,6 @@ void BotFreeWaypoints(bot_waypoint_t* wp);
 void BotChooseWeapon(bot_state_t* bs);
 
 // TAT 11/14/2002 -Bot cycles to next weapon in inventory, and will use it until told to cycle again
-void BotCycleWeapon(bot_state_t* bs);
 
 // Gordon: set pow status
 void BotSetPOW(int entityNum, qboolean isPOW);
@@ -180,40 +159,27 @@ qboolean EntityIsShooting(aas_entityinfo_t* entinfo);
 //returns the name of the client
 char* ClientName(int client, char* name, int size);
 //returns an simplyfied client name
-char* EasyClientName(int client, char* name, int size);
 //returns the skin used by the client
-char* ClientSkin(int client, char* skin, int size);
 //returns the aggression of the bot in the range [0, 100]
-float BotAggression(bot_state_t* bs);
 //returns true if the bot wants to retreat
 int BotWantsToRetreat(bot_state_t* bs);
 //returns true if the bot wants to chase
 int BotWantsToChase(bot_state_t* bs);
 //returns true if the bot wants to help
-int BotWantsToHelp(bot_state_t* bs);
 //returns true if the bot can and wants to rocketjump
 int BotCanAndWantsToRocketJump(bot_state_t* bs);
 //returns true if the bot wants to and goes camping
-int BotWantsToCamp(bot_state_t* bs);
 //the bot will perform attack movements
 bot_moveresult_t BotAttackMove(bot_state_t* bs, int tfl);
 //returns true if the bot and the entity are in the same team
 int BotSameTeam(bot_state_t* bs, int entnum);
 
 //returns true if teamplay is on
-int TeamPlayIsOn(void);
 
 // Set up our danger spots
-void BotFindEnemies
-(
-	bot_state_t* bs,
-	int* dangerSpots,
-	int* dangerSpotCount
-);
 
 // Returns true if we can do the battle fight.
 // Returns false if enemy is too far or not visible
-qboolean EnemyIsCloseEnoughToFight(bot_state_t* bs);
 
 // TAT 11/21/2002
 // Find an enemy and try to attack it
@@ -237,15 +203,12 @@ float BotEntityVisible(int viewer, vec3_t eye, vec3_t viewangles, float fov, int
 //the bot will aim at the current enemy
 void BotAimAtEnemy(bot_state_t* bs);
 //the bot will aim at the current enemy
-void BotAimAtEnemySP(bot_state_t* bs);
 //check if the bot should attack
 qboolean BotCheckAttack(bot_state_t* bs);
 //AI when the bot is blocked
 void BotAIBlocked(bot_state_t* bs, bot_moveresult_t* moveresult, int activate);
 //create a new waypoint
-bot_waypoint_t* BotCreateWayPoint(char* name, vec3_t origin, int areanum);
 //find a waypoint with the given name
-bot_waypoint_t* BotFindWayPoint(bot_waypoint_t* waypoints, char* name);
 //strstr but case insensitive
 char* stristr(char* str, char* charset);
 //
@@ -254,8 +217,6 @@ int BotPointAreaNum(int entnum, vec3_t origin);
 void BotMapScripts(bot_state_t* bs);
 //
 qboolean BotMoveWhileFiring(int weapon);
-
-qboolean ChangeBotAlertState(bot_state_t* bs, aistateEnum_t newAlertState, qboolean force);
 
 //ctf flags
 #define CTF_FLAG_NONE		0
@@ -271,8 +232,6 @@ qboolean ChangeBotAlertState(bot_state_t* bs, aistateEnum_t newAlertState, qbool
 
 extern int gametype;		//game type
 
-// Rafael gameskill
-extern int gameskill;
 // done
 
 extern vmCvar_t bot_grapple;
@@ -280,8 +239,5 @@ extern vmCvar_t bot_rocketjump;
 extern vmCvar_t bot_fastchat;
 extern vmCvar_t bot_nochat;
 extern vmCvar_t bot_testrchat;
-
-extern bot_goal_t ctf_redflag;
-extern bot_goal_t ctf_blueflag;
 
 #endif

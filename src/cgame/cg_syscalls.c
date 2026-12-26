@@ -134,10 +134,6 @@ clipHandle_t trap_CM_TempBoxModel(const vec3_t mins, const vec3_t maxs) {
 	return syscall(CG_CM_TEMPBOXMODEL, mins, maxs);
 }
 
-clipHandle_t trap_CM_TempCapsuleModel(const vec3_t mins, const vec3_t maxs) {
-	return syscall(CG_CM_TEMPCAPSULEMODEL, mins, maxs);
-}
-
 int		trap_CM_PointContents(const vec3_t p, clipHandle_t model) {
 	return syscall(CG_CM_POINTCONTENTS, p, model);
 }
@@ -204,10 +200,6 @@ void	trap_S_StartSoundEx(vec3_t origin, int entityNum, int entchannel, sfxHandle
 }
 //----(SA)	end
 
-void	trap_S_StartSoundExVControl(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx, int flags, int volume) {
-	syscall(CG_S_STARTSOUNDEX, origin, entityNum, entchannel, sfx, flags, volume);
-}
-
 void	trap_S_StartLocalSound(sfxHandle_t sfx, int channelNum) {
 	syscall(CG_S_STARTLOCALSOUND, sfx, channelNum, 127 /* Gordon: default volume always for the moment*/);
 }
@@ -237,9 +229,6 @@ void	trap_S_UpdateEntityPosition(int entityNum, const vec3_t origin) {
 }
 
 // Ridah, talking animations
-int		trap_S_GetVoiceAmplitude(int entityNum) {
-	return syscall(CG_S_GETVOICEAMPLITUDE, entityNum);
-}
 // done.
 
 void	trap_S_Respatialize(int entityNum, const vec3_t origin, vec3_t axis[3], int inwater) {
@@ -395,12 +384,6 @@ void	trap_R_DrawRotatedPic(float x, float y, float w, float h,
 	syscall(CG_R_DRAWROTATEDPIC, PASSFLOAT(x), PASSFLOAT(y), PASSFLOAT(w), PASSFLOAT(h), PASSFLOAT(s1), PASSFLOAT(t1), PASSFLOAT(s2), PASSFLOAT(t2), hShader, PASSFLOAT(angle));
 }
 
-void	trap_R_DrawStretchPicGradient(float x, float y, float w, float h,
-	float s1, float t1, float s2, float t2, qhandle_t hShader,
-	const float* gradientColor, int gradientType) {
-	syscall(CG_R_DRAWSTRETCHPIC_GRADIENT, PASSFLOAT(x), PASSFLOAT(y), PASSFLOAT(w), PASSFLOAT(h), PASSFLOAT(s1), PASSFLOAT(t1), PASSFLOAT(s2), PASSFLOAT(t2), hShader, gradientColor, gradientType);
-}
-
 void trap_R_Add2dPolys(polyVert_t* verts, int numverts, qhandle_t hShader) {
 	syscall(CG_R_DRAW2DPOLYS, verts, numverts, hShader);
 }
@@ -538,14 +521,6 @@ void		trap_SetClientLerpOrigin(float x, float y, float z) {
 	syscall(CG_SETCLIENTLERPORIGIN, PASSFLOAT(x), PASSFLOAT(y), PASSFLOAT(z));
 }
 
-void		testPrintInt(char* string, int i) {
-	syscall(CG_TESTPRINTINT, string, i);
-}
-
-void		testPrintFloat(char* string, float f) {
-	syscall(CG_TESTPRINTFLOAT, string, PASSFLOAT(f));
-}
-
 int trap_MemoryRemaining(void) {
 	return syscall(CG_MEMORY_REMAINING);
 }
@@ -591,10 +566,6 @@ void trap_Key_SetCatcher(int catcher) {
 	syscall(CG_KEY_SETCATCHER, catcher);
 }
 
-int trap_Key_GetKey(const char* binding) {
-	return syscall(CG_KEY_GETKEY, binding);
-}
-
 int trap_PC_AddGlobalDefine(char* define) {
 	return syscall(CG_PC_ADD_GLOBAL_DEFINE, define);
 }
@@ -613,10 +584,6 @@ int trap_PC_ReadToken(int handle, pc_token_t* pc_token) {
 
 int trap_PC_SourceFileAndLine(int handle, char* filename, int* line) {
 	return syscall(CG_PC_SOURCE_FILE_AND_LINE, handle, filename, line);
-}
-
-int trap_PC_UnReadToken(int handle) {
-	return syscall(CG_PC_UNREAD_TOKEN, handle);
 }
 
 void	trap_S_StopBackgroundTrack(void) {
@@ -668,10 +635,6 @@ extern void	Menus_OpenByName(const char* p);
 //void trap_UI_Popup( const char *arg0) {
 void trap_UI_Popup(int arg0) {
 	syscall(CG_INGAME_POPUP, arg0);
-}
-
-void trap_UI_ClosePopup(const char* arg0) {
-	syscall(CG_INGAME_CLOSEPOPUP, arg0);
 }
 
 void trap_Key_GetBindingBuf(int keynum, char* buf, int buflen) {
@@ -833,13 +796,6 @@ void trap_GetHunkData(int* hunkused, int* hunkexpected) {
 }
 
 //zinx - binary message channel
-void trap_SendMessage(char* buf, int buflen) {
-	syscall(CG_SENDMESSAGE, buf, buflen);
-}
-
-messageStatus_t trap_MessageStatus(void) {
-	return syscall(CG_MESSAGESTATUS);
-}
 
 //bani - dynamic shaders
 qboolean trap_R_LoadDynamicShader(const char* shadername, const char* shadertext) {
@@ -856,6 +812,3 @@ int trap_R_GetTextureId(const char* name) {
 }
 
 // bani - sync rendering
-void trap_R_Finish(void) {
-	syscall(CG_R_FINISH);
-}

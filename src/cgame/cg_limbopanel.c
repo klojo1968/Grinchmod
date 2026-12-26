@@ -36,13 +36,6 @@ panel_button_text_t titleLimboFont = {
 	&cgs.media.limboFont1,
 };
 
-panel_button_text_t titleLimboFontBig = {
-	0.3f, 0.3f,
-	{ 1.f, 1.f, 1.f, 0.6f },
-	0, 0,
-	&cgs.media.limboFont1,
-};
-
 panel_button_text_t titleLimboFontBigCenter = {
 	0.3f, 0.3f,
 	{ 1.f, 1.f, 1.f, 0.6f },
@@ -2673,26 +2666,6 @@ int CG_LimboPanel_WeaponCount_ForSlot(int number) {
 			}
 		}
 	}
-}
-
-int CG_LimboPanel_GetWeaponNumberForPos(int pos) {
-	int i, cnt = 0;
-
-	if (cgs.ccSelectedWeaponNumber == 0) {
-		return pos;
-	}
-
-	if (pos < 0 || pos > CG_LimboPanel_WeaponCount()) {
-		return 0;
-	}
-
-	for (i = 0; i <= pos; i++) {
-		while (CG_LimboPanel_WeaponIsDisabled(i + cnt)) {
-			cnt++;
-		}
-	}
-
-	return pos + cnt;
 }
 
 weapon_t CG_LimboPanel_GetWeaponForNumber(int number, int slot, qboolean ignoreDisabled) {

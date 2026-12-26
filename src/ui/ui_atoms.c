@@ -8,7 +8,6 @@
 #include "ui_local.h"
 
 uiStatic_t		uis;
-qboolean		m_entersound;		// after a frame, so caching won't disrupt the sound
 
 // these are here so the functions in q_shared.c can link
 #ifndef UI_HARD_LINKED
@@ -55,18 +54,6 @@ void QDECL Com_Printf(const char* msg, ...) {
 }
 
 #endif
-
-/*
-=================
-UI_ClampCvar
-=================
-*/
-float UI_ClampCvar(float min, float max, float value)
-{
-	if (value < min) return min;
-	if (value > max) return max;
-	return value;
-}
 
 /*
 // TTimo: unused
@@ -218,14 +205,6 @@ qboolean UI_ConsoleCommand(int realTime) {
 }
 
 /*
-=================
-UI_Shutdown
-=================
-*/
-void UI_Shutdown(void) {
-}
-
-/*
 ================
 UI_AdjustFrom640
 
@@ -234,12 +213,6 @@ Adjusted for resolution and screen aspect ratio
 */
 void UI_AdjustFrom640(float* x, float* y, float* w, float* h) {
 	// expect valid pointers
-#if 0
-	* x = *x * uiInfo.uiDC.scale + uiInfo.uiDC.bias;
-	*y *= uiInfo.uiDC.scale;
-	*w *= uiInfo.uiDC.scale;
-	*h *= uiInfo.uiDC.scale;
-#endif
 
 	// backgrounds and fades must still cover the whole screen
 	if (*x <= 0 && *x + *w >= 640) {
@@ -257,14 +230,6 @@ void UI_AdjustFrom640(float* x, float* y, float* w, float* h) {
 	*w *= uiInfo.uiDC.xscale;
 	*h *= uiInfo.uiDC.yscale;
 	*x += uiInfo.uiDC.bias;
-}
-
-void UI_DrawNamedPic(float x, float y, float width, float height, const char* picname) {
-	qhandle_t	hShader;
-
-	hShader = trap_R_RegisterShaderNoMip(picname);
-	UI_AdjustFrom640(&x, &y, &width, &height);
-	trap_R_DrawStretchPic(x, y, width, height, 0, 0, 1, 1, hShader);
 }
 
 void UI_DrawHandlePic(float x, float y, float w, float h, qhandle_t hShader) {
@@ -299,19 +264,6 @@ void UI_DrawHandlePic(float x, float y, float w, float h, qhandle_t hShader) {
 
 /*
 ================
-UI_DrawRotatedPic
-
-Coordinates are 640*480 virtual values
-=================
-*/
-void UI_DrawRotatedPic(float x, float y, float width, float height, qhandle_t hShader, float angle) {
-	UI_AdjustFrom640(&x, &y, &width, &height);
-
-	trap_R_DrawRotatedPic(x, y, width, height, 0, 0, 1, 1, hShader, angle);
-}
-
-/*
-================
 UI_FillRect
 
 Coordinates are 640*480 virtual values
@@ -326,54 +278,7 @@ void UI_FillRect(float x, float y, float width, float height, const float* color
 	trap_R_SetColor(NULL);
 }
 
-void UI_DrawSides(float x, float y, float w, float h) {
-	UI_AdjustFrom640(&x, &y, &w, &h);
-	trap_R_DrawStretchPic(x, y, 1, h, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
-	trap_R_DrawStretchPic(x + w - 1, y, 1, h, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
-}
-
-void UI_DrawTopBottom(float x, float y, float w, float h) {
-	UI_AdjustFrom640(&x, &y, &w, &h);
-	trap_R_DrawStretchPic(x, y, w, 1, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
-	trap_R_DrawStretchPic(x, y + h - 1, w, 1, 0, 0, 0, 0, uiInfo.uiDC.whiteShader);
-}
-/*
-================
-UI_DrawRect
-
-Coordinates are 640*480 virtual values
-=================
-*/
-void UI_DrawRect(float x, float y, float width, float height, const float* color) {
-	trap_R_SetColor(color);
-
-	UI_DrawTopBottom(x, y, width, height);
-	UI_DrawSides(x, y, width, height);
-
-	trap_R_SetColor(NULL);
-}
-
 void UI_SetColor(const float* rgba) {
 	trap_R_SetColor(rgba);
 }
 
-void UI_UpdateScreen(void) {
-	trap_UpdateScreen();
-}
-
-void UI_DrawTextBox(int x, int y, int width, int lines)
-{
-	UI_FillRect(x + BIGCHAR_WIDTH / 2, y + BIGCHAR_HEIGHT / 2, (width + 1) * BIGCHAR_WIDTH, (lines + 1) * BIGCHAR_HEIGHT, colorBlack);
-	UI_DrawRect(x + BIGCHAR_WIDTH / 2, y + BIGCHAR_HEIGHT / 2, (width + 1) * BIGCHAR_WIDTH, (lines + 1) * BIGCHAR_HEIGHT, colorWhite);
-}
-
-qboolean UI_CursorInRect(int x, int y, int width, int height)
-{
-	if (uiInfo.uiDC.cursorx < x ||
-		uiInfo.uiDC.cursory < y ||
-		uiInfo.uiDC.cursorx > x + width ||
-		uiInfo.uiDC.cursory > y + height)
-		return qfalse;
-
-	return qtrue;
-}

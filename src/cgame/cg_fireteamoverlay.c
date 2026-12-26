@@ -170,61 +170,10 @@ fireteamData_t* CG_IsFireTeamLeader(int clientNum) {
 }
 
 // Client, not on a fireteam, not sorted, but on your team
-clientInfo_t* CG_ClientInfoForPosition(int pos, int max) {
-	int i, cnt = 0;
-
-	for (i = 0; i < MAX_CLIENTS && cnt < max; i++) {
-		if (cg.clientNum != i && cgs.clientinfo[i].infoValid && !CG_IsOnFireteam(i) && cgs.clientinfo[cg.clientNum].team == cgs.clientinfo[i].team) {
-			if (cnt == pos) {
-				return &cgs.clientinfo[i];
-			}
-			cnt++;
-		}
-	}
-
-	return NULL;
-}
 
 // Fireteam, that's on your same team
-fireteamData_t* CG_FireTeamForPosition(int pos, int max) {
-	int i, cnt = 0;
-
-	for (i = 0; i < MAX_FIRETEAMS && cnt < max; i++) {
-		if (cg.fireTeams[i].inuse && cgs.clientinfo[cg.fireTeams[i].leader].team == cgs.clientinfo[cg.clientNum].team) {
-			if (cnt == pos) {
-				return &cg.fireTeams[i];
-			}
-			cnt++;
-		}
-	}
-
-	return NULL;
-}
 
 // Client, not sorted by rank, on CLIENT'S fireteam
-clientInfo_t* CG_FireTeamPlayerForPosition(int pos, int max) {
-	int i, cnt = 0;
-	fireteamData_t* f = CG_IsOnFireteam(cg.clientNum);
-
-	if (!f) {
-		return NULL;
-	}
-
-	for (i = 0; i < MAX_CLIENTS && cnt < max; i++) {
-		if (cgs.clientinfo[i].infoValid && cgs.clientinfo[cg.clientNum].team == cgs.clientinfo[i].team) {
-			if (!(f == CG_IsOnFireteam(i))) {
-				continue;
-			}
-
-			if (cnt == pos) {
-				return &cgs.clientinfo[i];
-			}
-			cnt++;
-		}
-	}
-
-	return NULL;
-}
 
 // Client, sorted by rank, on CLIENT'S fireteam
 clientInfo_t* CG_SortedFireTeamPlayerForPosition(int pos, int max) {
@@ -363,107 +312,6 @@ void CG_DrawFireTeamOverlay(rectDef_t* rect) {
 			CG_Text_Paint_Ext(x, y + FT_BAR_HEIGHT, .2f, .2f, tclr, va("^3(%s)", BG_GetLocationString(loc)), 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont2);
 		}
 	}
-}
-
-qboolean CG_FireteamGetBoxNeedsButtons() {
-	if (cgs.applicationEndTime > cg.time) {
-		if (cgs.applicationClient < 0) {
-			return qfalse;
-		}
-		return qtrue;
-	}
-
-	if (cgs.invitationEndTime > cg.time) {
-		if (cgs.invitationClient < 0) {
-			return qfalse;
-		}
-		return qtrue;
-	}
-
-	if (cgs.propositionEndTime > cg.time) {
-		if (cgs.propositionClient < 0) {
-			return qfalse;
-		}
-		return qtrue;
-	}
-
-	return qfalse;
-}
-
-const char* CG_FireteamGetBoxText() {
-	if (cgs.applicationEndTime > cg.time) {
-		if (cgs.applicationClient == -1) {
-			return "Sent";
-		}
-
-		if (cgs.applicationClient == -2) {
-			return "Failed";
-		}
-
-		if (cgs.applicationClient == -3) {
-			return "Accepted";
-		}
-
-		if (cgs.applicationClient == -4) {
-			return "Sent";
-		}
-
-		if (cgs.applicationClient < 0) {
-			return NULL;
-		}
-
-		return va("Accept application from %s?", cgs.clientinfo[cgs.applicationClient].name);
-	}
-
-	if (cgs.invitationEndTime > cg.time) {
-		if (cgs.invitationClient == -1) {
-			return "Sent";
-		}
-
-		if (cgs.invitationClient == -2) {
-			return "Failed";
-		}
-
-		if (cgs.invitationClient == -3) {
-			return "Accepted";
-		}
-
-		if (cgs.invitationClient == -4) {
-			return "Sent";
-		}
-
-		if (cgs.invitationClient < 0) {
-			return NULL;
-		}
-
-		return va("Accept invitiation from %s?", cgs.clientinfo[cgs.invitationClient].name);
-	}
-
-	if (cgs.propositionEndTime > cg.time) {
-		if (cgs.propositionClient == -1) {
-			return "Sent";
-		}
-
-		if (cgs.propositionClient == -2) {
-			return "Failed";
-		}
-
-		if (cgs.propositionClient == -3) {
-			return "Accepted";
-		}
-
-		if (cgs.propositionClient == -4) {
-			return "Sent";
-		}
-
-		if (cgs.propositionClient < 0) {
-			return NULL;
-		}
-
-		return va("Accept %s's proposition to invite %s to join your fireteam?", cgs.clientinfo[cgs.propositionClient2].name, cgs.clientinfo[cgs.propositionClient].name);
-	}
-
-	return NULL;
 }
 
 qboolean CG_FireteamHasClass(int classnum, qboolean selectedonly) {

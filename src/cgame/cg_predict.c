@@ -176,70 +176,6 @@ static void CG_ClipMoveToEntities(const vec3_t start, const vec3_t mins, const v
 	}
 }
 
-static void CG_ClipMoveToEntities_FT(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask, int capsule, trace_t* tr) {
-	int			i, x, zd, zu;
-	trace_t		trace;
-	entityState_t* ent;
-	clipHandle_t 	cmodel;
-	vec3_t		bmins, bmaxs;
-	vec3_t		origin, angles;
-	centity_t* cent;
-
-	for (i = 0; i < cg_numSolidFTEntities; i++) {
-		cent = cg_solidFTEntities[i];
-		ent = &cent->currentState;
-
-		if (ent->number == skipNumber) {
-			continue;
-		}
-
-		if (ent->solid == SOLID_BMODEL) {
-			// special value for bmodel
-			cmodel = trap_CM_InlineModel(ent->modelindex);
-			//			VectorCopy( cent->lerpAngles, angles );
-			//			VectorCopy( cent->lerpOrigin, origin );
-			BG_EvaluateTrajectory(&cent->currentState.apos, cg.physicsTime, angles, qtrue, cent->currentState.effect2Time);
-			BG_EvaluateTrajectory(&cent->currentState.pos, cg.physicsTime, origin, qfalse, cent->currentState.effect2Time);
-		}
-		else {
-			// encoded bbox
-			x = (ent->solid & 255);
-			zd = ((ent->solid >> 8) & 255);
-			zu = ((ent->solid >> 16) & 255) - 32;
-
-			bmins[0] = bmins[1] = -x;
-			bmaxs[0] = bmaxs[1] = x;
-			bmins[2] = -zd;
-			bmaxs[2] = zu;
-
-			cmodel = trap_CM_TempCapsuleModel(bmins, bmaxs);
-
-			VectorCopy(vec3_origin, angles);
-			VectorCopy(cent->lerpOrigin, origin);
-		}
-		// MrE: use bbox of capsule
-		if (capsule) {
-			trap_CM_TransformedCapsuleTrace(&trace, start, end,
-				mins, maxs, cmodel, mask, origin, angles);
-		}
-		else {
-			trap_CM_TransformedBoxTrace(&trace, start, end,
-				mins, maxs, cmodel, mask, origin, angles);
-		}
-
-		if (trace.allsolid || trace.fraction < tr->fraction) {
-			trace.entityNum = ent->number;
-			*tr = trace;
-		}
-		else if (trace.startsolid) {
-			tr->startsolid = qtrue;
-		}
-		if (tr->allsolid) {
-			return;
-		}
-	}
-}
-
 /*
 ================
 CG_Trace
@@ -253,28 +189,6 @@ void	CG_Trace(trace_t* result, const vec3_t start, const vec3_t mins, const vec3
 	t.entityNum = t.fraction != 1.0 ? ENTITYNUM_WORLD : ENTITYNUM_NONE;
 	// check all other solid models
 	CG_ClipMoveToEntities(start, mins, maxs, end, skipNumber, mask, qfalse, &t);
-
-	*result = t;
-}
-
-void	CG_Trace_World(trace_t* result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end,
-	int skipNumber, int mask) {
-	trace_t	t;
-
-	trap_CM_BoxTrace(&t, start, end, mins, maxs, 0, mask);
-	t.entityNum = t.fraction != 1.0 ? ENTITYNUM_WORLD : ENTITYNUM_NONE;
-
-	*result = t;
-}
-
-void	CG_FTTrace(trace_t* result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask) {
-	trace_t	t;
-
-	trap_CM_BoxTrace(&t, start, end, mins, maxs, 0, mask);
-	t.entityNum = t.fraction != 1.0 ? ENTITYNUM_WORLD : ENTITYNUM_NONE;
-	// check all other solid models
-
-	CG_ClipMoveToEntities_FT(start, mins, maxs, end, skipNumber, mask, qfalse, &t);
 
 	*result = t;
 }
@@ -608,124 +522,6 @@ static void CG_TouchTriggerPrediction(void) {
 #define MAX_PREDICT_VELOCITY_DELTA		0.1f
 #define MAX_PREDICT_VIEWANGLES_DELTA	1.0f
 
-qboolean CG_PredictionOk(playerState_t* ps1, playerState_t* ps2) {
-	vec3_t vec;
-	int i;
-
-	if (ps2->pm_type != ps1->pm_type || ps2->pm_flags != ps1->pm_flags || ps2->pm_time != ps1->pm_time) {
-		return qfalse;
-	}
-
-	VectorSubtract(ps2->origin, ps1->origin, vec);
-	if (DotProduct(vec, vec) > Square(MAX_PREDICT_ORIGIN_DELTA)) {
-		return qfalse;
-	}
-
-	VectorSubtract(ps2->velocity, ps1->velocity, vec);
-	if (DotProduct(vec, vec) > Square(MAX_PREDICT_VELOCITY_DELTA)) {
-		return qfalse;
-	}
-
-	if (ps2->eFlags != ps1->eFlags) {
-		return qfalse;
-	}
-
-	if (ps2->weaponTime != ps1->weaponTime) {
-		return qfalse;
-	}
-
-	if (ps2->groundEntityNum != ps1->groundEntityNum) {
-		return qfalse;
-	}
-
-	if (ps1->groundEntityNum != ENTITYNUM_WORLD || ps1->groundEntityNum != ENTITYNUM_NONE || ps2->groundEntityNum != ENTITYNUM_WORLD || ps2->groundEntityNum != ENTITYNUM_NONE) {
-		return qfalse;
-	}
-
-	if (ps2->speed != ps1->speed || ps2->delta_angles[0] != ps1->delta_angles[0] || ps2->delta_angles[1] != ps1->delta_angles[1] || ps2->delta_angles[2] != ps1->delta_angles[2]) {
-		return qfalse;
-	}
-
-	if (ps2->legsTimer != ps1->legsTimer || ps2->legsAnim != ps1->legsAnim ||
-		ps2->torsoTimer != ps1->torsoTimer || ps2->torsoAnim != ps1->torsoAnim) {
-		return qfalse;
-	}
-
-	/*	if( ps2->movementDir != ps1->movementDir ) {
-			return qfalse;
-		}*/
-
-	if (ps2->eventSequence != ps1->eventSequence) {
-		return qfalse;
-	}
-
-	for (i = 0; i < MAX_EVENTS; i++) {
-		if (ps2->events[i] != ps1->events[i] || ps2->eventParms[i] != ps1->eventParms[i]) {
-			return qfalse;
-		}
-	}
-
-	if (ps2->externalEvent != ps1->externalEvent || ps2->externalEventParm != ps1->externalEventParm || ps2->externalEventTime != ps1->externalEventTime) {
-		return qfalse;
-	}
-
-	if (ps2->clientNum != ps1->clientNum) {
-		return qfalse;
-	}
-
-	if (ps2->weapon != ps1->weapon || ps2->weaponstate != ps1->weaponstate) {
-		return qfalse;
-	}
-
-	for (i = 0; i < 3; i++) {
-		if (abs(ps2->viewangles[i] - ps1->viewangles[i]) > MAX_PREDICT_VIEWANGLES_DELTA) {
-			return qfalse;
-		}
-	}
-
-	if (ps2->viewheight != ps1->viewheight) {
-		return qfalse;
-	}
-
-	if (ps2->damageEvent != ps1->damageEvent || ps2->damageYaw != ps1->damageYaw || ps2->damagePitch != ps1->damagePitch || ps2->damageCount != ps1->damageCount) {
-		return qfalse;
-	}
-
-	for (i = 0; i < MAX_STATS; i++) {
-		if (ps2->stats[i] != ps1->stats[i]) {
-			return qfalse;
-		}
-	}
-
-	for (i = 0; i < MAX_PERSISTANT; i++) {
-		if (ps2->persistant[i] != ps1->persistant[i]) {
-			return qfalse;
-		}
-	}
-
-	for (i = 0; i < MAX_POWERUPS; i++) {
-		if (ps2->powerups[i] != ps1->powerups[i]) {
-			return qfalse;
-		}
-	}
-
-	for (i = 0; i < MAX_WEAPONS; i++) {
-		if (ps2->ammo[i] != ps1->ammo[i] || ps2->ammoclip[i] != ps1->ammoclip[i]) {
-			return qfalse;
-		}
-	}
-
-	if (ps1->viewlocked != ps2->viewlocked || ps1->viewlocked_entNum != ps2->viewlocked_entNum) {
-		return qfalse;
-	}
-
-	if (ps1->onFireStart != ps2->onFireStart) {
-		return qfalse;
-	}
-
-	return qtrue;
-}
-
 #define RESET_PREDICTION						\
 	cg.lastPredictedCommand = 0;				\
 	cg.backupStateTail = cg.backupStateTop;		\
@@ -908,13 +704,6 @@ void CG_PredictPlayerState(void) {
 	// rain - NEIN - this'll cause us to execute events from the next frame
 	// early, resulting in doubled events and the like.  it seems to be
 	// worse as far as prediction, too, so BLAH at id. (#405)
-#if 0
-	if (cg.nextSnap && !cg.nextFrameTeleport && !cg.thisFrameTeleport) {
-		cg.predictedPlayerState = cg.nextSnap->ps;
-		cg.physicsTime = cg.nextSnap->serverTime;
-	}
-	else {
-#endif
 		cg.predictedPlayerState = cg.snap->ps;
 		cg.physicsTime = cg.snap->serverTime;
 		//	}

@@ -3,8 +3,6 @@
 #include "g_etbot_interface.h"
 // end omnibot
 
-void BotDebug(int clientNum);
-void GetBotAutonomies(int clientNum, int* weapAutonomy, int* moveAutonomy);
 qboolean G_IsOnFireteam(int entityNum, fireteamData_t** teamNum);
 
 /*
@@ -688,8 +686,6 @@ void Cmd_Injure_f(gentity_t* ent)
 	G_Damage(ent, NULL, NULL, NULL, NULL, ent->health - newHealth, 0, MOD_CRUSH);
 }
 
-void BotRecordTeamChange(int client);
-
 void G_TeamDataForString(const char* teamstr, int clientNum, team_t* team, spectatorState_t* sState, int* specClient) {
 	*sState = SPECTATOR_NOT;
 	if (!Q_stricmp(teamstr, "follow1")) {
@@ -998,46 +994,6 @@ void StopFollowing(gentity_t* ent) {
 	}
 }
 
-int G_NumPlayersWithWeapon(weapon_t weap, team_t team) {
-	int i, j, cnt = 0;
-
-	for (i = 0; i < level.numConnectedClients; i++) {
-		j = level.sortedClients[i];
-
-		if (level.clients[j].sess.playerType != PC_SOLDIER) {
-			continue;
-		}
-
-		if (level.clients[j].sess.sessionTeam != team) {
-			continue;
-		}
-
-		if (level.clients[j].sess.latchPlayerWeapon != weap && level.clients[j].sess.playerWeapon != weap) {
-			continue;
-		}
-
-		cnt++;
-	}
-
-	return cnt;
-}
-
-int G_NumPlayersOnTeam(team_t team) {
-	int i, j, cnt = 0;
-
-	for (i = 0; i < level.numConnectedClients; i++) {
-		j = level.sortedClients[i];
-
-		if (level.clients[j].sess.sessionTeam != team) {
-			continue;
-		}
-
-		cnt++;
-	}
-
-	return cnt;
-}
-
 qboolean G_IsHeavyWeapon(weapon_t weap) {
 	int i;
 
@@ -1211,57 +1167,7 @@ void Cmd_ResetSetup_f(gentity_t* ent) {
 	}
 }
 
-void Cmd_SetClass_f(gentity_t* ent, unsigned int dwCommand, qboolean fValue) {
-}
-
-void Cmd_SetWeapons_f(gentity_t* ent, unsigned int dwCommand, qboolean fValue) {
-}
-
 // START Mad Doc - TDF
-/*
-=================
-Cmd_TeamBot_f
-=================
-*/
-void Cmd_TeamBot_f(gentity_t* foo)
-{
-	char		ptype[4], weap[4], fireteam[4];
-	char entNumStr[4];
-	int entNum;
-	char* weapon;
-	char weaponBuf[MAX_INFO_STRING];
-	char userinfo[MAX_INFO_STRING];
-
-	gentity_t* ent;
-
-	trap_Argv(1, entNumStr, sizeof(entNumStr));
-	entNum = atoi(entNumStr);
-
-	ent = g_entities + entNum;
-
-	trap_Argv(3, ptype, sizeof(ptype));
-	trap_Argv(4, weap, sizeof(weap));
-	trap_Argv(5, fireteam, sizeof(fireteam));
-
-	ent->client->sess.latchPlayerType = atoi(ptype);
-	ent->client->sess.latchPlayerWeapon = atoi(weap);
-	ent->client->sess.latchPlayerWeapon2 = 0;
-	ent->client->sess.playerType = atoi(ptype);
-	ent->client->sess.playerWeapon = atoi(weap);
-
-	// remove any weapon info from the userinfo, so SetWolfSpawnWeapons() doesn't reset the weapon as that
-	trap_GetUserinfo(entNum, userinfo, sizeof(userinfo));
-
-	weapon = Info_ValueForKey(userinfo, "pWeapon");
-	if (weapon[0])
-	{
-		Q_strncpyz(weaponBuf, weapon, sizeof(weaponBuf));
-		Info_RemoveKey(userinfo, "pWeapon");
-		trap_SetUserinfo(entNum, userinfo);
-	}
-
-	SetWolfSpawnWeapons(ent->client);
-}
 
 // END Mad Doc - TDF
 /*
@@ -1403,44 +1309,6 @@ void Cmd_FollowCycle_f(gentity_t* ent, int dir) {
 	} while (clientnum != original);
 
 	// leave it where it was
-}
-
-/*======================
-G_EntitySound
-	Mad Doc xkan, 11/06/2002 -
-
-	Plays a sound (wav file or sound script) on this entity
-
-	Note that calling G_AddEvent(..., EV_GENERAL_SOUND, ...) has the danger of
-	the event never getting through to the client because the entity might not
-	be visible (unless it has the SVF_BROADCAST flag), so if you want to make sure
-	the sound is heard, call this function instead.
-======================*/
-void G_EntitySound(
-	gentity_t* ent,			// entity to play the sound on
-	const char* soundId,	// sound file name or sound script ID
-	int volume)				// sound volume, only applies to sound file name call
-	//   for sound script, volume is currently always 127.
-{
-	trap_SendServerCommand(-1, va("entitySound %d %s %d %i %i %i normal", ent->s.number, soundId, volume,
-		(int)ent->s.pos.trBase[0], (int)ent->s.pos.trBase[1], (int)ent->s.pos.trBase[2]));
-}
-
-/*======================
-G_EntitySoundNoCut
-	Mad Doc xkan, 1/16/2003 -
-
-	Similar to G_EntitySound, but do not cut this sound off
-
-======================*/
-void G_EntitySoundNoCut(
-	gentity_t* ent,			// entity to play the sound on
-	const char* soundId,	// sound file name or sound script ID
-	int volume)				// sound volume, only applies to sound file name call
-	//   for sound script, volume is currently always 127.
-{
-	trap_SendServerCommand(-1, va("entitySound %d %s %d %i %i %i noCut", ent->s.number, soundId, volume,
-		(int)ent->s.pos.trBase[0], (int)ent->s.pos.trBase[1], (int)ent->s.pos.trBase[2]));
 }
 
 /*
@@ -1760,121 +1628,8 @@ static void Cmd_Voice_f(gentity_t* ent, int mode, qboolean arg0, qboolean voiceo
 }
 
 // TTimo gcc: defined but not used
-#if 0
-/*
-==================
-Cmd_VoiceTell_f
-==================
-*/
-static void Cmd_VoiceTell_f(gentity_t* ent, qboolean voiceonly) {
-	int			targetNum;
-	gentity_t* target;
-	char* id;
-	char		arg[MAX_TOKEN_CHARS];
-
-	if (trap_Argc() < 2) {
-		return;
-	}
-
-	trap_Argv(1, arg, sizeof(arg));
-	targetNum = atoi(arg);
-	if (targetNum < 0 || targetNum >= level.maxclients) {
-		return;
-	}
-
-	target = &g_entities[targetNum];
-	if (!target || !target->inuse || !target->client) {
-		return;
-	}
-
-	id = ConcatArgs(2);
-
-	G_LogPrintf("vtell: %s to %s: %s\n", ent->client->pers.netname, target->client->pers.netname, id);
-	G_Voice(ent, target, SAY_TELL, id, voiceonly);
-	// don't tell to the player self if it was already directed to this player
-	// also don't send the chat back to a bot
-	if (ent != target && !(ent->r.svFlags & SVF_BOT)) {
-		G_Voice(ent, ent, SAY_TELL, id, voiceonly);
-	}
-}
-#endif
 
 // TTimo gcc: defined but not used
-#if 0
-/*
-==================
-Cmd_VoiceTaunt_f
-==================
-*/
-static void Cmd_VoiceTaunt_f(gentity_t* ent) {
-	gentity_t* who;
-	int i;
-
-	if (!ent->client) {
-		return;
-	}
-
-	// insult someone who just killed you
-	if (ent->enemy && ent->enemy->client && ent->enemy->client->lastkilled_client == ent->s.number) {
-		// i am a dead corpse
-		if (!(ent->enemy->r.svFlags & SVF_BOT)) {
-			//			G_Voice( ent, ent->enemy, SAY_TELL, VOICECHAT_DEATHINSULT, qfalse );
-		}
-		if (!(ent->r.svFlags & SVF_BOT)) {
-			//			G_Voice( ent, ent,        SAY_TELL, VOICECHAT_DEATHINSULT, qfalse );
-		}
-		ent->enemy = NULL;
-		return;
-	}
-	// insult someone you just killed
-	if (ent->client->lastkilled_client >= 0 && ent->client->lastkilled_client != ent->s.number) {
-		who = g_entities + ent->client->lastkilled_client;
-		if (who->client) {
-			// who is the person I just killed
-			if (who->client->lasthurt_mod == MOD_GAUNTLET) {
-				if (!(who->r.svFlags & SVF_BOT)) {
-					//					G_Voice( ent, who, SAY_TELL, VOICECHAT_KILLGAUNTLET, qfalse );	// and I killed them with a gauntlet
-				}
-				if (!(ent->r.svFlags & SVF_BOT)) {
-					//					G_Voice( ent, ent, SAY_TELL, VOICECHAT_KILLGAUNTLET, qfalse );
-				}
-			}
-			else {
-				if (!(who->r.svFlags & SVF_BOT)) {
-					//					G_Voice( ent, who, SAY_TELL, VOICECHAT_KILLINSULT, qfalse );	// and I killed them with something else
-				}
-				if (!(ent->r.svFlags & SVF_BOT)) {
-					//					G_Voice( ent, ent, SAY_TELL, VOICECHAT_KILLINSULT, qfalse );
-				}
-			}
-			ent->client->lastkilled_client = -1;
-			return;
-		}
-	}
-
-	if (g_gametype.integer >= GT_TEAM) {
-		// praise a team mate who just got a reward
-		for (i = 0; i < MAX_CLIENTS; i++) {
-			who = g_entities + i;
-			if (who->client && who != ent && who->client->sess.sessionTeam == ent->client->sess.sessionTeam) {
-				if (who->client->rewardTime > level.time) {
-					if (!(who->r.svFlags & SVF_BOT)) {
-						//						G_Voice( ent, who, SAY_TELL, VOICECHAT_PRAISE, qfalse );
-					}
-					if (!(ent->r.svFlags & SVF_BOT)) {
-						//						G_Voice( ent, ent, SAY_TELL, VOICECHAT_PRAISE, qfalse );
-					}
-					return;
-				}
-			}
-		}
-	}
-
-	// just say something
-//	G_Voice( ent, NULL, SAY_ALL, VOICECHAT_TAUNT, qfalse );
-}
-// -NERVE - SMF
-#endif
 
 /*
 ==================
@@ -1925,7 +1680,8 @@ qboolean Cmd_CallVote_f(gentity_t* ent, unsigned int dwCommand, qboolean fRefCom
 	trap_Argv(1, arg1, sizeof(arg1));
 	trap_Argv(2, arg2, sizeof(arg2));
 
-	if (strchr(arg1, ';') || strchr(arg2, ';')) {
+	// these strings can end up in the server console: reject command separators and quotes
+	if (strpbrk(arg1, ";\n\r\"") || strpbrk(arg2, ";\n\r\"")) {
 		char* strCmdBase = (!fRefCommand) ? "vote" : "ref command";
 
 		G_refPrintf(ent, "Invalid %s string.", strCmdBase);
@@ -2279,10 +2035,6 @@ void Cmd_Vote_f(gentity_t* ent) {
 	// for players entering or leaving
 }
 
-qboolean G_canPickupMelee(gentity_t* ent) {
-	// JPW NERVE -- no "melee" weapons in net play
-	return qfalse;
-}
 // jpw
 
 /*
@@ -3085,7 +2837,7 @@ Cmd_ClearWayPoint_f
 
 void Cmd_WeaponStat_f(gentity_t* ent) {
 	char buffer[16];
-	extWeaponStats_t stat;
+	int stat;
 
 	if (!ent || !ent->client) {
 		return;
@@ -3096,6 +2848,9 @@ void Cmd_WeaponStat_f(gentity_t* ent) {
 	}
 	trap_Argv(1, buffer, 16);
 	stat = atoi(buffer);
+	if (stat < 0 || stat >= WS_MAX) {
+		return;
+	}
 
 	trap_SendServerCommand(ent - g_entities, va("rws %i %i", ent->client->sess.aWeaponStats[stat].atts, ent->client->sess.aWeaponStats[stat].hits));
 }
@@ -3111,7 +2866,7 @@ void Cmd_IntermissionWeaponStats_f(gentity_t* ent) {
 	trap_Argv(1, buffer, sizeof(buffer));
 
 	clientNum = atoi(buffer);
-	if (clientNum < 0 || clientNum > MAX_CLIENTS) {
+	if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
 		return;
 	}
 
@@ -3270,14 +3025,6 @@ void Cmd_Ignore_f(gentity_t* ent) {
 	if (cnum != MAX_CLIENTS) {
 		COM_BitSet(ent->client->sess.ignoreClients, cnum);
 	}
-}
-
-void Cmd_TicketTape_f(void) {
-	/*	char	cmd[MAX_TOKEN_CHARS];
-
-		trap_Argv( 1, cmd, sizeof( cmd ) );
-
-		trap_SendServerCommand( -1, va( "tt \"LANDMINES SPOTTED <STOP> CHECK COMMAND MAP FOR DETAILS <STOP>\"\n", cmd ));*/
 }
 
 void Cmd_UnIgnore_f(gentity_t* ent) {

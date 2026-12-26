@@ -73,6 +73,66 @@ void G_refHelp_cmd(gentity_t* ent)
 }
 
 // Request for ref status or lists ref commands.
+// Password attempt limiting, tracked per IP so that reconnecting does not reset it
+#define AUTH_MAX_FAILS		5
+#define AUTH_LOCKOUT_MSEC	60000
+
+typedef struct {
+	char	ip[MAX_QPATH];
+	int		fails;
+	int		lastFail;	// trap_Milliseconds()
+} authFail_t;
+
+static authFail_t authFails[MAX_CLIENTS];
+
+// Returns the record for this client's IP. With create set, reuses the oldest slot if there is none.
+static authFail_t* G_AuthRecord(gentity_t* ent, qboolean create)
+{
+	char userinfo[MAX_INFO_STRING];
+	char ip[MAX_QPATH];
+	char* port;
+	int i, oldest = 0;
+	int now = trap_Milliseconds();
+
+	trap_GetUserinfo(ent - g_entities, userinfo, sizeof(userinfo));
+	Q_strncpyz(ip, Info_ValueForKey(userinfo, "ip"), sizeof(ip));
+	port = strrchr(ip, ':');
+	if (port) *port = '\0';
+
+	for (i = 0; i < MAX_CLIENTS; i++) {
+		if (authFails[i].fails && !strcmp(authFails[i].ip, ip)) {
+			// forget old failures
+			if (now - authFails[i].lastFail >= AUTH_LOCKOUT_MSEC) authFails[i].fails = 0;
+			return &authFails[i];
+		}
+		if (!authFails[i].fails || (authFails[oldest].fails && authFails[i].lastFail < authFails[oldest].lastFail)) {
+			oldest = i;
+		}
+	}
+
+	if (!create) return NULL;
+
+	Q_strncpyz(authFails[oldest].ip, ip, sizeof(authFails[oldest].ip));
+	authFails[oldest].fails = 0;
+	return &authFails[oldest];
+}
+
+static qboolean G_AuthLocked(gentity_t* ent)
+{
+	authFail_t* rec = G_AuthRecord(ent, qfalse);
+
+	return (rec && rec->fails >= AUTH_MAX_FAILS) ? qtrue : qfalse;
+}
+
+static void G_AuthFailed(gentity_t* ent, const char* type)
+{
+	authFail_t* rec = G_AuthRecord(ent, qtrue);
+
+	rec->fails++;
+	rec->lastFail = trap_Milliseconds();
+	G_LogPrintf("authfail: %s: client %i (%s), attempt %i, ip %s\n", type, (int)(ent - g_entities), ent->client->pers.netname, rec->fails, rec->ip);
+}
+
 void G_ref_cmd(gentity_t* ent, unsigned int dwCommand, qboolean fValue)
 {
 	char arg[MAX_TOKEN_CHARS];
@@ -115,7 +175,13 @@ void G_ref_cmd(gentity_t* ent, unsigned int dwCommand, qboolean fValue)
 
 		trap_Argv(1, arg, sizeof(arg));
 
-		if (Q_stricmp(arg, refereePassword.string)) {
+		if (G_AuthLocked(ent)) {
+			CP("cpm \"Too many failed attempts. Try again later.\n\"");
+			return;
+		}
+
+		if (strcmp(arg, refereePassword.string)) {
+			G_AuthFailed(ent, "ref");
 			CP("cpm \"Invalid referee password!\n\"");
 			return;
 		}
@@ -399,8 +465,15 @@ void Cmd_AuthRcon_f(gentity_t* ent)
 	trap_Cvar_VariableStringBuffer("rconPassword", buf, sizeof(buf));
 	trap_Argv(1, cmd, sizeof(cmd));
 
-	if (*buf && !strcmp(buf, cmd)) {
+	if (!*buf || G_AuthLocked(ent)) {
+		return;
+	}
+
+	if (!strcmp(buf, cmd)) {
 		ent->client->sess.referee = RL_RCON;
+	}
+	else {
+		G_AuthFailed(ent, "rcon");
 	}
 }
 
@@ -483,60 +556,6 @@ void G_RemoveReferee()
 		}
 		else {
 			G_Printf("User is not a referee.\n");
-		}
-	}
-}
-
-void G_MuteClient()
-{
-	char	cmd[MAX_TOKEN_CHARS];
-	int		cnum;
-
-	trap_Argv(1, cmd, sizeof(cmd));
-
-	if (!*cmd) {
-		G_Printf("usage: Mute <clientname>.");
-		return;
-	}
-
-	cnum = G_refClientnumForName(NULL, cmd);
-
-	if (cnum != MAX_CLIENTS) {
-		if (level.clients[cnum].sess.referee != RL_RCON) {
-			trap_SendServerCommand(cnum, va("cpm \"^3You have been muted\""));
-			level.clients[cnum].sess.muted = qtrue;
-			G_Printf("%s^* has been muted\n", cmd);
-			ClientUserinfoChanged(cnum);
-		}
-		else {
-			G_Printf("Cannot mute a referee.\n");
-		}
-	}
-}
-
-void G_UnMuteClient()
-{
-	char	cmd[MAX_TOKEN_CHARS];
-	int		cnum;
-
-	trap_Argv(1, cmd, sizeof(cmd));
-
-	if (!*cmd) {
-		G_Printf("usage: Unmute <clientname>.\n");
-		return;
-	}
-
-	cnum = G_refClientnumForName(NULL, cmd);
-
-	if (cnum != MAX_CLIENTS) {
-		if (level.clients[cnum].sess.muted) {
-			trap_SendServerCommand(cnum, va("cpm \"^2You have been un-muted\""));
-			level.clients[cnum].sess.muted = qfalse;
-			G_Printf("%s has been un-muted\n", cmd);
-			ClientUserinfoChanged(cnum);
-		}
-		else {
-			G_Printf("User is not muted.\n");
 		}
 	}
 }

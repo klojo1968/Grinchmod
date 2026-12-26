@@ -489,7 +489,6 @@ void SP_misc_gamemodel(gentity_t* ent)
 	char	tagname[MAX_QPATH];
 	char* dummy;
 	int		num_frames, start_frame, fps;
-	qboolean reverse = qfalse;
 
 	// Gordon: static gamemodels client side only now :D so server can just wave bye-bye
 	if (!ent->scriptName && !ent->targetname && !ent->spawnflags) {
@@ -507,7 +506,6 @@ void SP_misc_gamemodel(gentity_t* ent)
 		G_SpawnInt("start", "0", &start_frame);
 		G_SpawnInt("fps", "20", &fps);
 		if (G_SpawnString("reverse", "", &dummy)) {
-			reverse = qtrue;
 		}
 
 		if (num_frames == 0)
@@ -1090,22 +1088,6 @@ void SP_dlight(gentity_t* ent) {
 }
 // done (SA)
 
-void flakPuff(vec3_t origin) {
-	gentity_t* tent;
-	vec3_t		point;
-
-	VectorCopy(origin, point);
-	tent = G_TempEntity(point, EV_SMOKE);
-	VectorCopy(point, tent->s.origin);
-	VectorSet(tent->s.origin2, 0, 0, 32);
-	tent->s.time = 500;
-	tent->s.time2 = 250;
-	tent->s.density = 0;
-	tent->s.angles2[0] = 24;
-	tent->s.angles2[1] = 32;
-	tent->s.angles2[2] = 10;
-}
-
 /*
 ==============
 Fire_Lead
@@ -1226,29 +1208,24 @@ void clamp_playerbehindgun(gentity_t* self, gentity_t* other, vec3_t dang) {
 void clamp_hweapontofirearc(gentity_t* self, vec3_t dang)
 {
 	float diff, yawspeed;
-	qboolean clamped;
 
-	clamped = qfalse;
 
 	// go back to start position
 	VectorCopy(self->s.angles, dang);
 	yawspeed = MG42_IDLEYAWSPEED;
 
 	if (dang[0] < 0 && dang[0] < -(self->varc)) {
-		clamped = qtrue;
 		dang[0] = -(self->varc);
 	}
 
 	if (dang[0] > 0 && dang[0] > (self->varc / 2))
 	{
-		clamped = qtrue;
 		dang[0] = self->varc / 2;
 	}
 
 	// sanity check the angles again to make sure we don't go passed the harc
 	diff = AngleDifference(self->s.angles[YAW], dang[YAW]);
 	if (fabs(diff) > self->harc) {
-		clamped = qtrue;
 
 		if (diff > 0) {
 			dang[YAW] = AngleMod(self->s.angles[YAW] - self->harc);
@@ -1377,22 +1354,6 @@ void aagun_think(gentity_t* self) {
 	self->nextthink = level.time + 50;
 
 	SnapVector(self->s.apos.trDelta);
-}
-
-void aagun_stopusing(gentity_t* self) {
-	gentity_t* owner;
-
-	owner = &g_entities[self->r.ownerNum];
-
-	if (owner && owner->client) {
-		owner->client->ps.eFlags &= ~EF_AAGUN_ACTIVE;
-		owner->client->ps.persistant[PERS_HWEAPON_USE] = 0;
-		owner->client->ps.viewlocked = 0;
-		owner->active = qfalse;
-
-		self->r.ownerNum = self->s.number;
-		self->active = qfalse;
-	}
 }
 
 void aagun_fire(gentity_t* other) {
@@ -1967,48 +1928,6 @@ void SP_mg42(gentity_t* self) {
 #define GUN3_LASTFIRE	11
 #define GUN4_LASTFIRE	15
 
-void Flak_Animate(gentity_t* ent)
-{
-	//G_Printf ("frame %i\n", ent->s.frame);
-
-	if (ent->s.frame == GUN1_IDLE
-		|| ent->s.frame == GUN2_IDLE
-		|| ent->s.frame == GUN3_IDLE
-		|| ent->s.frame == GUN4_IDLE)
-	{
-		return;
-	}
-
-	if (ent->count == 1)
-	{
-		if (ent->s.frame == GUN1_LASTFIRE)
-			ent->s.frame = GUN2_IDLE;
-		else if (ent->s.frame > GUN1_IDLE)
-			ent->s.frame++;
-	}
-	else if (ent->count == 2)
-	{
-		if (ent->s.frame == GUN2_LASTFIRE)
-			ent->s.frame = GUN3_IDLE;
-		else if (ent->s.frame > GUN2_IDLE)
-			ent->s.frame++;
-	}
-	else if (ent->count == 3)
-	{
-		if (ent->s.frame == GUN3_LASTFIRE)
-			ent->s.frame = GUN4_IDLE;
-		else if (ent->s.frame > GUN3_IDLE)
-			ent->s.frame++;
-	}
-	else if (ent->count == 4)
-	{
-		if (ent->s.frame == GUN4_LASTFIRE)
-			ent->s.frame = GUN1_IDLE;
-		else if (ent->s.frame > GUN4_IDLE)
-			ent->s.frame++;
-	}
-}
-
 void flak_spawn(gentity_t* ent)
 {
 	gentity_t* gun;
@@ -2524,10 +2443,6 @@ void SP_misc_commandmap_marker(gentity_t* ent) {
 }
 
 // Gordon: system to temporarily ignore certain ents during traces
-
-void G_InitTempTraceIgnoreEnts(void) {
-	memset(level.tempTraceIgnoreEnts, 0, sizeof(level.tempTraceIgnoreEnts));
-}
 
 void G_ResetTempTraceIgnoreEnts(void) {
 	int i;

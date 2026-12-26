@@ -2071,7 +2071,6 @@ extern	vmCvar_t		cg_synchronousClients;
 extern	vmCvar_t		cg_teamChatTime;
 extern	vmCvar_t		cg_teamChatHeight;
 extern	vmCvar_t		cg_stats;
-extern	vmCvar_t 		cg_forceModel;
 extern	vmCvar_t		cg_coronafardist;
 extern	vmCvar_t		cg_coronas;
 extern	vmCvar_t 		cg_buildScript;
@@ -2084,7 +2083,6 @@ extern	vmCvar_t		cg_noVoiceChats;			// NERVE - SMF
 extern	vmCvar_t		cg_noVoiceText;				// NERVE - SMF
 extern	vmCvar_t		cg_enableBreath;
 extern	vmCvar_t		cg_autoactivate;
-extern	vmCvar_t		cg_smoothClients;
 extern	vmCvar_t		pmove_fixed;
 extern	vmCvar_t		pmove_msec;
 
@@ -2152,14 +2150,11 @@ extern vmCvar_t			cg_crosshairColorAlt;
 extern vmCvar_t			cg_crosshairPulse;
 extern vmCvar_t			cg_drawReinforcementTime;
 extern vmCvar_t			cg_drawWeaponIconFlash;
-extern vmCvar_t			cg_muzzleFlash;
 extern vmCvar_t			cg_noAmmoAutoSwitch;
 extern vmCvar_t			cg_printObjectiveInfo;
 extern vmCvar_t			cg_specHelp;
-extern vmCvar_t			cg_specSwing;
 extern vmCvar_t			cg_uinfo;
 extern vmCvar_t			cg_useScreenshotJPEG;
-extern vmCvar_t			ch_font;
 extern vmCvar_t			demo_avifpsF1;
 extern vmCvar_t			demo_avifpsF2;
 extern vmCvar_t			demo_avifpsF3;
@@ -2232,7 +2227,6 @@ void CG_UpdateCvars(void);
 
 int CG_CrosshairPlayer(void);
 int CG_LastAttacker(void);
-void CG_LoadMenus(const char* menuFile);
 void CG_KeyEvent(int key, qboolean down);
 void CG_MouseEvent(int x, int y);
 void CG_EventHandling(int type, qboolean fForced);
@@ -2249,10 +2243,8 @@ void CG_TestModelNextFrame_f(void);
 void CG_TestModelPrevFrame_f(void);
 void CG_TestModelNextSkin_f(void);
 void CG_TestModelPrevSkin_f(void);
-void CG_ZoomDown_f(void);
 void CG_ZoomIn_f(void);
 void CG_ZoomOut_f(void);
-void CG_ZoomUp_f(void);
 
 void CG_SetupFrustum(void);
 qboolean CG_CullPoint(vec3_t pt);
@@ -2294,17 +2286,13 @@ void	CG_ScaleFrom640(float* x, float* y, float* w, float* h);
 void	CG_DrawSideBars(void);
 float	CG_AspectFov(float fov_x, float width, float height);
 void CG_FillRect(float x, float y, float width, float height, const float* color);
-void CG_HorizontalPercentBar(float x, float y, float width, float height, float percent);
 void CG_DrawPic(float x, float y, float width, float height, qhandle_t hShader);
 void CG_DrawPicST(float x, float y, float width, float height, float s0, float t0, float s1, float t1, qhandle_t hShader);
 void CG_DrawRotatedPic(float x, float y, float width, float height, qhandle_t hShader, float angle);		// NERVE - SMF
 void CG_DrawChar(int x, int y, int width, int height, int ch);
 void CG_FilledBar(float x, float y, float w, float h, float* startColor, float* endColor, const float* bgColor, float frac, int flags);
 // JOSEPH 10-26-99
-void CG_DrawStretchPic(float x, float y, float width, float height, qhandle_t hShader);
 // END JOSEPH
-void CG_DrawString(float x, float y, const char* string,
-	float charWidth, float charHeight, const float* modulate);
 
 void CG_DrawStringExt(int x, int y, const char* string, const float* setColor,
 	qboolean forceColor, qboolean shadow, int charWidth, int charHeight, int maxChars);
@@ -2315,22 +2303,15 @@ void CG_DrawStringExt_Shadow(int x, int y, const char* string, const float* setC
 	qboolean forceColor, int shadow, int charWidth, int charHeight, int maxChars);
 // END JOSEPH
 void CG_DrawBigString(int x, int y, const char* s, float alpha);
-void CG_DrawBigStringColor(int x, int y, const char* s, vec4_t color);
 void CG_DrawSmallString(int x, int y, const char* s, float alpha);
 void CG_DrawSmallStringColor(int x, int y, const char* s, vec4_t color);
 // JOSEPH 4-25-00
-void CG_DrawBigString2(int x, int y, const char* s, float alpha);
-void CG_DrawBigStringColor2(int x, int y, const char* s, vec4_t color);
 // END JOSEPH
 int CG_DrawStrlen(const char* str);
 
 float* CG_FadeColor(int startMsec, int totalMsec);
-float* CG_TeamColor(int team);
 void CG_TileClear(void);
 void CG_ColorForHealth(vec4_t hcolor);
-void CG_GetColorForHealth(int health, vec4_t hcolor);
-
-void UI_DrawProportionalString(int x, int y, const char* str, int style, vec4_t color);
 
 // new hud stuff
 void CG_DrawRect(float x, float y, float width, float height, float size, const float* color);
@@ -2340,10 +2321,7 @@ void CG_DrawTopBottom(float x, float y, float w, float h, float size);
 void CG_DrawTopBottom_NoScale(float x, float y, float w, float h, float size);
 
 // NERVE - SMF - localization functions
-void CG_InitTranslation();
 char* CG_TranslateString(const char* string);
-void CG_SaveTransTable();
-void CG_ReloadTranslation();
 // -NERVE - SMF
 
 //
@@ -2361,7 +2339,6 @@ void CG_PriorityCenterPrint(const char* str, int y, int charWidth, int priority)
 void CG_ObjectivePrint(const char* str, int charWidth);						// NERVE - SMF
 void CG_DrawActive(stereoFrame_t stereoView);
 void CG_CheckForCursorHints(void);
-void CG_DrawTeamBackground(int x, int y, int w, int h, float alpha, int team);
 void CG_OwnerDraw(float x, float y, float w, float h, float text_x, float text_y, int ownerDraw, int ownerDrawFlags, int align, float special, float scale, vec4_t color, qhandle_t shader, int textStyle);
 void CG_Text_Paint_Ext(float x, float y, float scalex, float scaley, vec4_t color, const char* text, float adjust, int limit, int style, fontInfo_t* font);
 void CG_Text_Paint_Centred_Ext(float x, float y, float scalex, float scaley, vec4_t color, const char* text, float adjust, int limit, int style, fontInfo_t* font);
@@ -2375,11 +2352,7 @@ float CG_GetValue(int ownerDraw, int type);	// 'type' is relative or absolute (f
 qboolean CG_OwnerDrawVisible(int flags);
 void CG_RunMenuScript(char** args);
 void CG_GetTeamColor(vec4_t* color);
-void CG_Draw3DModel(float x, float y, float w, float h, qhandle_t model, qhandle_t skin, vec3_t origin, vec3_t angles);
 void CG_Text_PaintChar_Ext(float x, float y, float w, float h, float scalex, float scaley, float s, float t, float s2, float t2, qhandle_t hShader);
-void CG_Text_PaintChar(float x, float y, float width, float height, float scale, float s, float t, float s2, float t2, qhandle_t hShader);
-qboolean CG_YourTeamHasFlag();
-qboolean CG_OtherTeamHasFlag();
 void CG_DrawCursorhint(rectDef_t* rect);
 void CG_DrawWeapStability(rectDef_t* rect);
 void CG_DrawWeapHeat(rectDef_t* rect, int align);
@@ -2401,7 +2374,6 @@ void CG_ParseTeamXPs(int n);
 
 // Rafael particles
 extern qboolean		initparticles;
-int CG_NewParticleArea(int num);
 
 //
 // cg_predict.c
@@ -2409,7 +2381,6 @@ int CG_NewParticleArea(int num);
 void CG_BuildSolidList(void);
 int	CG_PointContents(const vec3_t point, int passEntityNum);
 void CG_Trace(trace_t* result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask);
-void CG_FTTrace(trace_t* result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask);
 void CG_PredictPlayerState(void);
 //void CG_LoadDeferredPlayers( void );
 
@@ -2462,15 +2433,11 @@ void CG_DrawTracer(vec3_t start, vec3_t finish);
 // Rafael
 void CG_MG42EFX(centity_t* cent);
 
-void CG_FLAKEFX(centity_t* cent, int whichgun);
-
 void CG_MortarEFX(centity_t* cent);
 
 // Ridah
-qboolean CG_MonsterUsingWeapon(centity_t* cent, int aiChar, int weaponNum);
 
 // Rafael
-void CG_MissileHitWall2(int weapon, int clientNum, vec3_t origin, vec3_t dir);
 // done
 
 void CG_MissileHitPlayer(centity_t* cent, int weapon, vec3_t origin, vec3_t dir, int entityNum);
@@ -2479,7 +2446,6 @@ void CG_Bullet(vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, i
 
 void CG_RailTrail(clientInfo_t* ci, vec3_t start, vec3_t end, int type);	//----(SA)	added 'type'
 void CG_RailTrail2(clientInfo_t* ci, vec3_t start, vec3_t end);
-void CG_GrappleTrail(centity_t* ent, const weaponInfo_t* wi);
 void CG_AddViewWeapon(playerState_t* ps);
 void CG_AddPlayerWeapon(refEntity_t* parent, playerState_t* ps, centity_t* cent);
 
@@ -2506,16 +2472,12 @@ void	CG_ImpactMark(qhandle_t markShader,
 //
 void	CG_ClearParticles(void);
 void	CG_AddParticles(void);
-void	CG_ParticleSnow(qhandle_t pshader, vec3_t origin, vec3_t origin2, int turb, float range, int snum);
 void	CG_ParticleSmoke(qhandle_t pshader, centity_t* cent);
-void	CG_AddParticleShrapnel(localEntity_t* le);
 void	CG_ParticleSnowFlurry(qhandle_t pshader, centity_t* cent);
 void	CG_ParticleBulletDebris(vec3_t	org, vec3_t vel, int duration);
-void	CG_ParticleDirtBulletDebris(vec3_t org, vec3_t vel, int duration);		// DHM - Nerve
 void	CG_ParticleDirtBulletDebris_Core(vec3_t org, vec3_t vel, int duration, float width, float height, float alpha, qhandle_t shader);
 void	CG_ParticleSparks(vec3_t org, vec3_t vel, int duration, float x, float y, float speed);
 void	CG_ParticleDust(centity_t* cent, vec3_t origin, vec3_t dir);
-void	CG_ParticleMisc(qhandle_t pshader, vec3_t origin, int size, int duration, float alpha);
 
 // Ridah
 void CG_ParticleExplosion(char* animStr, vec3_t origin, vec3_t vel, int duration, int sizeStart, int sizeEnd, qboolean dlight);
@@ -2531,7 +2493,6 @@ void CG_GetBleedOrigin(vec3_t head_origin, vec3_t body_origin, int fleshEntityNu
 void CG_Particle_OilParticle(qhandle_t pshader, vec3_t origin, vec3_t origin2, int ptime, int snum);
 void CG_Particle_OilSlick(qhandle_t pshader, centity_t* cent);
 void CG_OilSlickRemove(centity_t* cent);
-void CG_ParticleBloodCloudZombie(centity_t* cent, vec3_t origin, vec3_t dir);
 void CG_ParticleBloodCloud(centity_t* cent, vec3_t origin, vec3_t dir);
 // done
 
@@ -2578,7 +2539,6 @@ void CG_FireFlameChunks(centity_t* cent, vec3_t origin, vec3_t angles, float spe
 void CG_InitFlameChunks(void);
 void CG_AddFlameChunks(void);
 void CG_UpdateFlamethrowerSounds(void);
-void CG_FlameDamage(int owner, vec3_t org, float radius);
 // done.
 
 //
@@ -2603,7 +2563,6 @@ localEntity_t* CG_SmokePuff(const vec3_t p,
 	qhandle_t hShader);
 
 void CG_BubbleTrail(vec3_t start, vec3_t end, float size, float spacing);
-void CG_SpawnEffect(vec3_t org);
 void CG_GibPlayer(centity_t* cent, vec3_t playerOrigin, vec3_t gdir);
 void CG_LoseHat(centity_t* cent, vec3_t dir);	//----(SA)	added
 
@@ -2613,9 +2572,7 @@ localEntity_t* CG_MakeExplosion(vec3_t origin, vec3_t dir,
 	qhandle_t hModel, qhandle_t shader, int msec,
 	qboolean isSprite);
 // Ridah
-void CG_SparklerSparks(vec3_t origin, int count);
 void CG_ClearFlameChunks(void);
-void CG_ProjectedSpotLight(vec3_t start, vec3_t dir);
 // done.
 
 //----(SA)
@@ -2657,7 +2614,6 @@ void		CG_ParseEntitiesFromString(void);
 //
 void CG_LoadingString(const char* s);
 //void CG_LoadingItem( int itemNum );
-void CG_LoadingClient(int clientNum);
 void CG_DrawInformation(qboolean forcerefresh);
 void CG_DemoClick(int key, qboolean down);
 void CG_ShowHelp_Off(int* status);
@@ -2673,27 +2629,9 @@ qboolean CG_DrawScoreboard(void);
 void CG_TransformToCommandMapCoord(float* coord_x, float* coord_y);
 
 //qboolean CG_DrawCommandMap( void );
-void CG_CommandCentreClick(int key);
 void CG_DrawAutoMap(void);
 
-qboolean CG_DrawLimboMenu(void);
-qboolean CG_DrawObjectivePanel(void);
-qboolean CG_DrawFireTeamMenu(void);
-
-qboolean CG_LimboMenuClick(int key);
-qboolean CG_FireTeamClick(int key);
-qboolean CG_ObjectiveMenuClick(int key);
-
-void CG_GameViewMenuClick(int key);
-void CG_GetLimboWeaponAnim(const char** torso_anim, const char** legs_anim);
-int CG_GetLimboSelectedWeapon();
-
-qboolean CG_DrawMissionBriefing(void);
-void CG_MissionBriefingClick(int key);
-
 void CG_LoadRankIcons(void);
-qboolean CG_DrawStatsRanksMedals(void);
-void CG_StatsRanksMedalsClick(int key);
 
 typedef struct {
 	int				pendingAnimationTime;
@@ -2725,10 +2663,8 @@ typedef enum {
 	ANIM_RAISE,
 } animType_t;
 
-qboolean CG_DrawGameView(void);
 void CG_ParseFireteams(void);
 void CG_ParseOIDInfos(void);
-oidInfo_t* CG_OIDInfoForEntityNum(int num);
 
 //
 // cg_consolecmds.c
@@ -2743,7 +2679,6 @@ void CG_autoScreenShot_f(void);
 void CG_keyOn_f(void);
 void CG_keyOff_f(void);
 void CG_dumpStats_f(void);
-void CG_toggleSwing_f(void);
 
 //
 // cg_servercmds.c
@@ -2762,7 +2697,6 @@ void CG_PlayBufferedVoiceChats();		// NERVE - SMF
 void CG_AddToNotify(const char* str);
 const char* CG_LocalizeServerCommand(const char* buf);
 void CG_wstatsParse_cmd(void);
-void CG_wtopshotsParse_cmd(qboolean doBest);
 void CG_parseWeaponStats_cmd(void (txt_dump)(char*));
 void CG_parseBestShotsStats_cmd(qboolean doTop, void (txt_dump)(char*));
 void CG_parseTopShotsStats_cmd(qboolean doTop, void (txt_dump)(char*));
@@ -2843,7 +2777,6 @@ void		trap_CM_LoadMap(const char* mapname);
 int			trap_CM_NumInlineModels(void);
 clipHandle_t trap_CM_InlineModel(int index);		// 0 = world, 1+ = bmodels
 clipHandle_t trap_CM_TempBoxModel(const vec3_t mins, const vec3_t maxs);
-clipHandle_t trap_CM_TempCapsuleModel(const vec3_t mins, const vec3_t maxs);
 int			trap_CM_PointContents(const vec3_t p, clipHandle_t model);
 int			trap_CM_TransformedPointContents(const vec3_t p, clipHandle_t model, const vec3_t origin, const vec3_t angles);
 void		trap_CM_BoxTrace(trace_t* results, const vec3_t start, const vec3_t end,
@@ -2877,7 +2810,6 @@ void		trap_R_ClearDecals(void);
 void		trap_S_StartSound(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
 void		trap_S_StartSoundVControl(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx, int volume);
 void		trap_S_StartSoundEx(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx, int flags);
-void		trap_S_StartSoundExVControl(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx, int flags, int volume);
 void		trap_S_StopStreamingSound(int entnum);	// usually AI.  character is talking and needs to be shut up /now/
 int			trap_S_GetSoundLength(sfxHandle_t sfx);
 int			trap_S_GetCurrentSoundTime(void);	// ydnar
@@ -2891,7 +2823,6 @@ void		trap_S_AddRealLoopingSound(const vec3_t origin, const vec3_t velocity, sfx
 void		trap_S_UpdateEntityPosition(int entityNum, const vec3_t origin);
 
 // Ridah, talking animations
-int			trap_S_GetVoiceAmplitude(int entityNum);
 // done.
 
 // repatialize recalculates the volumes of sound as they should be heard by the
@@ -2936,7 +2867,6 @@ void		trap_R_DrawStretchPic(float x, float y, float w, float h,
 	float s1, float t1, float s2, float t2, qhandle_t hShader);
 void		trap_R_DrawRotatedPic(float x, float y, float w, float h,
 	float s1, float t1, float s2, float t2, qhandle_t hShader, float angle);		// NERVE - SMF
-void		trap_R_DrawStretchPicGradient(float x, float y, float w, float h, float s1, float t1, float s2, float t2, qhandle_t hShader, const float* gradientColor, int gradientType);
 void		trap_R_Add2dPolys(polyVert_t* verts, int numverts, qhandle_t hShader);
 void		trap_R_ModelBounds(clipHandle_t model, vec3_t mins, vec3_t maxs);
 int			trap_R_LerpTag(orientation_t* tag, const refEntity_t* refent, const char* tagName, int startIndex);
@@ -2995,8 +2925,6 @@ void		trap_SetUserCmdValue(int stateValue, int flags, float sensitivityScale, in
 void		trap_SetClientLerpOrigin(float x, float y, float z);		// DHM - Nerve
 
 // aids for VM testing
-void		testPrintInt(char* string, int i);
-void		testPrintFloat(char* string, float f);
 
 int			trap_MemoryRemaining(void);
 void		trap_R_RegisterFont(const char* fontName, int pointSize, fontInfo_t* font);
@@ -3004,19 +2932,16 @@ qboolean	trap_Key_IsDown(int keynum);
 int			trap_Key_GetCatcher(void);
 void		trap_Key_SetCatcher(int catcher);
 void		trap_Key_KeysForBinding(const char* binding, int* key1, int* key2);
-int			trap_Key_GetKey(const char* binding);
 qboolean	trap_Key_GetOverstrikeMode(void);
 void		trap_Key_SetOverstrikeMode(qboolean state);
 
 // RF
-void trap_SendMoveSpeedsToGame(int entnum, char* movespeeds);
 
 //void trap_UI_Popup(const char *arg0);	//----(SA)	added
 void trap_UI_Popup(int arg0);
 
 // NERVE - SMF
 qhandle_t getTestShader(void); // JPW NERVE shhh
-void trap_UI_ClosePopup(const char* arg0);
 void trap_Key_GetBindingBuf(int keynum, char* buf, int buflen);
 void trap_Key_SetBinding(int keynum, const char* binding);
 void trap_Key_KeynumToStringBuf(int keynum, char* buf, int buflen);
@@ -3037,8 +2962,6 @@ qboolean	trap_R_inPVS(const vec3_t p1, const vec3_t p2);
 void		trap_GetHunkData(int* hunkused, int* hunkexpected);
 
 //zinx - binary message channel
-void		trap_SendMessage(char* buf, int buflen);
-messageStatus_t	trap_MessageStatus(void);
 
 //bani - dynamic shaders
 qboolean	trap_R_LoadDynamicShader(const char* shadername, const char* shadertext);
@@ -3046,7 +2969,6 @@ qboolean	trap_R_LoadDynamicShader(const char* shadername, const char* shadertext
 void	trap_R_RenderToTexture(int textureid, int x, int y, int w, int h);
 int	trap_R_GetTextureId(const char* name);
 //bani - flush rendering buffer
-void	trap_R_Finish(void);
 
 // Duffy, camera stuff
 #define CAM_PRIMARY 0	// the main camera for cutscenes, etc.
@@ -3056,32 +2978,22 @@ void		trap_stopCamera(int camNum);
 qboolean	trap_getCameraInfo(int camNum, int time, vec3_t* origin, vec3_t* angles, float* fov);
 void		CG_SetInitialCamera(const char* name, qboolean startBlack);
 void		CG_StartCamera(const char* name, qboolean startBlack);
-void		CG_StartInitialCamera();
 void		CG_StopCamera(void);
 
 //----(SA)	added
 int			CG_LoadCamera(const char* name);
-void		CG_FreeCamera(int camNum);
 //----(SA)	end
 
 bg_playerclass_t* CG_PlayerClassForClientinfo(clientInfo_t* ci, centity_t* cent);
 
-void CG_FitTextToWidth(char* instr, int w, int size);
-void CG_FitTextToWidth2(char* instr, float scale, float w, int size);
 void CG_FitTextToWidth_Ext(char* instr, float scale, float w, int size, fontInfo_t* font);
-int CG_TrimLeftPixels(char* instr, float scale, float w, int size);
-void CG_FitTextToWidth_SingleLine(char* instr, float scale, float w, int size);
 
 void CG_LocateCampaign(void);
 void CG_LocateArena(void);
 const char* CG_DescriptionForCampaign(void);
 const char* CG_NameForCampaign(void);
-void CG_CloseMenus();
 // void CG_CampaignBriefing_f( void );
 void CG_LimboMenu_f(void);
-
-void CG_DrawPlayer_Limbo(float x, float y, float w, float h, playerInfo_t* pi, int time, clientInfo_t* ci, qboolean animatedHead);
-animation_t* CG_GetLimboAnimation(playerInfo_t* pi, const char* name);
 
 typedef struct {
 	weapon_t 	weapindex;
@@ -3091,13 +3003,7 @@ typedef struct {
 extern weaponType_t weaponTypes[];
 weaponType_t* WM_FindWeaponTypeForWeapon(weapon_t weapon);
 
-extern animation_t* lastTorsoAnim;
-extern animation_t* lastLegsAnim;
 extern qboolean			ccInitial;
-
-void CG_MenuCheckPendingAnimation(playerInfo_t* pi);
-void CG_MenuPendingAnimation(playerInfo_t* pi, const char* legsAnim, const char* torsoAnim, int delay);
-void CG_MenuSetAnimation(playerInfo_t* pi, const char* legsAnim, const char* torsoAnim, qboolean force, qboolean clearpending);
 
 #define CC_FILTER_AXIS			(1 << 0)
 #define CC_FILTER_ALLIES		(1 << 1)
@@ -3135,17 +3041,8 @@ fireteamData_t* CG_IsOnSameFireteam(int clientNum, int clientNum2);
 #define UI_COMMAND_MAP 1
 #define UI_SQUAD_SELECT 2
 
-void CG_DrawUITabs();
-void CG_DrawUICurrentSquad();
-qboolean CG_UICommonClick();
-void CG_DrawUISelectedSoldier(void);
-void CG_UICurrentSquadSetup(void);
-void CG_CampaignBriefingSetup(void);
-
 #define ORDER_ICON_FADE_TIME 3500
 
-int CG_GetFirstSelectedBot();
-void CG_AddToJournal(char* text);
 // returns true if game is single player (or coop)
 qboolean CG_IsSinglePlayer(void);
 
@@ -3157,10 +3054,6 @@ qboolean CG_IsSinglePlayer(void);
 #define /*fireteamData_t**/ CG_IsOnFireteam( /*int*/ clientNum ) /*{ return*/ cgs.clientinfo[clientNum].fireteamData /*}*/
 fireteamData_t* CG_IsOnSameFireteam(int clientNum, int clientNum2);
 fireteamData_t* CG_IsFireTeamLeader(int clientNum);
-
-clientInfo_t* CG_ClientInfoForPosition(int pos, int max);
-fireteamData_t* CG_FireTeamForPosition(int pos, int max);
-clientInfo_t* CG_FireTeamPlayerForPosition(int pos, int max);
 
 void CG_SortClientFireteam();
 
@@ -3184,7 +3077,6 @@ void CG_mvToggleView_f(void);
 //
 cg_window_t* CG_mvClientLocate(int pID);
 void CG_mvCreate(int pID);
-cg_window_t* CG_mvCurrent(void);
 void CG_mvDraw(cg_window_t* sw);
 cg_window_t* CG_mvFindNonMainview(void);
 void CG_mvFree(int pID);
@@ -3198,17 +3090,12 @@ void CG_mvTransitionPlayerState(playerState_t* ps);
 void CG_mvUpdateClientInfo(int pID);
 void CG_mvWindowOverlay(int pID, float b_x, float b_y, float b_w, float b_h, float s, int wState, qboolean fSelected);
 void CG_mvZoomBinoc(float x, float y, float w, float h);
-void CG_mvZoomSniper(float x, float y, float w, float h);
 
 // cg_window.c
 qboolean CG_addString(cg_window_t* w, char* buf);
 //void CG_createDemoHelpWindow(void);
 //void CG_createSpecHelpWindow(void);
 void CG_createStatsWindow(void);
-void CG_createTopShotsWindow(void);
-void CG_createWstatsMsgWindow(void);
-void CG_createWtopshotsMsgWindow(void);
-void CG_createMOTDWindow(void);
 void CG_cursorUpdate(void);
 void CG_initStrings(void);
 void CG_printWindow(char* str);
@@ -3312,7 +3199,6 @@ weapon_t			CG_LimboPanel_GetWeaponForNumber(int number, int slot, qboolean ignor
 extWeaponStats_t	CG_LimboPanel_GetSelectedWeaponStat(void);
 qboolean			CG_LimboPanel_WeaponIsDisabled(int weap);
 qboolean			CG_LimboPanel_RealWeaponIsDisabled(weapon_t weap);
-int					CG_LimboPanel_GetWeaponNumberForPos(int pos);
 
 void				CG_LimboPanel_SetSelectedWeaponNumForSlot(int index, int number);
 weapon_t			CG_LimboPanel_GetSelectedWeaponForSlot(int index);
@@ -3375,13 +3261,10 @@ qboolean CG_Debriefing_Draw(void);
 void CG_ChatPanel_Setup(void);
 
 void CG_Debriefing_ChatEditFinish(panel_button_t* button);
-void CG_Debriefing_BackButton_Draw(panel_button_t* button);
-void CG_Debriefing_HTMLButton_Draw(panel_button_t* button);
 void CG_Debriefing_NextButton_Draw(panel_button_t* button);
 void CG_Debriefing_ChatButton_Draw(panel_button_t* button);
 void CG_Debriefing_ReadyButton_Draw(panel_button_t* button);
 qboolean CG_Debriefing_ChatButton_KeyDown(panel_button_t* button, int key);
-qboolean CG_Debriefing_BackButton_KeyDown(panel_button_t* button, int key);
 qboolean CG_Debriefing_ReadyButton_KeyDown(panel_button_t* button, int key);
 qboolean CG_Debriefing_QCButton_KeyDown(panel_button_t* button, int key);
 qboolean CG_Debriefing_NextButton_KeyDown(panel_button_t* button, int key);
@@ -3400,7 +3283,6 @@ void CG_DebriefingPlayerWeaponStats_Draw(panel_button_t* button);
 
 void CG_DebriefingXPHeader_Draw(panel_button_t* button);
 
-void CG_DebriefingTitle_Draw(panel_button_t* button);
 void CG_DebriefingPlayerList_Draw(panel_button_t* button);
 qboolean CG_DebriefingPlayerList_KeyDown(panel_button_t* button, int key);
 
@@ -3409,7 +3291,6 @@ void CG_Debriefing_ChatBox_Draw(panel_button_t* button);
 void CG_Debriefing_Scrollbar_Draw(panel_button_t* button);
 qboolean CG_Debriefing_Scrollbar_KeyDown(panel_button_t* button, int key);
 qboolean CG_Debriefing_Scrollbar_KeyUp(panel_button_t* button, int key);
-float CG_Debriefing_CalcCampaignProgress(void);
 
 const char* CG_Debriefing_RankNameForClientInfo(clientInfo_t* ci);
 const char* CG_Debriefing_FullRankNameForClientInfo(clientInfo_t* ci);
@@ -3418,12 +3299,6 @@ void CG_Debriefing_Shutdown(void);
 qboolean CG_Debriefing_ServerCommand(const char* cmd);
 void CG_Debriefing_MouseEvent(int x, int y);
 
-void CG_TeamDebriefingOutcome_Draw(panel_button_t* button);
-void CG_TeamDebriefingMapList_Draw(panel_button_t* button);
-qboolean CG_TeamDebriefingMapList_KeyDown(panel_button_t* button, int key);
-void CG_TeamDebriefingMapWinner_Draw(panel_button_t* button);
-void CG_TeamDebriefingMapShot_Draw(panel_button_t* button);
-void CG_TeamDebriefingTeamXP_Draw(panel_button_t* button);
 void CG_TeamDebriefingTeamSkillXP_Draw(panel_button_t* button);
 
 const char* CG_PickupItemText(int item);
@@ -3433,11 +3308,8 @@ void CG_LoadPanel_RenderCampaignPins(panel_button_t* button);
 void CG_LoadPanel_RenderMissionDescriptionText(panel_button_t* button);
 void CG_LoadPanel_RenderCampaignTypeText(panel_button_t* button);
 void CG_LoadPanel_RenderCampaignNameText(panel_button_t* button);
-void CG_LoadPanel_RenderPercentageMeter(panel_button_t* button);
-void CG_LoadPanel_RenderContinueButton(panel_button_t* button);
 void CG_LoadPanel_RenderLoadingBar(panel_button_t* button);
 void CG_LoadPanel_KeyHandling(int key, qboolean down);
-qboolean CG_LoadPanel_ContinueButtonKeyDown(panel_button_t* button, int key);
 void CG_DrawConnectScreen(qboolean interactive, qboolean forcerefresh);
 
 qboolean CG_Debriefing2_Maps_KeyDown(panel_button_t* button, int key);

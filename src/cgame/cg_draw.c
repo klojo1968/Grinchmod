@@ -6,7 +6,6 @@
 #define STATUSBARHEIGHT 452
 char* BindingFromName(const char* cvar);
 void Controls_GetConfig(void);
-void SetHeadOrigin(clientInfo_t* ci, playerInfo_t* pi);
 void CG_DrawOverlays();
 int activeFont;
 
@@ -123,14 +122,6 @@ void CG_Text_PaintChar_Ext(float x, float y, float w, float h, float scalex, flo
 	trap_R_DrawStretchPic(x, y, w, h, s, t, s2, t2, hShader);
 }
 
-void CG_Text_PaintChar(float x, float y, float width, float height, float scale, float s, float t, float s2, float t2, qhandle_t hShader) {
-	float w, h;
-	w = width * scale;
-	h = height * scale;
-	CG_AdjustFrom640(&x, &y, &w, &h);
-	trap_R_DrawStretchPic(x, y, w, h, s, t, s2, t2, hShader);
-}
-
 void CG_Text_Paint_Centred_Ext(float x, float y, float scalex, float scaley, vec4_t color, const char* text, float adjust, int limit, int style, fontInfo_t* font) {
 	x -= CG_Text_Width_Ext(text, scalex, limit, font) * 0.5f;
 
@@ -195,60 +186,6 @@ void CG_Text_Paint(float x, float y, float scale, vec4_t color, const char* text
 }
 
 // NERVE - SMF - added back in
-int CG_DrawFieldWidth(int x, int y, int width, int value, int charWidth, int charHeight) {
-	char	num[16], * ptr;
-	int		l;
-	int		frame;
-	int		totalwidth = 0;
-
-	if (width < 1) {
-		return 0;
-	}
-
-	// draw number string
-	if (width > 5) {
-		width = 5;
-	}
-
-	switch (width) {
-	case 1:
-		value = value > 9 ? 9 : value;
-		value = value < 0 ? 0 : value;
-		break;
-	case 2:
-		value = value > 99 ? 99 : value;
-		value = value < -9 ? -9 : value;
-		break;
-	case 3:
-		value = value > 999 ? 999 : value;
-		value = value < -99 ? -99 : value;
-		break;
-	case 4:
-		value = value > 9999 ? 9999 : value;
-		value = value < -999 ? -999 : value;
-		break;
-	}
-
-	Com_sprintf(num, sizeof(num), "%i", value);
-	l = strlen(num);
-	if (l > width)
-		l = width;
-
-	ptr = num;
-	while (*ptr && l)
-	{
-		if (*ptr == '-')
-			frame = STAT_MINUS;
-		else
-			frame = *ptr - '0';
-
-		totalwidth += charWidth;
-		ptr++;
-		l--;
-	}
-
-	return totalwidth;
-}
 
 int CG_DrawField(int x, int y, int width, int value, int charWidth, int charHeight, qboolean dodrawpic, qboolean leftAlign) {
 	char	num[16], * ptr;
@@ -314,105 +251,6 @@ int CG_DrawField(int x, int y, int width, int value, int charWidth, int charHeig
 	return startx;
 }
 // -NERVE - SMF
-
-/*
-================
-CG_Draw3DModel
-
-================
-*/
-void CG_Draw3DModel(float x, float y, float w, float h, qhandle_t model, qhandle_t skin, vec3_t origin, vec3_t angles) {
-	refdef_t		refdef;
-	refEntity_t		ent;
-
-	CG_AdjustFrom640(&x, &y, &w, &h);
-
-	memset(&refdef, 0, sizeof(refdef));
-
-	memset(&ent, 0, sizeof(ent));
-	AnglesToAxis(angles, ent.axis);
-	VectorCopy(origin, ent.origin);
-	ent.hModel = model;
-	ent.customSkin = skin;
-	ent.renderfx = RF_NOSHADOW;		// no stencil shadows
-
-	refdef.rdflags = RDF_NOWORLDMODEL;
-
-	AxisClear(refdef.viewaxis);
-
-	refdef.fov_x = 30;
-	refdef.fov_y = 30;
-
-	refdef.x = x;
-	refdef.y = y;
-	refdef.width = w;
-	refdef.height = h;
-
-	refdef.time = cg.time;
-
-	trap_R_ClearScene();
-	trap_R_AddRefEntityToScene(&ent);
-	trap_R_RenderScene(&refdef);
-}
-
-/*
-==============
-CG_DrawKeyModel
-==============
-*/
-void CG_DrawKeyModel(int keynum, float x, float y, float w, float h, int fadetime) {
-	qhandle_t		cm;
-	float			len;
-	vec3_t			origin, angles;
-	vec3_t			mins, maxs;
-
-	VectorClear(angles);
-
-	cm = cg_items[keynum].models[0];
-
-	// offset the origin y and z to center the model
-	trap_R_ModelBounds(cm, mins, maxs);
-
-	origin[2] = -0.5 * (mins[2] + maxs[2]);
-	origin[1] = 0.5 * (mins[1] + maxs[1]);
-
-	//	len = 0.5 * ( maxs[2] - mins[2] );
-	len = 0.75 * (maxs[2] - mins[2]);
-	origin[0] = len / 0.268;	// len / tan( fov/2 )
-
-	angles[YAW] = 30 * sin(cg.time / 2000.0);;
-
-	CG_Draw3DModel(x, y, w, h, cg_items[keynum].models[0], 0, origin, angles);
-}
-
-/*
-================
-CG_DrawTeamBackground
-
-================
-*/
-void CG_DrawTeamBackground(int x, int y, int w, int h, float alpha, int team)
-{
-	vec4_t		hcolor;
-
-	hcolor[3] = alpha;
-	if (team == TEAM_AXIS) {
-		hcolor[0] = 1;
-		hcolor[1] = 0;
-		hcolor[2] = 0;
-	}
-	else if (team == TEAM_ALLIES) {
-		hcolor[0] = 0;
-		hcolor[1] = 0;
-		hcolor[2] = 1;
-	}
-	else {
-		return;
-	}
-	trap_R_SetColor(hcolor);
-	CG_DrawPic(x, y, w, h, cgs.media.teamStatusBar);
-	trap_R_SetColor(NULL);
-}
 
 /*
 ===========================================================================================
@@ -553,19 +391,6 @@ static float CG_DrawTimer(float y) {
 }
 
 // START	xkan, 8/29/2002
-int CG_BotIsSelected(int clientNum)
-{
-	int i;
-
-	for (i = 0; i < MAX_NUM_BUDDY; i++)
-	{
-		if (cg.selectedBotClientNumber[i] == 0)
-			return 0;
-		else if (cg.selectedBotClientNumber[i] == clientNum)
-			return 1;
-	}
-	return 0;
-}
 // END		xkan, 8/29/2002
 
 /*
@@ -3390,31 +3215,6 @@ static void CG_ScreenFade(void) {
 	}
 }
 
-#if 0 // rain - unused
-// JPW NERVE
-void CG_Draw2D2(void) {
-	qhandle_t weapon;
-
-	trap_R_SetColor(NULL);
-
-	CG_DrawPic(0, 480, 640, -70, cgs.media.hud1Shader);
-
-	if (!BG_PlayerMounted(cg.snap->ps.eFlags)) {
-		switch (cg.snap->ps.weapon) {
-		case WP_COLT:
-		case WP_LUGER:
-			weapon = cgs.media.hud2Shader;
-			break;
-		case WP_KNIFE:
-			weapon = cgs.media.hud5Shader;
-			break;
-		default:
-			weapon = cgs.media.hud3Shader;
-		}
-		CG_DrawPic(220, 410, 200, -200, weapon);
-	}
-}
-#endif
 
 /*
 =================
@@ -4000,11 +3800,9 @@ static void CG_DrawPlayerStatus(void) {
 	int				value, value2, value3;
 	char			buffer[32];
 	int				weap;
-	playerState_t* ps;
 	rectDef_t		rect;
 	//	vec4_t			colorFaded = { 1.f, 1.f, 1.f, 0.3f };
 
-	ps = &cg.snap->ps;
 
 	// Draw weapon icon and overheat bar
 	CG_SetScreenAnchor(ANCHOR_RIGHT);
@@ -4533,15 +4331,6 @@ void CG_ShakeCamera() {
 	x = (cg.cameraShakeTime - cg.time) / cg.cameraShakeLength;
 
 	// ydnar: move the camera
-#if 0
-	// up/down
-	val = sin(M_PI * 8 * x + cg.cameraShakePhase) * x * 18.0f * cg.cameraShakeScale;
-	cg.refdefViewAngles[0] += val;
-
-	// left/right
-	val = sin(M_PI * 15 * x + cg.cameraShakePhase) * x * 16.0f * cg.cameraShakeScale;
-	cg.refdefViewAngles[1] += val;
-#else
 	// move
 	val = sin(M_PI * 7 * x + cg.cameraShakePhase) * x * 4.0f * cg.cameraShakeScale;
 	cg.refdef.vieworg[2] += val;
@@ -4549,7 +4338,6 @@ void CG_ShakeCamera() {
 	cg.refdef.vieworg[1] += val;
 	val = cos(M_PI * 17 * x + cg.cameraShakePhase) * x * 4.0f * cg.cameraShakeScale;
 	cg.refdef.vieworg[0] += val;
-#endif
 
 	AnglesToAxis(cg.refdefViewAngles, cg.refdef.viewaxis);
 }

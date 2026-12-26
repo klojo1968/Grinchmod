@@ -8,13 +8,6 @@ typedef struct teamgame_s
 	int last_capture_team;
 } teamgame_t;
 
-teamgame_t teamgame;
-
-void Team_InitGame(void)
-{
-	memset(&teamgame, 0, sizeof teamgame);
-}
-
 int OtherTeam(int team) {
 	if (team == TEAM_AXIS)
 		return TEAM_ALLIES;
@@ -31,26 +24,6 @@ const char* TeamName(int team) {
 	else if (team == TEAM_SPECTATOR)
 		return "SPECTATOR";
 	return "FREE";
-}
-
-const char* OtherTeamName(int team) {
-	if (team == TEAM_AXIS)
-		return "BLUE";
-	else if (team == TEAM_ALLIES)
-		return "RED";
-	else if (team == TEAM_SPECTATOR)
-		return "SPECTATOR";
-	return "FREE";
-}
-
-const char* TeamColorString(int team) {
-	if (team == TEAM_AXIS)
-		return S_COLOR_RED;
-	else if (team == TEAM_ALLIES)
-		return S_COLOR_BLUE;
-	else if (team == TEAM_SPECTATOR)
-		return S_COLOR_YELLOW;
-	return S_COLOR_WHITE;
 }
 
 // NULL for everyone
@@ -252,31 +225,6 @@ void Team_FragBonuses(gentity_t* targ, gentity_t* inflictor, gentity_t* attacker
 	// jpw
 }
 
-/*
-================
-Team_CheckHurtCarrier
-
-Check to see if attacker hurt the flag carrier.  Needed when handing out bonuses for assistance to flag
-carrier defense.
-================
-*/
-void Team_CheckHurtCarrier(gentity_t* targ, gentity_t* attacker)
-{
-	int flag_pw;
-
-	if (!targ->client || !attacker->client)
-		return;
-
-	if (targ->client->sess.sessionTeam == TEAM_AXIS)
-		flag_pw = PW_BLUEFLAG;
-	else
-		flag_pw = PW_REDFLAG;
-
-	if (targ->client->ps.powerups[flag_pw] &&
-		targ->client->sess.sessionTeam != attacker->client->sess.sessionTeam)
-		attacker->client->pers.teamState.lasthurtcarrier = level.time;
-}
-
 /*gentity_t *Team_ResetFlag(int team)
 {
 	char *c;
@@ -361,21 +309,6 @@ void Team_ResetFlag(gentity_t* ent)
 		level.clients[ level.sortedClients[i] ].ps.powerups[pw] = 0;
 	}
 }*/
-
-void Team_ResetFlags(void)
-{
-	gentity_t* ent;
-
-	ent = NULL;
-	while ((ent = G_Find(ent, FOFS(classname), "team_CTF_redflag")) != NULL) {
-		Team_ResetFlag(ent);
-	}
-
-	ent = NULL;
-	while ((ent = G_Find(ent, FOFS(classname), "team_CTF_blueflag")) != NULL) {
-		Team_ResetFlag(ent);
-	}
-}
 
 void Team_ReturnFlagSound(gentity_t* ent, int team)
 {
@@ -650,66 +583,9 @@ int Pickup_Team(gentity_t* ent, gentity_t* other) {
 /*---------------------------------------------------------------------------*/
 
 // JPW NERVE
-/*
-=======================
-FindFarthestObjectiveIndex
-
-pick MP objective farthest from passed in vector, return table index
-=======================
-*/
-int FindFarthestObjectiveIndex(vec3_t source) {
-	int i, j = 0;
-	float dist = 0, tdist;
-	vec3_t	tmp;
-	//	int	cs_obj = CS_MULTI_SPAWNTARGETS;
-	//	char	cs[MAX_STRING_CHARS];
-	//	char *objectivename;
-
-	for (i = 0; i < level.numspawntargets; i++) {
-		VectorSubtract(level.spawntargets[i], source, tmp);
-		tdist = VectorLength(tmp);
-		if (tdist > dist) {
-			dist = tdist;
-			j = i;
-		}
-	}
-
-	/*
-		cs_obj += j;
-		trap_GetConfigstring( cs_obj, cs, sizeof(cs) );
-		objectivename = Info_ValueForKey( cs, "spawn_targ");
-
-		G_Printf("got furthest dist (%f) at point %d (%s) of %d\n",dist,j,objectivename,i);
-	*/
-
-	return j;
-}
 // jpw
 
 // NERVE - SMF
-/*
-=======================
-FindClosestObjectiveIndex
-
-NERVE - SMF - pick MP objective closest to the passed in vector, return table index
-=======================
-*/
-int FindClosestObjectiveIndex(vec3_t source) {
-	int i, j = 0;
-	float dist = 10E20, tdist;
-	vec3_t	tmp;
-
-	for (i = 0; i < level.numspawntargets; i++) {
-		VectorSubtract(level.spawntargets[i], source, tmp);
-		tdist = VectorLength(tmp);
-		if (tdist < dist) {
-			dist = tdist;
-			j = i;
-		}
-	}
-
-	return j;
-}
 // -NERVE - SMF
 
 /*
@@ -853,7 +729,6 @@ gentity_t* SelectCTFSpawnPoint(team_t team, int teamstate, vec3_t origin, vec3_t
 
 /*---------------------------------------------------------------------------*/
 
-void GetBotAutonomies(int clientNum, int* weapAutonomy, int* moveAutonomy);
 /*
 ==================
 TeamplayLocationsMessage
@@ -948,15 +823,6 @@ void CheckTeamStatus(void)
 }
 
 /*-----------------------------------------------------------------*/
-
-void Use_Team_InitialSpawnpoint(gentity_t* ent, gentity_t* other, gentity_t* activator) {
-	if (ent->spawnflags & 4) {
-		ent->spawnflags &= ~4;
-	}
-	else {
-		ent->spawnflags |= 4;
-	}
-}
 
 void Use_Team_Spawnpoint(gentity_t* ent, gentity_t* other, gentity_t* activator) {
 	if (ent->spawnflags & 2) {
@@ -1256,21 +1122,6 @@ void checkpoint_use(gentity_t* ent, gentity_t* other, gentity_t* activator) {
 void checkpoint_spawntouch(gentity_t* self, gentity_t* other, trace_t* trace); // JPW NERVE
 
 // JPW NERVE
-void checkpoint_hold_think(gentity_t* self) {
-	switch (self->s.frame) {
-	case WCP_ANIM_RAISE_AXIS:
-	case WCP_ANIM_AXIS_RAISED:
-		level.capturetimes[TEAM_AXIS]++;
-		break;
-	case WCP_ANIM_RAISE_AMERICAN:
-	case WCP_ANIM_AMERICAN_RAISED:
-		level.capturetimes[TEAM_ALLIES]++;
-		break;
-	default:
-		break;
-	}
-	self->nextthink = level.time + 5000;
-}
 // jpw
 
 void checkpoint_think(gentity_t* self) {
@@ -1691,7 +1542,6 @@ int QDECL G_SortPlayersByXP(const void* a, const void* b) {
 void G_shuffleTeams(void)
 {
 	int i, cTeam; //, cMedian = level.numNonSpectatorClients / 2;
-	int aTeamCount[TEAM_NUM_TEAMS];
 	int cnt = 0;
 	int	sortClients[MAX_CLIENTS];
 
@@ -1701,7 +1551,6 @@ void G_shuffleTeams(void)
 	G_teamReset(TEAM_ALLIES, qtrue);
 
 	for (i = 0; i < TEAM_NUM_TEAMS; i++) {
-		aTeamCount[i] = 0;
 	}
 
 	for (i = 0; i < level.numConnectedClients; i++) {
@@ -1921,18 +1770,6 @@ void G_swapTeamLocks(void)
 }
 
 // Removes everyone's specinvite for a particular team.
-void G_removeSpecInvite(int team)
-{
-	int i;
-	gentity_t* cl;
-
-	for (i = 0; i < level.numConnectedClients; i++) {
-		cl = g_entities + level.sortedClients[i];
-		if (!cl->inuse || cl->client->sess.referee || cl->client->sess.coach_team == team) continue;
-
-		cl->client->sess.spec_invite &= ~team;	// none = 0, red = 1, blue = 2
-	}
-}
 
 // Return blockout status for a player
 int G_blockoutTeam(gentity_t* ent, int nTeam)

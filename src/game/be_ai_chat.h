@@ -46,9 +46,7 @@ typedef struct bot_match_s
 } bot_match_t;
 
 //setup the chat AI
-int BotSetupChatAI(void);
 //shutdown the chat AI
-void BotShutdownChatAI(void);
 //returns the handle to a newly allocated chat state
 int BotAllocChatState(void);
 //frees the chatstate

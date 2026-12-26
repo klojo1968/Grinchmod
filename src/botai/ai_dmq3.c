@@ -88,8 +88,6 @@ float lastteleport_time;
 int max_bspmodelindex;	//maximum BSP model index
 
 //CTF flag goals
-bot_goal_t ctf_redflag;
-bot_goal_t ctf_blueflag;
 
 /*
 ==================
@@ -409,44 +407,6 @@ static qboolean sDoNearbyGoalCheck(bot_state_t* bs, vec3_t loc, gentity_t* targe
 
 // TAT 11/21/2002
 //		Look for ammo and health triggers
-qboolean BotFindNearbyTriggerGoal(bot_state_t* bs)
-{
-	gentity_t* trav;
-	vec3_t loc;
-	int i;
-	char* goalnames[] = { "trigger_ammo", "trigger_heal", NULL };
-
-	for (i = 0; goalnames[i]; i++)
-	{
-		// ammo
-		if (i == 0)
-		{
-			// does the bot need ammo?  also checks if they need ammo and health PACKS
-			if (!ClientNeedsAmmo(bs->client))
-				continue;
-		}
-		// health
-		else if (i == 1)
-		{
-			if (BotHealthScale(bs->client) >= 1.0) continue;
-		}
-		//
-		trav = NULL;
-		while ((trav = G_Find(trav, FOFS(classname), goalnames[i])))
-		{
-			// triggers don't have a location, they just have bounds
-			//		so see how far we are from the center of the trigger
-			loc[0] = (trav->r.mins[0] + trav->r.maxs[0]) / 2.0f;
-			loc[1] = (trav->r.mins[1] + trav->r.maxs[1]) / 2.0f;
-			loc[2] = ((trav->r.mins[2] + trav->r.maxs[2]) / 2.0f) + 30.f;
-
-			if (sDoNearbyGoalCheck(bs, loc, trav))
-				return qtrue;
-		}
-	}
-
-	return qfalse;
-}
 
 qboolean BotFindNearbyGoal(bot_state_t* bs) {
 	vec3_t org;
@@ -563,24 +523,6 @@ char* ClientName(int client, char* name, int size) {
 
 /*
 ==================
-ClientSkin
-==================
-*/
-char* ClientSkin(int client, char* skin, int size) {
-	char buf[MAX_INFO_STRING];
-
-	if (client < 0 || client >= MAX_CLIENTS) {
-		BotAI_Print(PRT_ERROR, "ClientSkin: client out of range\n");
-		return "[client out of range]";
-	}
-	trap_GetConfigstring(CS_PLAYERS + client, buf, sizeof(buf));
-	strncpy(skin, Info_ValueForKey(buf, "model"), size - 1);
-	skin[size - 1] = '\0';
-	return skin;
-}
-
-/*
-==================
 ClientFromName
 ==================
 */
@@ -616,55 +558,6 @@ char* stristr(char* str, char* charset) {
 		str++;
 	}
 	return NULL;
-}
-
-/*
-==================
-EasyClientName
-==================
-*/
-char* EasyClientName(int client, char* buf, int size) {
-	int i;
-	char* str1, * str2, * ptr, c;
-	char name[128];
-
-	strcpy(name, ClientName(client, name, sizeof(name)));
-	for (i = 0; name[i]; i++) name[i] &= 127;
-	//remove all spaces
-	for (ptr = strstr(name, " "); ptr; ptr = strstr(name, " ")) {
-		memmove(ptr, ptr + 1, strlen(ptr + 1) + 1);
-	}
-	//check for [x] and ]x[ clan names
-	str1 = strstr(name, "[");
-	str2 = strstr(name, "]");
-	if (str1 && str2) {
-		if (str2 > str1) memmove(str1, str2 + 1, strlen(str2 + 1) + 1);
-		else memmove(str2, str1 + 1, strlen(str1 + 1) + 1);
-	}
-	//remove Mr prefix
-	if ((name[0] == 'm' || name[0] == 'M') &&
-		(name[1] == 'r' || name[1] == 'R')) {
-		memmove(name, name + 2, strlen(name + 2) + 1);
-	}
-	//only allow lower case alphabet characters
-	ptr = name;
-	while (*ptr) {
-		c = *ptr;
-		if ((c >= 'a' && c <= 'z') ||
-			(c >= '0' && c <= '9') || c == '_') {
-			ptr++;
-		}
-		else if (c >= 'A' && c <= 'Z') {
-			*ptr += 'a' - 'A';
-			ptr++;
-		}
-		else {
-			memmove(ptr, ptr + 1, strlen(ptr + 1) + 1);
-		}
-	}
-	strncpy(buf, name, size - 1);
-	buf[size - 1] = '\0';
-	return buf;
 }
 
 /*
@@ -1162,63 +1055,6 @@ void BotChooseWeapon(bot_state_t* bs) {
 
 /*
 ==================
-BotCycleWeapon
-==================
-
-Bot cycles to next weapon in inventory, and will use it until told to cycle again
-
-TAT 11/14/2002
-
-*/
-void BotCycleWeapon(bot_state_t* bs)
-{
-	int i;
-	int curWeapon = bs->weaponnum;
-	float wantScale;
-
-	// loop through all the weapons, starting after the one we have equipped
-	for (i = curWeapon + 1; i != curWeapon; i++)
-	{
-		// if we went off the end, start at the beginning
-		if (i >= WP_NUM_WEAPONS)
-		{
-			i = 0;
-			// we have an endless loop here, when we have no weapons, our current weapon is 0, and we never hit the ending condition in the loop
-			//		since it's set in here
-			if (curWeapon == 0)
-				break;
-		}
-
-		// if we have this weapon
-		if (COM_BitCheck(bs->cur_ps.weapons, i))
-		{
-			// if we don't have ammo for it, we can't choose it
-			if (!BotGotEnoughAmmoForWeapon(bs, i))
-			{
-				continue;
-			}
-
-			// get the wantScale for this weapon given the current circumstances (0.0 - 1.0)
-			wantScale = BotWeaponWantScale(bs, i);
-
-			// if the wantscale is positive, then it is a weapon
-			if (wantScale > 0)
-				break;
-		}
-	}
-
-	if (i != curWeapon)
-	{
-		// we found a new weapon
-		//	set it as our selected weapon
-		bs->commandedWeapon = i;
-		bs->weaponnum = i;
-		trap_EA_SelectWeapon(bs->client, i);
-	}
-}
-
-/*
-==================
 BotSetupForMovement
 ==================
 */
@@ -1462,55 +1298,6 @@ qboolean EntityIsChatting(aas_entityinfo_t* entinfo) {
 
 /*
 ==================
-EntityHasQuad
-==================
-*/
-qboolean EntityHasQuad(aas_entityinfo_t* entinfo) {
-	return qfalse;
-}
-
-/*
-==================
-BotCreateWayPoint
-==================
-*/
-bot_waypoint_t* BotCreateWayPoint(char* name, vec3_t origin, int areanum) {
-	bot_waypoint_t* wp;
-	vec3_t waypointmins = { -8, -8, -8 }, waypointmaxs = { 8, 8, 8 };
-
-	wp = botai_freewaypoints;
-	if (!wp) {
-		BotAI_Print(PRT_WARNING, "BotCreateWayPoint: Out of waypoints\n");
-		return NULL;
-	}
-	botai_freewaypoints = botai_freewaypoints->next;
-
-	Q_strncpyz(wp->name, name, sizeof(wp->name));
-	VectorCopy(origin, wp->goal.origin);
-	VectorCopy(waypointmins, wp->goal.mins);
-	VectorCopy(waypointmaxs, wp->goal.maxs);
-	wp->goal.areanum = areanum;
-	wp->next = NULL;
-	wp->prev = NULL;
-	return wp;
-}
-
-/*
-==================
-BotFindWayPoint
-==================
-*/
-bot_waypoint_t* BotFindWayPoint(bot_waypoint_t* waypoints, char* name) {
-	bot_waypoint_t* wp;
-
-	for (wp = waypoints; wp; wp = wp->next) {
-		if (!Q_stricmp(wp->name, name)) return wp;
-	}
-	return NULL;
-}
-
-/*
-==================
 BotFreeWaypoints
 ==================
 */
@@ -1522,44 +1309,6 @@ void BotFreeWaypoints(bot_waypoint_t* wp) {
 		wp->next = botai_freewaypoints;
 		botai_freewaypoints = wp;
 	}
-}
-
-/*
-==================
-BotInitWaypoints
-==================
-*/
-void BotInitWaypoints(void) {
-	int i;
-
-	botai_freewaypoints = NULL;
-	for (i = 0; i < MAX_BOTAIWAYPOINTS; i++) {
-		botai_waypoints[i].next = botai_freewaypoints;
-		botai_freewaypoints = &botai_waypoints[i];
-	}
-}
-
-/*
-==================
-TeamPlayIsOn
-==================
-*/
-int TeamPlayIsOn(void) {
-	return qtrue;//( gametype == GT_TEAM || gametype == GT_CTF );
-}
-
-/*
-==================
-BotAggression
-
-FIXME: move this to external fuzzy logic
-
-  NOTE!!: I made no changes to this code for wolf weapon awareness.  (SA)
-==================
-*/
-float BotAggression(bot_state_t* bs) {
-	//otherwise the bot is not feeling too good
-	return 0;
 }
 
 /*
@@ -1603,15 +1352,6 @@ int BotWantsToChase(bot_state_t* bs) {
 
 /*
 ==================
-BotWantsToHelp
-==================
-*/
-int BotWantsToHelp(bot_state_t* bs) {
-	return qtrue;
-}
-
-/*
-==================
 BotCanAndWantsToRocketJump
 ==================
 */
@@ -1638,34 +1378,6 @@ int BotCanAndWantsToRocketJump(bot_state_t* bs) {
 		rocketjumper = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_WEAPONJUMPING, 0, 1);
 		if (rocketjumper < 0.5) return qfalse;
 		return qtrue;
-	*/
-}
-
-/*
-==================
-BotGoCamp
-==================
-*/
-void BotGoCamp(bot_state_t* bs, bot_goal_t* goal) {
-	/*
-		float camper;
-
-		//set message time to zero so bot will NOT show any message
-		bs->teammessage_time = 0;
-		//set the ltg type
-		bs->ltgtype = LTG_CAMP;
-		//set the team goal
-		memcpy(&bs->teamgoal, goal, sizeof(bot_goal_t));
-		//get the team goal time
-		camper = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_CAMPER, 0, 1);
-		if (camper > 0.99) bs->teamgoal_time = 99999;
-		else bs->teamgoal_time = 120 + 180 * camper + random() * 15;
-		//set the last time the bot started camping
-		bs->camp_time = trap_AAS_Time();
-		//the teammate that requested the camping
-		bs->teammate = 0;
-		//do NOT type arrive message
-		bs->arrive_time = 1;
 	*/
 }
 
@@ -1723,39 +1435,6 @@ BotWantsToCamp
 	//
 	return qtrue;
 }*/
-
-/*
-==================
-BotDontAvoid
-==================
-*/
-void BotDontAvoid(bot_state_t* bs, char* itemname) {
-	bot_goal_t goal;
-	int num;
-
-	num = trap_BotGetLevelItemGoal(-1, itemname, &goal);
-	while (num >= 0) {
-		trap_BotRemoveFromAvoidGoals(bs->gs, goal.number);
-		num = trap_BotGetLevelItemGoal(num, itemname, &goal);
-	}
-}
-
-/*
-==================
-BotGoForPowerups
-==================
-*/
-void BotGoForPowerups(bot_state_t* bs) {
-	//don't avoid any of the powerups anymore
-	BotDontAvoid(bs, "Quad Damage");
-	BotDontAvoid(bs, "Regeneration");
-	BotDontAvoid(bs, "Battle Suit");
-	BotDontAvoid(bs, "Speed");
-	BotDontAvoid(bs, "Invisibility");
-	//BotDontAvoid(bs, "Flight");
-	//reset the long term goal time so the bot will go for the powerup
-	//NOTE: the long term goal type doesn't change
-}
 
 /*
 ==================
@@ -2433,31 +2112,6 @@ float BotGetFollowAutonomyDist(bot_state_t* bs)
 }
 
 // Is a bot within the desired distance of its leader?
-qboolean BotWithinLeaderFollowDist(bot_state_t* bs)
-{
-	float dist;
-	gentity_t* leader;
-
-	if (!BotSinglePlayer() && !BotCoop())
-		return qtrue;
-
-	// if there's no leader, than sure, we're close enough
-	if (bs->leader == -1)
-		return qtrue;
-
-	// get the leader
-	leader = BotGetEntity(bs->leader);
-
-	// how far is the bot from the leader?
-	dist = BotGetFollowAutonomyDist(bs);
-	dist *= dist;
-
-	// is the distance is greater than the follow dist
-	if (dist > VectorDistanceSquared(bs->origin, leader->r.currentOrigin))
-		return qfalse;
-
-	return qtrue;
-}
 
 // End - TAT 9/18/2002
 
@@ -2501,23 +2155,6 @@ qboolean BotPointWithinMovementAutonomy(bot_state_t* bs, bot_goal_t* goal, vec3_
 	//	return qfalse;
 	//}
 	//
-	return qtrue;
-}
-
-qboolean BotPointWithinRawMovementAutonomy(bot_state_t* bs, vec3_t point)
-{
-	float dist;
-	vec3_t pos;
-
-	if (!BotGetMovementAutonomyPos(bs, pos))
-		return qtrue;	// no autonomy yet defined
-
-	dist = VectorDistance(pos, point);
-
-	// must be outside range of current goal origin
-	if (dist > BotGetRawMovementAutonomyRange(bs))
-		return qfalse;
-
 	return qtrue;
 }
 
@@ -2637,81 +2274,10 @@ qboolean BotGoalForEntity(bot_state_t* bs, int entityNum, bot_goal_t* goal, int 
 //		but I don't have time to figure out where
 #define BOTINDICATORSET_POSTDELAY_TIME	1000	// can only set a waypoint once every 1 seconds
 
-void botindicator_think(gentity_t* ent) {
-	if (level.time - ent->lastHintCheckTime < BOTINDICATORSET_POSTDELAY_TIME) {
-		ent->nextthink = level.time + FRAMETIME;
-		return;
-	}
-
-	ent->nextthink = level.time + FRAMETIME;
-}
-
 // a helper func, this returns the angle between 2 vectors
-float sAngleBetweenVectors(vec3_t a, vec3_t b)
-{
-	float val = DotProduct(a, b) / sqrt(DotProduct(a, a) * DotProduct(b, b));
-
-	if (val <= -1.0f)
-		return (float)M_PI;
-	else if (val >= 1.0f)
-		return 0.0f;
-
-	return acos(val);
-}
 
 // Gordon: 25/11/02: removing alot of the statics on these funcs, need them elsewhere, rename?
 // Move a point back towards the player a bit, and down to the floor
-void sAdjustPointTowardsPlayer(vec3_t playerLoc, vec3_t endPos, qboolean shouldLoop, vec3_t outPos /* Gordon: vec3_t is an array, no need for the pointer (was vec3_t*) */)
-{
-	vec3_t diff, normalizedDiff, scaled;
-	trace_t trace;
-	vec3_t point;
-	// put in a max number of times we'll do this loop
-	int timesThrough = 0;
-
-	// amount to move back from the wall if our goal is on it
-	const float	wallDist = 75.0f;
-
-	// Vector pointing straight up
-	vec3_t		floorNormal;
-	// setup the floor normal
-	VectorSet(floorNormal, 0, 0, 1);
-
-	VectorCopy(endPos, point);
-
-	do
-	{
-		// gotta move the point
-		//	New Loc = endpos + k * normalized(playerLoc - endpos)
-
-		// diff = goal point - our start point
-		VectorSubtract(playerLoc, point, diff);
-
-		// normalize that vector
-		VectorNormalize2(diff, normalizedDiff);
-
-		// scale that vector by a constant amount, then stuff it in muzzlePoint
-		VectorScale(normalizedDiff, wallDist, scaled);
-
-		// and finally add back the original end point to get the final goal
-		VectorAdd(point, scaled, outPos);
-
-		// Drop the point to the floor, we don't want the bots trying to climb the walls or anything
-		//		Started with some code from BotDropToFloor
-
-		// We're going to do a trace from our goal point to a new location that is way below the old one
-		//		the trace will stop when it hits something solid
-		VectorSet(diff, outPos[0], outPos[1], outPos[2] - 4096);
-		trap_Trace(&trace, outPos, NULL, NULL, diff, -1, MASK_PLAYERSOLID);
-
-		// now copy the result of the trace into our loc
-		VectorCopy(trace.endpos, outPos);
-
-		VectorCopy(trace.endpos, point);
-		timesThrough++;
-		// only loop if we're supposed to, and don't do it more than 10 times
-	} while (shouldLoop && (timesThrough < 10) && sAngleBetweenVectors(floorNormal, trace.plane.normal) >= M_PI / 4);
-}
 
 // END - TAT 9/16/2002
 
@@ -2741,54 +2307,6 @@ qboolean BotCheckMovementAutonomy(bot_state_t* bs, bot_goal_t* goal)
 
 	// everything is ok
 	return qfalse;
-}
-
-/*
-=================
-BotIgnoreGoal
-=================
-*/
-void BotIgnoreGoal(bot_state_t* bs, bot_goal_t* goal, int duration)
-{
-	int i;
-	botIgnoreGoal_t* ignoreTrav, * ignoreOldest = NULL;
-	vec3_t pos;
-
-	// no autonomy in MP
-	if (!BotSinglePlayer() && !BotCoop())
-		return;
-
-	if (!BotGetMovementAutonomyPos(bs, pos)) {
-		return;	// no autonomy yet defined
-	}
-
-	// are we sure we aren't already ignoring this goal?
-	for (i = 0, ignoreTrav = bs->ignoreGoals; i < MAX_IGNORE_GOALS; i++, ignoreTrav++) {
-		if (goal->entitynum >= 0 && ignoreTrav->entityNum == goal->entitynum) {
-			// found a match, update expiryTime and get out of here
-			ignoreTrav->areanum = goal->areanum;
-			ignoreTrav->entityNum = goal->entitynum;
-			VectorCopy(pos, ignoreTrav->autonomyPos);
-			ignoreTrav->expireTime = level.time + duration;
-			return;
-		}
-	}
-
-	// find a free slot
-	for (i = 0, ignoreTrav = bs->ignoreGoals; i < MAX_IGNORE_GOALS; i++, ignoreTrav++) {
-		if (ignoreTrav->expireTime >= level.time) {
-			if ((ignoreTrav->expireTime < level.time + duration) && (!ignoreOldest || (ignoreOldest->expireTime < ignoreTrav->expireTime))) {
-				ignoreOldest = ignoreTrav;
-			}
-			continue;
-		}
-		// this slot is free
-		ignoreTrav->areanum = goal->areanum;
-		ignoreTrav->entityNum = goal->entitynum;
-		VectorCopy(pos, ignoreTrav->autonomyPos);
-		ignoreTrav->expireTime = level.time + duration;
-		return;
-	}
 }
 
 /*
@@ -2986,51 +2504,6 @@ qboolean BotDangerousGoal(bot_state_t* bs, bot_goal_t* goal) {
 }
 
 /*
-===================
-BotNoLeaderPenalty
-===================
-
-  We can have a penalty associated with not being near a leader.
-  0 == no penalty, 1 == max penalty
-
-*/
-float BotNoLeaderPenalty(bot_state_t* bs)
-{
-	//@COOPTODO.  Make this look for any allied player
-	// Distance to nearest allied player
-	float distanceToPlayer = 0;
-
-	// What sort of penalty do we get for being away from a leader
-	float noLeaderPenalty = 0;
-
-	// How far are we from the player?
-	distanceToPlayer = VectorDistance(bs->origin, g_entities[0].r.currentOrigin);
-
-	// If we're really close, or we're Nazis, don't bother
-	if ((distanceToPlayer <= kBOT_NEAR_LEADER_DISTANCE)
-		|| (bs->mpTeam == TEAM_AXIS)
-		)
-	{
-		// Jsut use the entity damage ratio
-		return 0;
-	}
-
-	// If we're really far, max out the farness
-	if (distanceToPlayer >= kBOT_FAR_FROM_LEADER_DISTANCE)
-	{
-		// Just use the max distance
-		distanceToPlayer = kBOT_FAR_FROM_LEADER_DISTANCE;
-	} // if (distanceToPlayer >= kBOT_FAR_FROM_LEADER_DISTANCE)...
-
-	// What's our penalty?
-	noLeaderPenalty = (distanceToPlayer - kBOT_NEAR_LEADER_DISTANCE)
-		/ (kBOT_FAR_FROM_LEADER_DISTANCE - kBOT_NEAR_LEADER_DISTANCE);
-
-	// Send the penalty back
-	return noLeaderPenalty;
-}
-
-/*
 ==================
 BotFindLeadersEnemy
 
@@ -3080,211 +2553,11 @@ change the bot's alert state
 
   return whether the alert state was changed
 =====================*/
-qboolean ChangeBotAlertState(bot_state_t* bs, aistateEnum_t newAlertState, qboolean force)
-{
-	if (force)	// should only be used by script action
-	{
-		aistateEnum_t oldState = bs->alertState;
-		bs->alertState = newAlertState;
-		bs->alertStateChangeTime = level.time;
-		bs->alertStateSetTime = level.time;
-		return (bs->alertState != oldState);
-	}
-
-	if (newAlertState != bs->alertState
-		&& level.time > bs->alertStateAllowChangeTime
-		// if we are relaxing, make sure we don't relax too quickly, this would prevent model from
-		// twitching in some weird situations (alert->combat->alert->combat in rapid fire fashion).
-		&& (newAlertState > bs->alertState || level.time - bs->alertStateChangeTime > 2000))
-	{
-		bs->alertState = newAlertState;
-		bs->alertStateChangeTime = level.time;
-		bs->alertStateSetTime = level.time;
-		return qtrue;
-	}
-	else if (newAlertState == bs->alertState)
-		// record the time although we simply reaffirmed our current alert state.
-		bs->alertStateSetTime = level.time;
-
-	return qfalse;
-}
-
-void BotUpdateAlertStateSquadSensingInfo(bot_state_t* bs, qboolean canSeeTarget, qboolean heardFootSteps, qboolean heardShooting) {
-}
-
-/*
-================
-BotGetEntitySurfaceSoundCoefficient
-
-Return a modifier for how loud a bot is depending on the surface they're moving on
-
-================
-*/
-float BotGetEntitySurfaceSoundCoefficient(int clientNum)
-{
-	if (g_entities[clientNum].surfaceFlags & SURF_NOSTEPS)
-	{
-		return 0;
-	}
-	if (g_entities[clientNum].surfaceFlags & SURF_METAL)
-	{
-		return 2.0f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_WOOD)
-	{
-		return 1.5f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_GRASS)
-	{
-		return 0.6f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_GRAVEL)
-	{
-		return 1.2f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_ROOF)
-	{
-		return 1.3f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_SNOW)
-	{
-		return 1.0f;
-	}
-
-	if (g_entities[clientNum].surfaceFlags & SURF_CARPET)
-	{
-		return 0.9f;
-	}
-	return 1.0f;
-}
 
 //
 // BotIsValidTarget
 //
-// Description: Is this target at all valid?
-// Written: 10/31/2002
-//
-qboolean BotIsValidTarget
-(
-	bot_state_t* bs,
-	int target,
-	int curenemy
-)
-{
-	// Local Variables ////////////////////////////////////////////////////////
 
-	// Info about the target
-	aas_entityinfo_t entinfo;
-
-	///////////////////////////////////////////////////////////////////////////
-
-	// Fill in the info for this potential target
-	BotEntityInfo(target, &entinfo);
-
-	// We are not our own enemy.  Ever.  At least in the game.  In real life, it
-	// happens all the time.
-	if (target == bs->client)
-		return qfalse;
-
-	// if it's the current enemy, don't do more analysis
-	if (target == curenemy)
-		return qfalse;
-
-	// Fill in the info for this potential target
-	BotEntityInfo(target, &entinfo);
-
-	// Skip clients who are no longer good.
-	if (!entinfo.valid)
-		return qfalse;
-
-	// See if the enemy has a notarget on it, and skip if so.
-	if (g_entities[target].flags & FL_NOTARGET)
-		return qfalse;
-
-	//if on the same team
-	if (BotSameTeam(bs, target))
-		return qfalse;
-
-	// xkan, 1/6/2003 - if target is civilian
-	if (g_entities[target].client->isCivilian)
-		return qfalse;	// don't target civilian
-
-	//if the enemy isn't dead and the enemy isn't the bot self
-	if (EntityIsDead(&entinfo) || entinfo.number == bs->entitynum)
-		return qfalse;
-
-	//if the enemy is invisible and not shooting
-	if (EntityIsInvisible(&entinfo) && !EntityIsShooting(&entinfo))
-		return qfalse;
-
-	// TAT 10/10/2002
-	//		If it's disguised, don't target them
-	if (g_entities[target].client->ps.powerups[PW_OPS_DISGUISED])
-		return qfalse;
-
-	// If we are not mounted on an MG42, or sniping, then ignore clients that are not in a valid area
-	if (!(bs->cur_ps.eFlags & EF_MG42_ACTIVE) && !(bs->flags & BFL_SNIPING))
-	{
-		// if they are not in a valid area
-		if (!BotGetArea(target))
-			return qfalse;
-	} // if (!(bs->script.flags & BSFL_MOUNT_MG42))...
-
-	// He's OK to use as a target
-	return qtrue;
-}
-//
-// BotIsValidTarget
-//
-
-//
-// BotFindEnemies
-//
-// Description: Set up our danger spots
-// Written: 12/26/2002
-//
-void BotFindEnemies
-(
-	bot_state_t* bs,
-	int* dangerSpots,
-	int* dangerSpotCount
-)
-{
-	int i;
-	float dist;
-	aas_entityinfo_t entinfo;
-	vec3_t dir;
-
-	// Loop through all potential targets
-	for (i = 0; i < level.maxclients; i++)
-	{
-		// Fill in the info for this potential target
-		BotEntityInfo(i, &entinfo);
-
-		// Is it a valid target?  Puts all checks in one place
-		if (!BotIsValidTarget(bs, i, -1))
-			continue;
-
-		//calculate the distance towards the enemy
-		VectorSubtract(entinfo.origin, bs->origin, dir);
-		dist = VectorLength(dir);
-
-		// if this enemy is too far, skip her
-		if (dist > kBOT_MAX_RETREAT_ENEMY_DIST)
-			continue;
-
-		// Add this guy's area to the list
-		dangerSpots[*dangerSpotCount] = BotGetArea(i);
-
-		// Record that we have one more guy
-		(*dangerSpotCount)++;
-	}
-}
 //
 // BotFindEnemies
 //
@@ -4001,14 +3274,6 @@ void BotAimAtEnemy(bot_state_t* bs) {
 
 /*
 ==================
-BotAimAtEnemySP
-==================
-*/
-void BotAimAtEnemySP(bot_state_t* bs) {
-}
-
-/*
-==================
 BotMoveWhileFiring
 ==================
 */
@@ -4496,18 +3761,6 @@ vec3_t MOVEDIR_UP = { 0,  0,  1 };
 vec3_t VEC_DOWN = { 0, -2,  0 };
 vec3_t MOVEDIR_DOWN = { 0,  0, -1 };
 
-void BotSetMovedir(vec3_t angles, vec3_t movedir) {
-	if (VectorCompare(angles, VEC_UP)) {
-		VectorCopy(MOVEDIR_UP, movedir);
-	}
-	else if (VectorCompare(angles, VEC_DOWN)) {
-		VectorCopy(MOVEDIR_DOWN, movedir);
-	}
-	else {
-		AngleVectors(angles, movedir, NULL, NULL);
-	}
-}
-
 void BotModelMinsMaxs(int modelindex, vec3_t mins, vec3_t maxs) {
 	gentity_t* ent;
 	int i;
@@ -4762,8 +4015,6 @@ void BotCheckEvents(bot_state_t* bs, entityState_t* state) {
 	//@TEST.  See if this is ever called when the state->number isn't us!
 	if (state->number != bs->client)
 	{
-		int foo;
-		foo = 7;
 	} // if (state->number != bs->client)...
 		//if it's an event only entity
 	if (state->eType > ET_EVENTS) {
@@ -4879,9 +4130,6 @@ BotCheckAlert
 #define AISTATE_RELAXING_STAGE2 60000		// bot is in high alert
 #define AISTATE_RELAXING_FOOTSTEP 4000		// time it takes to relax from foot step hearing
 
-void BotCheckAlert(bot_state_t* bs) {
-}
-
 // END		Mad Doctor I changes, 8/15/2002
 
 //============================================================================
@@ -4889,65 +4137,6 @@ void BotCheckAlert(bot_state_t* bs) {
 // Start	TAT 9/23/2002
 
 // Update recon state information for a bot
-void BotUpdateReconInfo(bot_state_t* bs)
-{
-	// Index for looping through entities
-	int i = 0;
-
-	// Detailed info about the entities
-	aas_entityinfo_t entinfo;
-
-	// Only relevant for Single Player
-	if (!BotSinglePlayer() && !BotCoop())
-		return;
-
-	// See if I've been hit.
-	if (bs->lasthealth > bs->inventory[INVENTORY_HEALTH])
-	{
-		bs->reconInfo = BOTRECON_UNDERFIRE;
-		return;
-	}
-
-	// want to update if we've been hit above regardless, since that's worse than just spotting an enemy
-	//		but now if it's not all clear, we don't need to do any further updates
-	if (bs->reconInfo != BOTRECON_ALLCLEAR)
-		return;
-
-	// not hit, no enemies spotted, so see if we can find anyone
-	// Check all entities to see if someone near me is shooting
-	for (i = 0; i < level.maxclients; i++)
-	{
-		// We don't count
-		if (i == bs->client)
-			continue;
-
-		// Fill in the detailed bot info
-		BotEntityInfo(i, &entinfo);
-
-		// Skip invalid entities
-		if (!entinfo.valid)
-			continue;
-
-		// if the enemy isn't dead and the enemy isn't the bot self
-		if (EntityIsDead(&entinfo) || entinfo.number == bs->entitynum)
-			continue;
-
-		// if the enemy is invisible
-		if (EntityIsInvisible(&entinfo))
-			continue;
-
-		// if it's an ally, skip it
-		if (BotSameTeam(bs, entinfo.number))
-			continue;
-
-		// If I can see the bot, then we're done
-		if (BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 120, entinfo.number, NULL))
-		{
-			bs->reconInfo = BOTRECON_ENEMYSPOTTED;
-			return;
-		}
-	}
-}
 
 // End		TAT 9/23/2002
 
@@ -5263,44 +4452,6 @@ void BotDeathmatchAI(bot_state_t* bs, float thinktime)
 }
 
 /*
-==================
-BotSetupDeathmatchAI
-==================
-*/
-void BotSetupDeathmatchAI(void) {
-	int ent, modelnum;
-	char model[128];
-
-	gametype = trap_Cvar_VariableIntegerValue("g_gametype");
-
-	trap_Cvar_Register(&bot_rocketjump, "bot_rocketjump", "0", 0);
-	trap_Cvar_Register(&bot_grapple, "bot_grapple", "0", 0);
-	trap_Cvar_Register(&bot_fastchat, "bot_fastchat", "0", 0);
-	trap_Cvar_Register(&bot_nochat, "bot_nochat", "1", CVAR_ROM);
-	trap_Cvar_Register(&bot_testrchat, "bot_testrchat", "0", 0);
-	//
-	max_bspmodelindex = 0;
-	for (ent = trap_AAS_NextBSPEntity(0); ent; ent = trap_AAS_NextBSPEntity(ent)) {
-		if (!trap_AAS_ValueForBSPEpairKey(ent, "model", model, sizeof(model))) continue;
-		if (model[0] == '*') {
-			modelnum = atoi(model + 1);
-			if (modelnum > max_bspmodelindex)
-				max_bspmodelindex = modelnum;
-		}
-	}
-	//initialize the waypoint heap
-	BotInitWaypoints();
-}
-
-/*
-==================
-BotShutdownDeathmatchAI
-==================
-*/
-void BotShutdownDeathmatchAI(void) {
-}
-
-/*
 ===============
 BotSetBlockEnt
 ===============
@@ -5349,34 +4500,6 @@ void BotMoveToIntermission(int client) {
 				//}
 			}
 		}
-	}
-}
-
-/*
-================
-BotRecordTeamChange
-================
-*/
-void BotRecordTeamChange(int client) {
-	int team;
-	int i;
-	bot_state_t* bs;
-
-	team = g_entities[client].client->sess.sessionTeam;
-
-	// greet the new player
-	for (i = 0; i < level.maxclients; i++) {
-		bs = &botstates[i];
-		if (!bs->inuse) {
-			continue;
-		}
-		if (bs->sess.sessionTeam != team) {
-			continue;
-		}
-
-		// Don't use excess voices in Single Player
-		if (!BotSinglePlayer() && !BotCoop())
-			BotVoiceChatAfterIdleTime(bs->client, "Hi", SAY_TEAM, 1000 + rand() % 6000, BOT_SHOWTEXT, 7000, qfalse);
 	}
 }
 
@@ -5504,78 +4627,6 @@ void BotRecordDeath(int client, int enemy) {
 		// we are near the goal
 		BotVoiceChatAfterIdleTime(bs->client, "Incoming", SAY_TEAM, 1000 + rand() % 1000, qfalse, 6000, qfalse);
 	}
-}
-
-/*
-===================
-BotGetAimAccuracySkill
-	Get the bot's aim accuracy and skill accounting for distance from leader,
-	weapon, pose (standing vs. crouching vs. prone)
-===================
-*/
-void BotGetAimAccuracySkill(bot_state_t* bs, float* outAimAccuracy, float* outAimSkill)
-{
-	float aim_accuracy, aim_skill;
-	//weaponinfo_t wi;
-	gclient_t* client = g_entities[bs->client].client;
-	gclient_t* clientEnemy;
-	//
-	// What sort of penalty do we get for being away from a leader
-	float noLeaderPenalty = BotNoLeaderPenalty(bs);
-
-	aim_skill = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_SKILL, 0, 1);
-	//aim_accuracy = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_ACCURACY, 0, 1);
-	//
-	//get the weapon information
-	//trap_BotGetWeaponInfo(bs->ws, bs->weaponnum, &wi);
-	//get the weapon specific aim accuracy and or aim skill
-	if (bs->weaponnum == WP_GRENADE_LAUNCHER || bs->weaponnum == WP_GRENADE_PINEAPPLE) {
-		//aim_accuracy = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_ACCURACY_GRENADELAUNCHER, 0, 1);
-		aim_skill = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_SKILL_GRENADELAUNCHER, 0, 1);
-	}
-	if (bs->weaponnum == WP_PANZERFAUST) {
-		//aim_accuracy = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_ACCURACY_ROCKETLAUNCHER, 0, 1);
-		aim_skill = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_SKILL_ROCKETLAUNCHER, 0, 1);
-	}
-	if (bs->weaponnum == WP_FLAMETHROWER) {
-		//aim_accuracy = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_AIM_ACCURACY_FLAMETHROWER, 0, 1);
-	}
-
-	aim_accuracy = bs->attribs[BOT_AIM_ACCURACY];
-
-	if (aim_skill > 1)
-		aim_skill = 1;
-	if (aim_accuracy > 1)
-		aim_accuracy = 1;
-
-	// The current accuracy is original minus original times penalty
-	aim_accuracy = aim_accuracy
-		* (1.0f - (NO_LEADER_MAX_AIM_PENALTY * noLeaderPenalty));
-
-	if (client->ps.eFlags & EF_PRONE)
-	{
-		// if prone, increase aim accuracy/skill
-		aim_accuracy += (1 - aim_accuracy) * AIM_ACCURACY_BONUS_PRONE;
-		aim_skill += (1 - aim_skill) * AIM_SKILL_BONUS_PRONE;
-	}
-	else if (client->ps.eFlags & EF_CROUCHING)
-		// if crouching, increase aim accuracy
-		aim_accuracy += (1 - aim_accuracy) * AIM_ACCURACY_BONUS_CROUCH;
-
-	if (bs->enemy >= 0 && (clientEnemy = g_entities[bs->enemy].client) != NULL)
-	{
-		// if our enemy is prone/crouching, we are less accurate
-		if (clientEnemy->ps.eFlags & EF_PRONE)
-			aim_accuracy *= (1 - AIM_ACCURACY_ENEMY_PENALTY_PRONE);
-		else if (clientEnemy->ps.eFlags & EF_CROUCHING)
-			aim_accuracy *= (1 - AIM_ACCURACY_ENEMY_PENALTY_CROUCH);
-	}
-
-	// return the result through output params
-	if (outAimAccuracy)
-		*outAimAccuracy = aim_accuracy;
-	if (outAimSkill)
-		*outAimSkill = aim_skill;
 }
 
 /*
@@ -6044,59 +5095,6 @@ int BotMovementAutonomyForString(char* string)
 
 /*
 =================
-BotStringForMovementAutonomy
-=================
-*/
-char* BotStringForMovementAutonomy(int value)
-{
-	switch (value) {
-	case BMA_LOW: return "LOW";
-	case BMA_MEDIUM: return "MEDIUM";
-	case BMA_HIGH: return "HIGH";
-	}
-	//
-	return "(unknown)";
-}
-
-/*
-=================
-BotWeaponAutonomyForString
-=================
-*/
-int BotWeaponAutonomyForString(char* string)
-{
-	if (!Q_stricmp(string, "high")) {
-		return BWA_HIGH;
-	}
-	else if (!Q_stricmp(string, "medium")) {
-		return BWA_MEDIUM;
-	}
-	else if (!Q_stricmp(string, "low")) {
-		return BWA_LOW;
-	}
-	else {
-		return -1;
-	}
-}
-
-/*
-=================
-BotStringForWeaponAutonomy
-=================
-*/
-char* BotStringForWeaponAutonomy(int value)
-{
-	switch (value) {
-	case BMA_LOW: return "LOW";
-	case BMA_MEDIUM: return "MEDIUM";
-	case BMA_HIGH: return "HIGH";
-	}
-	//
-	return "(unknown)";
-}
-
-/*
-=================
 BotScriptAutonomyForString
 =================
 */
@@ -6227,57 +5225,6 @@ void BotCheckVoiceChats(bot_state_t* bs) {
 
 /*
 ================
-BotEnemyFire
-================
-*/
-void BotEnemyFire(bot_state_t* bs)
-{
-	if (bs->enemy < 0) {
-		BotFindEnemyMP(bs, -1, qfalse);
-	}
-
-	if (bs->enemy >= 0) {
-		aas_entityinfo_t entinfo;
-		BotEntityInfo(bs->enemy, &entinfo);
-		//if the enemy is dead
-		if (bs->enemydeath_time) {
-			if (bs->enemydeath_time < trap_AAS_Time() - 0.3) {
-				bs->enemydeath_time = 0;
-
-				bs->enemy = -1;
-			}
-		}
-		else {
-			if (EntityIsDead(&entinfo)) {
-				bs->enemydeath_time = trap_AAS_Time();
-			}
-		}
-		//
-		if (bs->enemy >= 0) {
-			// attack and keep moving
-			if (BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, bs->enemy, NULL)) {
-				//choose the best weapon to fight with
-				BotChooseWeapon(bs);
-
-				// TAT 12/6/2002 - don't use the knife here (only can successfully use it in BattleChase)
-				if (bs->weaponnum != WP_KNIFE)
-				{
-					//aim at the enemy
-					BotAimAtEnemySP(bs);
-					//attack the enemy if possible
-					if (bs->weaponnum == bs->cur_ps.weapon)
-						BotCheckAttack(bs);
-				}
-			}
-			else {
-				bs->enemy = -1;
-			}
-		}
-	}
-}
-
-/*
-================
 BotShareLastAttacked
 ================
 */
@@ -6329,97 +5276,6 @@ qboolean BotEnemyCarryingFlag(int entnum) {
 	}
 	//
 	return qfalse;
-}
-
-/*
-==============
-BotLastAttacked
-==============
-*/
-int BotLastAttacked(bot_state_t* bs)
-{
-	if (!g_entities[bs->client].botLastAttackedTime) return -99999;	// allow for game starting at time index 0
-	return g_entities[bs->client].botLastAttackedTime;
-}
-
-/*
-==============
-BotLastHurt
-==============
-*/
-int BotLastHurt(bot_state_t* bs)
-{
-	if (!bs->last_pain) return -99999;	// allow for game starting at time index 0
-	return bs->last_pain;
-}
-
-/*
-=================
-BotSeekCover
-=================
-*/
-qboolean BotSeekCover(bot_state_t* bs)
-{
-	int area, enemyarea;
-	vec3_t autonomyPos;
-	//static int lastcall;
-
-	if (bs->enemy < 0) return qfalse;
-
-	// TAT 10/8/2002
-	//		If I'm in an invalid area, then don't do this, it will crash
-	if (bs->areanum == 0)
-		return qfalse;
-
-	//
-	// limit calls
-	//if (bs->lastSeekCover >= level.time - 500) return qfalse;	// dont hog calls
-	//if (lastcall == level.time) return qfalse;
-	//lastcall = level.time;
-
-	// look for a place to hide from our enemy
-	BotGetMovementAutonomyPos(bs, autonomyPos);
-	//
-	enemyarea = BotGetArea(bs->enemy);
-	//
-	area = trap_AAS_NearestHideArea(bs->client, bs->origin, bs->areanum, bs->enemy, g_entities[bs->enemy].r.currentOrigin, enemyarea, bs->tfl, BotGetMovementAutonomyRange(bs, NULL), autonomyPos);
-	//
-	if (area) {
-		// get the area waypoint, and return qtrue
-		BotClearGoal(&bs->hidegoal);
-		if (trap_AAS_AreaWaypoint(area, bs->hidegoal.origin)) {
-			bs->hidegoal.areanum = area;
-			return qtrue;
-		}
-	}
-	//
-	return qfalse;
-}
-
-/*
-=================
-BotGetEye
-=================
-*/
-float* BotGetEye(int entnum)
-{
-#define	BOT_GETEYE_NUMEYES	9
-	static vec3_t	eyes[BOT_GETEYE_NUMEYES];
-	static int lastEye = 0;
-	float* eye;
-	//
-	if (entnum < 0 || entnum >= level.maxclients) {
-		G_Error("BotGetEye: entnum out of range");
-		return NULL;
-	}
-	//
-	eye = &eyes[lastEye][0];
-	if (++lastEye >= BOT_GETEYE_NUMEYES) lastEye = 0;
-	//
-	VectorCopy(g_entities[entnum].client->ps.origin, eye);
-	eye[2] += g_entities[entnum].client->ps.viewheight;
-	//
-	return eye;
 }
 
 /*
@@ -6581,16 +5437,6 @@ int BotTravelTimeToEntity(bot_state_t* bs, int entnum)
 }
 
 // How far can a bot go to seek cover?
-int BotGetSeekCoverRange(bot_state_t* bs, int targetEntity);
-
-/*
-==============
-BotBattleNewNode
-==============
-*/
-qboolean BotBattleNewNode(bot_state_t* bs) {
-	return qfalse;
-}
 
 /*
 ===============
@@ -6651,26 +5497,6 @@ qboolean BotDirectMoveToGoal(bot_state_t* bs, bot_goal_t* goal, bot_moveresult_t
 			return qtrue;
 		}
 	}
-	//
-	return qfalse;
-}
-/*
-=================
-BotEntityTargetClassnameMatch
-=================
-*/
-qboolean BotEntityTargetClassnameMatch(int entityNum, const char* classname)
-{
-	gentity_t* ent;
-	//
-	if (entityNum < 0 || entityNum > level.num_entities) return qfalse;
-	ent = BotGetEntity(entityNum);
-	if (!ent->inuse) return qfalse;
-	if (!ent->target) return qfalse;
-	if (!ent->target_ent) return qfalse;
-	if (!ent->target_ent->inuse) return qfalse;
-	//
-	if (!Q_stricmp(ent->target_ent->classname, classname)) return qtrue;
 	//
 	return qfalse;
 }
@@ -6839,39 +5665,6 @@ BotHealthScale
 */
 float BotHealthScale(int entnum) {
 	return g_entities[entnum].health / (float)g_entities[entnum].client->ps.stats[STAT_MAX_HEALTH];
-}
-
-/*
-==================
-EnemyIsCloseEnoughToFight()
-==================
-
-Returns true if we can do the battle fight.
-Returns false if enemy is too far or not visible
-
-*/
-qboolean EnemyIsCloseEnoughToFight
-(
-	bot_state_t* bs
-)
-{
-	// Local Variables ////////////////////////////////////////////////////////
-	aas_entityinfo_t entinfo;
-	///////////////////////////////////////////////////////////////////////////
-
-	// Get location of enemy and other info.
-	BotEntityInfo(bs->enemy, &entinfo);
-
-	// If we've got the knife, the enemy isn't visible, or the enemy is too far, we
-	// can't use battle fight.
-	if ((bs->weaponnum == WP_KNIFE)
-		|| !BotEntityVisible(bs->entitynum, bs->eye, bs->viewangles, 360, bs->enemy, NULL)
-		|| (VectorDistanceSquared(bs->origin, entinfo.origin) > SQR(kBOT_CHASE_RANGE))
-		)
-		return qfalse;
-
-	// Otherwise, we're good to fight
-	return qtrue;
 }
 
 // TAT 11/21/2002

@@ -839,9 +839,7 @@ void CG_AddParticles(void)
 	float			alpha;
 	float			time, time2;
 	vec3_t			org;
-	int				color;
 	cparticle_t* active, * tail;
-	int				type;
 	vec3_t			rotate_ang;
 
 	if (!initparticles)
@@ -942,7 +940,6 @@ void CG_AddParticles(void)
 		if (alpha > 1.0)
 			alpha = 1;
 
-		color = p->color;
 
 		time2 = time * time;
 
@@ -950,7 +947,6 @@ void CG_AddParticles(void)
 		org[1] = p->org[1] + p->vel[1] * time + p->accel[1] * time2;
 		org[2] = p->org[2] + p->vel[2] * time + p->accel[2] * time2;
 
-		type = p->type;
 
 		CG_AddParticleToScene(p, org, alpha);
 	}
@@ -1028,122 +1024,6 @@ void CG_ParticleSnowFlurry(qhandle_t pshader, centity_t* cent)
 		p->accel[0] = crandom() * 16;
 		p->accel[1] = crandom() * 16;
 	}
-}
-
-void CG_ParticleSnow(qhandle_t pshader, vec3_t origin, vec3_t origin2, int turb, float range, int snum)
-{
-	cparticle_t* p;
-
-	if (!pshader)
-		CG_Printf("CG_ParticleSnow pshader == ZERO!\n");
-
-	if (!free_particles)
-		return;
-	p = free_particles;
-	free_particles = p->next;
-	p->next = active_particles;
-	active_particles = p;
-	p->time = cg.time;
-	p->color = 0;
-	p->alpha = 0.40;
-	p->alphavel = 0;
-	p->start = origin[2];
-	p->end = origin2[2];
-	p->pshader = pshader;
-	p->height = 1;
-	p->width = 1;
-
-	p->vel[2] = -50;
-
-	if (turb)
-	{
-		p->type = P_WEATHER_TURBULENT;
-		p->vel[2] = -50 * 1.3;
-	}
-	else
-	{
-		p->type = P_WEATHER;
-	}
-
-	VectorCopy(origin, p->org);
-
-	p->org[0] = p->org[0] + (crandom() * range);
-	p->org[1] = p->org[1] + (crandom() * range);
-	p->org[2] = p->org[2] + (crandom() * (p->start - p->end));
-
-	p->vel[0] = p->vel[1] = 0;
-
-	p->accel[0] = p->accel[1] = p->accel[2] = 0;
-
-	if (turb)
-	{
-		p->vel[0] = crandom() * 16;
-		p->vel[1] = crandom() * 16;
-	}
-
-	// Rafael snow pvs check
-	p->snum = snum;
-	p->link = qtrue;
-}
-
-void CG_ParticleBubble(qhandle_t pshader, vec3_t origin, vec3_t origin2, int turb, float range, int snum)
-{
-	cparticle_t* p;
-	float		randsize;
-
-	if (!pshader)
-		CG_Printf("CG_ParticleSnow pshader == ZERO!\n");
-
-	if (!free_particles)
-		return;
-	p = free_particles;
-	free_particles = p->next;
-	p->next = active_particles;
-	active_particles = p;
-	p->time = cg.time;
-	p->color = 0;
-	p->alpha = 0.40;
-	p->alphavel = 0;
-	p->start = origin[2];
-	p->end = origin2[2];
-	p->pshader = pshader;
-
-	randsize = 1 + (crandom() * 0.5);
-
-	p->height = randsize;
-	p->width = randsize;
-
-	p->vel[2] = 50 + (crandom() * 10);
-
-	if (turb)
-	{
-		p->type = P_BUBBLE_TURBULENT;
-		p->vel[2] = 50 * 1.3;
-	}
-	else
-	{
-		p->type = P_BUBBLE;
-	}
-
-	VectorCopy(origin, p->org);
-
-	p->org[0] = p->org[0] + (crandom() * range);
-	p->org[1] = p->org[1] + (crandom() * range);
-	p->org[2] = p->org[2] + (crandom() * (p->start - p->end));
-
-	p->vel[0] = p->vel[1] = 0;
-
-	p->accel[0] = p->accel[1] = p->accel[2] = 0;
-
-	if (turb)
-	{
-		p->vel[0] = crandom() * 4;
-		p->vel[1] = crandom() * 4;
-	}
-
-	// Rafael snow pvs check
-	p->snum = snum;
-	p->link = qtrue;
 }
 
 void CG_ParticleSmoke(qhandle_t pshader, centity_t* cent)
@@ -1326,51 +1206,6 @@ void CG_ParticleBulletDebris(vec3_t org, vec3_t vel, int duration)
 
 // DHM - Nerve :: bullets hitting dirt
 
-void CG_ParticleDirtBulletDebris(vec3_t org, vec3_t vel, int duration)
-{
-	int r = rand() % 3;
-	cparticle_t* p;
-
-	if (!free_particles)
-		return;
-	p = free_particles;
-	free_particles = p->next;
-	p->next = active_particles;
-	active_particles = p;
-	p->time = cg.time;
-
-	p->endtime = cg.time + duration;
-	p->startfade = cg.time + duration / 2;
-
-	p->color = EMISIVEFADE;
-	p->alpha = 1.0;
-	p->alphavel = 0;
-
-	p->height = 1.2;
-	p->width = 1.2;
-	p->endheight = 4.5;
-	p->endwidth = 4.5;
-
-	if (r == 0)
-		p->pshader = cgs.media.dirtParticle1Shader;
-	else if (r == 1)
-		p->pshader = cgs.media.dirtParticle2Shader;
-	else
-		p->pshader = cgs.media.dirtParticle3Shader;
-
-	p->type = P_SMOKE;
-
-	VectorCopy(org, p->org);
-
-	p->vel[0] = vel[0];
-	p->vel[1] = vel[1];
-	p->vel[2] = vel[2];
-	p->accel[0] = p->accel[1] = p->accel[2] = 0;
-
-	p->accel[2] = -330;
-	p->vel[2] += -20;
-}
-
 // NERVE - SMF :: the core of the dirt explosion
 void CG_ParticleDirtBulletDebris_Core(vec3_t org, vec3_t vel, int duration, float width, float height, float alpha, qhandle_t shader) {
 	cparticle_t* p;
@@ -1425,11 +1260,6 @@ void CG_ParticleExplosion(char* animStr, vec3_t origin, vec3_t vel, int duration
 	cparticle_t* p;
 	int anim;
 
-#if 0	// rain - this is arguably not legal...  it seems to mostly be a
-	// debugging thing anyway, so I'm killing it for now
-	if (animStr < (char*)10)
-		CG_Error("CG_ParticleExplosion: animStr is probably an index rather than a string");
-#endif
 
 	// find the animation string
 	for (anim = 0; shaderAnimNames[anim]; anim++) {
@@ -1481,81 +1311,7 @@ void CG_ParticleExplosion(char* animStr, vec3_t origin, vec3_t vel, int duration
 }
 
 // Rafael Shrapnel
-void CG_AddParticleShrapnel(localEntity_t* le)
-{
-	return;
-}
 // done.
-
-int CG_NewParticleArea(int num)
-{
-	// const char *str;
-	char* str;
-	char* token;
-	int type;
-	vec3_t origin, origin2;
-	int		i;
-	float range = 0;
-	int turb;
-	int	numparticles;
-	int	snum;
-
-	str = (char*)CG_ConfigString(num);
-	if (!str[0])
-		return (0);
-
-	// returns type 128 64 or 32
-	token = COM_Parse(&str);
-	type = atoi(token);
-
-	if (type == 1)
-		range = 128;
-	else if (type == 2)
-		range = 64;
-	else if (type == 3)
-		range = 32;
-	else if (type == 0)
-		range = 256;
-	else if (type == 4)
-		range = 8;
-	else if (type == 5)
-		range = 16;
-	else if (type == 6)
-		range = 32;
-	else if (type == 7)
-		range = 64;
-
-	for (i = 0; i < 3; i++)
-	{
-		token = COM_Parse(&str);
-		origin[i] = atof(token);
-	}
-
-	for (i = 0; i < 3; i++)
-	{
-		token = COM_Parse(&str);
-		origin2[i] = atof(token);
-	}
-
-	token = COM_Parse(&str);
-	numparticles = atoi(token);
-
-	token = COM_Parse(&str);
-	turb = atoi(token);
-
-	token = COM_Parse(&str);
-	snum = atoi(token);
-
-	for (i = 0; i < numparticles; i++)
-	{
-		if (type >= 4)
-			CG_ParticleBubble(cgs.media.waterBubbleShader, origin, origin2, turb, range, snum);
-		else
-			CG_ParticleSnow(cgs.media.snowShader, origin, origin2, turb, range, snum);
-	}
-
-	return (1);
-}
 
 void	CG_SnowLink(centity_t* cent, qboolean particleOn)
 {
@@ -1836,50 +1592,6 @@ void CG_OilSlickRemove(centity_t* cent)
 	}
 }
 
-qboolean ValidBloodPool(vec3_t start)
-{
-#define EXTRUDE_DIST	0.5
-
-	vec3_t	angles;
-	vec3_t	right, up;
-	vec3_t	this_pos, x_pos, center_pos, end_pos;
-	float	x, y;
-	float	fwidth, fheight;
-	trace_t	trace;
-	vec3_t	normal;
-
-	fwidth = 16;
-	fheight = 16;
-
-	VectorSet(normal, 0, 0, 1);
-
-	vectoangles(normal, angles);
-	AngleVectors(angles, NULL, right, up);
-
-	VectorMA(start, EXTRUDE_DIST, normal, center_pos);
-
-	for (x = -fwidth / 2; x < fwidth; x += fwidth)
-	{
-		VectorMA(center_pos, x, right, x_pos);
-
-		for (y = -fheight / 2; y < fheight; y += fheight)
-		{
-			VectorMA(x_pos, y, up, this_pos);
-			VectorMA(this_pos, -EXTRUDE_DIST * 2, normal, end_pos);
-
-			CG_Trace(&trace, this_pos, NULL, NULL, end_pos, -1, CONTENTS_SOLID);
-
-			if (trace.entityNum < (MAX_ENTITIES - 1)) // may only land on world
-				return qfalse;
-
-			if (!(!trace.startsolid && trace.fraction < 1))
-				return qfalse;
-		}
-	}
-
-	return qtrue;
-}
-
 #define NORMALSIZE	16
 #define LARGESIZE	32
 
@@ -1969,113 +1681,6 @@ void CG_ParticleBloodCloud(centity_t* cent, vec3_t origin, vec3_t dir)
 		p->color = BLOODRED;
 
 		p->alpha = 0.75;
-	}
-}
-
-void CG_ParticleBloodCloudZombie(centity_t* cent, vec3_t origin, vec3_t dir)
-{
-	float	length;
-	float	dist;
-	float	crittersize;
-	vec3_t	angles, forward;
-	vec3_t	point;
-	cparticle_t* p;
-	int		i;
-
-	dist = 0;
-
-	length = VectorLength(dir);
-	vectoangles(dir, angles);
-	AngleVectors(angles, forward, NULL, NULL);
-
-	if (cent->currentState.density == 0) // normal ai size
-		crittersize = NORMALSIZE / 4;
-	else
-		crittersize = LARGESIZE / 3;
-
-	if (length)
-		dist = length / crittersize;
-
-	if (dist < 1)
-		dist = 1;
-
-	VectorCopy(origin, point);
-
-	for (i = 0; i < dist; i++)
-	{
-		VectorMA(point, crittersize, forward, point);
-
-		if (!free_particles)
-			return;
-
-		p = free_particles;
-		free_particles = p->next;
-		p->next = active_particles;
-		active_particles = p;
-
-		p->time = cg.time;
-		p->alpha = 0.2;
-		p->alphavel = 0;
-		p->roll = 0;
-
-		p->pshader = cgs.media.bloodCloudShader;
-
-		// RF, stay around for long enough to expand and dissipate naturally
-		if (length)
-			p->endtime = cg.time + 3500 + (crandom() * 2000);
-		else
-			p->endtime = cg.time + 750 + (crandom() * 500);
-
-		p->startfade = cg.time;
-
-		if (cent->currentState.density == 0) // normal ai size
-		{
-			p->width = NORMALSIZE;
-			p->height = NORMALSIZE;
-
-			// RF, expand while falling
-			p->endheight = NORMALSIZE * 4.0;
-			p->endwidth = NORMALSIZE * 4.0;
-		}
-		else // large frame
-		{
-			p->width = LARGESIZE;
-			p->height = LARGESIZE;
-
-			// RF, expand while falling
-			p->endheight = LARGESIZE * 3.0;
-			p->endwidth = LARGESIZE * 3.0;
-		}
-
-		if (!length)
-		{
-			p->width *= 0.2;
-			p->height *= 0.2;
-
-			p->endheight = NORMALSIZE;
-			p->endwidth = NORMALSIZE;
-		}
-
-		p->type = P_SMOKE;
-
-		VectorCopy(origin, p->org);
-
-		p->vel[0] = crandom() * 6;
-		p->vel[1] = crandom() * 6;
-		p->vel[2] = random() * 6;
-
-		// RF, add some gravity/randomness
-		p->accel[0] = crandom() * 3;
-		p->accel[1] = crandom() * 3;
-		p->accel[2] = -PARTICLE_GRAVITY * 0.2;
-
-		VectorClear(p->accel);
-
-		p->rotate = qfalse;
-
-		p->roll = rand() % 179;
-
-		p->color = ZOMBIE;
 	}
 }
 
@@ -2239,43 +1844,3 @@ void CG_ParticleDust(centity_t* cent, vec3_t origin, vec3_t dir)
 	}
 }
 
-void CG_ParticleMisc(qhandle_t pshader, vec3_t origin, int size, int duration, float alpha)
-{
-	cparticle_t* p;
-
-	if (!pshader)
-		CG_Printf("CG_ParticleImpactSmokePuff pshader == ZERO!\n");
-
-	if (!free_particles)
-		return;
-
-	p = free_particles;
-	free_particles = p->next;
-	p->next = active_particles;
-	active_particles = p;
-	p->time = cg.time;
-	p->alpha = 1.0;
-	p->alphavel = 0;
-	p->roll = rand() % 179;
-
-	p->pshader = pshader;
-
-	if (duration > 0)
-		p->endtime = cg.time + duration;
-	else
-		p->endtime = duration;
-
-	p->startfade = cg.time;
-
-	p->width = size;
-	p->height = size;
-
-	p->endheight = size;
-	p->endwidth = size;
-
-	p->type = P_SPRITE;
-
-	VectorCopy(origin, p->org);
-
-	p->rotate = qfalse;
-}

@@ -275,17 +275,6 @@ ipXPStorage_t* G_FindXPBackup(char* from) {
 /*
  Check to see if the user is trying to sneak back in with g_enforcemaxlives enabled
 */
-qboolean G_FilterMaxLivesPacket(char* from)
-{
-	int		i;
-
-	for (i = 0; i < numMaxLivesFilters; i++)
-	{
-		if (!Q_stricmp(guidMaxLivesFilters[i].compare, from))
-			return 1;
-	}
-	return 0;
-}
 
 #ifdef USEXPSTORAGE
 void G_StoreXPBackup(void) {
@@ -921,11 +910,6 @@ void Svcmd_Campaign_f(void) {
 
 	// we got a campaign, start it
 	trap_Cvar_Set("g_gametype", va("%i", GT_WOLF_CAMPAIGN));
-#if 0
-	if (g_developer.integer)
-		trap_SendConsoleCommand(EXEC_APPEND, va("devmap %s\n", campaign->mapnames[0]));
-	else
-#endif
 		trap_SendConsoleCommand(EXEC_APPEND, va("map %s\n", campaign->mapnames[0]));
 }
 

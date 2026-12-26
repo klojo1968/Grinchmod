@@ -19,9 +19,6 @@
 #define PM_IsSinglePlayerGame() (PM_GameType == GT_SINGLE_PLAYER || PM_GameType == GT_COOP)
 
 // JPW NERVE -- stuck this here so it can be seen client & server side
-float Com_GetFlamethrowerRange(void) {
-	return 2500; // multiplayer range is longer for balance
-}
 // jpw
 
 pmove_t* pm;
@@ -33,9 +30,7 @@ float	pm_stopspeed = 100;
 
 //----(SA)	modified
 float	pm_waterSwimScale = 0.5;
-float	pm_waterWadeScale = 0.70;
 float	pm_slagSwimScale = 0.30;
-float	pm_slagWadeScale = 0.70;
 
 float	pm_proneSpeedScale = 0.21;	// was: 0.18 (too slow) then: 0.24 (too fast)
 
@@ -48,7 +43,6 @@ float	pm_flyaccelerate = 8;
 float	pm_friction = 6;
 float	pm_waterfriction = 1;
 float	pm_slagfriction = 1;
-float	pm_flightfriction = 3;
 float	pm_ladderfriction = 14;
 float	pm_spectatorfriction = 5.0f;
 
@@ -1092,22 +1086,6 @@ static void PM_WaterMove(void) {
 		PM_WaterJumpMove();
 		return;
 	}
-#if 0
-	// jump = head for surface
-	if (pm->cmd.upmove >= 10) {
-		if (pm->ps->velocity[2] > -300) {
-			if (pm->watertype == CONTENTS_WATER) {
-				pm->ps->velocity[2] = 100;
-			}
-			else if (pm->watertype & CONTENTS_SLIME) {
-				pm->ps->velocity[2] = 80;
-			}
-			else {
-				pm->ps->velocity[2] = 50;
-			}
-		}
-	}
-#endif
 	PM_Friction();
 
 	scale = PM_CmdScale(&pm->cmd);
@@ -1160,21 +1138,6 @@ static void PM_WaterMove(void) {
 }
 
 // TTimo gcc: defined but not used
-#if 0
-/*
-===================
-PM_InvulnerabilityMove
-
-Only with the invulnerability powerup
-===================
-*/
-static void PM_InvulnerabilityMove(void) {
-	pm->cmd.forwardmove = 0;
-	pm->cmd.rightmove = 0;
-	pm->cmd.upmove = 0;
-	VectorClear(pm->ps->velocity);
-}
-#endif
 
 /*
 ===================
@@ -1279,15 +1242,6 @@ static void PM_AirMove(void) {
 			pm->ps->velocity, OVERCLIP);
 	}
 
-#if 0
-	//ZOID:  If we are on the grapple, try stair-stepping
-	//this allows a player to use the grapple to pull himself
-	//over a ledge
-	if (pm->ps->pm_flags & PMF_GRAPPLE_PULL)
-		PM_StepSlideMove(qtrue);
-	else
-		PM_SlideMove(qtrue);
-#endif
 
 	PM_StepSlideMove(qtrue);
 
@@ -4083,17 +4037,14 @@ static void PM_Weapon(void) {
 
 	if (!(pm->ps->eFlags & EF_PRONE) && (pml.groundTrace.surfaceFlags & SURF_SLICK)) {
 		float fwdmove_knockback = 0.f;
-		float bckmove_knockback = 0.f;
 
 		switch (pm->ps->weapon) {
 		case WP_MOBILE_MG42:	fwdmove_knockback = 4000.f;
 			fwdmove_knockback = 400.f;
 			break;
 		case WP_PANZERFAUST:	fwdmove_knockback = 32000.f;
-			bckmove_knockback = 1200.f;
 			break;
 		case WP_FLAMETHROWER:	fwdmove_knockback = 2000.f;
-			bckmove_knockback = 40.f;
 			break;
 		}
 
@@ -5466,35 +5417,6 @@ void PmoveSingle(pmove_t* pmove) {
 		pm->cmd.rightmove = 0;
 		pm->cmd.upmove = 0;
 
-#if 0
-		VectorClear(pm->ps->velocity);
-
-		// set watertype, and waterlevel
-		PM_SetWaterLevel();
-		pml.previous_waterlevel = pmove->waterlevel;
-
-		// set mins, maxs, and viewheight
-		PM_CheckDuck();
-
-		// set groundentity
-		PM_GroundTrace();
-
-		// handle movement (gravity)
-		{
-			vec3_t	endVelocity;
-			VectorCopy(pm->ps->velocity, endVelocity);
-			endVelocity[2] -= pm->ps->gravity * pml.frametime;
-			pm->ps->velocity[2] = (pm->ps->velocity[2] + endVelocity[2]) * 0.5;
-			if (pml.groundPlane)
-				PM_ClipVelocity(pm->ps->velocity, pml.groundTrace.plane.normal, pm->ps->velocity, OVERCLIP);
-		}
-
-		PM_Weapon();
-
-		BG_AnimScriptAnimation(pm->ps, pm->character->animModelInfo, ANIM_MT_IDLE, qtrue);
-
-		return;
-#endif
 	}
 
 	// set watertype, and waterlevel

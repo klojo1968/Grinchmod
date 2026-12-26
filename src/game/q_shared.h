@@ -208,8 +208,6 @@ static inline float idSqrt(float x) {
 
 #define	PATH_SEP '/'
 
-void Sys_PumpEvents(void);
-
 #endif
 
 //======================= LINUX DEFINES =================================
@@ -395,7 +393,6 @@ void Snd_Memset(void* dest, const int val, const size_t count);
 #endif
 
 void Com_Memset(void* dest, const int val, const size_t count);
-void Com_Memcpy(void* dest, const void* src, const size_t count);
 
 #define CIN_system	1
 #define CIN_loop	2
@@ -468,15 +465,7 @@ extern	vec4_t		colorMdYellow;
 extern	vec4_t		colorMdOrange;
 extern	vec4_t		colorMdBlue;
 
-extern vec4_t		clrBrown;
-extern vec4_t		clrBrownDk;
 extern vec4_t		clrBrownLine;
-extern vec4_t		clrBrownText;
-extern vec4_t		clrBrownTextDk;
-extern vec4_t		clrBrownTextDk2;
-extern vec4_t		clrBrownTextLt;
-extern vec4_t		clrBrownTextLt2;
-extern vec4_t		clrBrownLineFull;
 
 #define GAME_INIT_FRAMES	6
 #define	FRAMETIME			100					// msec
@@ -570,9 +559,6 @@ extern long int lrintf(float x);
 #define	myftol(x) lrintf(x)
 #endif
 
-signed char ClampChar(int i);
-signed short ClampShort(int i);
-
 // this isn't a real cheap function to call!
 int DirToByte(vec3_t dir);
 void ByteToDir(int b, vec3_t dir);
@@ -631,13 +617,7 @@ void _VectorCopy(const vec3_t in, vec3_t out);
 void _VectorScale(const vec3_t in, float scale, vec3_t out);
 void _VectorMA(const vec3_t veca, float scale, const vec3_t vecb, vec3_t vecc);
 
-unsigned ColorBytes3(float r, float g, float b);
-unsigned ColorBytes4(float r, float g, float b, float a);
-
-float NormalizeColor(const vec3_t in, vec3_t out);
-
 float RadiusFromBounds(const vec3_t mins, const vec3_t maxs);
-void ClearBounds(vec3_t mins, vec3_t maxs);
 void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs);
 qboolean PointInBounds(const vec3_t v, const vec3_t mins, const vec3_t maxs);
 int VectorCompare(const vec3_t v1, const vec3_t v2);
@@ -650,11 +630,6 @@ vec_t VectorNormalize(vec3_t v);		// returns vector length
 void VectorNormalizeFast(vec3_t v);		// does NOT return vector length, uses rsqrt approximation
 vec_t VectorNormalize2(const vec3_t v, vec3_t out);
 void VectorInverse(vec3_t v);
-void Vector4Scale(const vec4_t in, vec_t scale, vec4_t out);
-void VectorRotate(vec3_t in, vec3_t matrix[3], vec3_t out);
-int Q_log2(int val);
-
-float Q_acos(float c);
 
 int		Q_rand(int* seed);
 float	Q_random(int* seed);
@@ -675,7 +650,6 @@ float VectorDistanceSquared(vec3_t v1, vec3_t v2);
 void AxisClear(vec3_t axis[3]);
 void AxisCopy(vec3_t in[3], vec3_t out[3]);
 
-void SetPlaneSignbits(struct cplane_s* out);
 int BoxOnPlaneSide(vec3_t emins, vec3_t emaxs, struct cplane_s* plane);
 
 float	AngleMod(float a);
@@ -684,17 +658,14 @@ void	LerpPosition(vec3_t start, vec3_t end, float frac, vec3_t out);
 float	AngleSubtract(float a1, float a2);
 void	AnglesSubtract(vec3_t v1, vec3_t v2, vec3_t v3);
 
-float AngleNormalize2Pi(float angle);
 float AngleNormalize360(float angle);
 float AngleNormalize180(float angle);
 float AngleDelta(float angle1, float angle2);
 
-qboolean PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c);
 void ProjectPointOnPlane(vec3_t dst, const vec3_t p, const vec3_t normal);
 void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
 void RotatePointAroundVertex(vec3_t pnt, float rot_x, float rot_y, float rot_z, const vec3_t origin);
 void RotateAroundDirection(vec3_t axis[3], float yaw);
-void MakeNormalVectors(const vec3_t forward, vec3_t right, vec3_t up);
 // perpendicular vector could be replaced by this
 
 int	PlaneTypeForNormal(vec3_t normal);
@@ -706,9 +677,7 @@ void PerpendicularVector(vec3_t dst, const vec3_t src);
 // Ridah
 void GetPerpendicularViewVector(const vec3_t point, const vec3_t p1, const vec3_t p2, vec3_t up);
 void ProjectPointOntoVector(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj);
-void ProjectPointOntoVectorBounded(vec3_t point, vec3_t vStart, vec3_t vEnd, vec3_t vProj);
 float DistanceFromLineSquared(vec3_t p, vec3_t lp1, vec3_t lp2);
-float DistanceFromVectorSquared(vec3_t p, vec3_t lp1, vec3_t lp2);
 // done.
 
 //=============================================
@@ -716,18 +685,14 @@ float DistanceFromVectorSquared(vec3_t p, vec3_t lp1, vec3_t lp2);
 float Com_Clamp(float min, float max, float value);
 
 char* COM_SkipPath(char* pathname);
-void	COM_FixPath(char* pathname);
 void	COM_StripExtension(const char* in, char* out);
 void	COM_StripFilename(char* in, char* out);
-void	COM_DefaultExtension(char* path, int maxSize, const char* extension);
 
 void	COM_BeginParseSession(const char* name);
 void	COM_RestoreParseSession(char** data_p);
-void	COM_SetCurrentParseLine(int line);
 int		COM_GetCurrentParseLine(void);
 char* COM_Parse(char** data_p);
 char* COM_ParseExt(char** data_p, qboolean allowLineBreak);
-int		COM_Compress(char* data_p);
 void	COM_ParseError(char* format, ...)_attribute((format(printf, 1, 2)));
 void	COM_ParseWarning(char* format, ...)_attribute((format(printf, 1, 2)));
 int		Com_ParseInfos(char* buf, int max, char infos[][MAX_INFO_STRING]);
@@ -763,12 +728,9 @@ typedef struct pc_token_s
 void	COM_MatchToken(char** buf_p, char* match);
 
 void SkipBracedSection(char** program);
-void SkipBracedSection_Depth(char** program, int depth); // start at given depth if already
 void SkipRestOfLine(char** data);
 
 void Parse1DMatrix(char** buf_p, int x, float* m);
-void Parse2DMatrix(char** buf_p, int y, int x, float* m);
-void Parse3DMatrix(char** buf_p, int z, int y, int x, float* m);
 
 void	QDECL Com_sprintf(char* dest, int size, const char* fmt, ...)_attribute((format(printf, 3, 4)));
 
@@ -788,8 +750,6 @@ typedef enum {
 
 //=============================================
 
-int Q_isprint(int c);
-int Q_islower(int c);
 int Q_isupper(int c);
 int Q_isalpha(int c);
 int Q_isnumeric(int c);
@@ -802,14 +762,12 @@ int		Q_strncmp(const char* s1, const char* s2, int n);
 int		Q_stricmpn(const char* s1, const char* s2, int n);
 char* Q_strlwr(char* s1);
 char* Q_strupr(char* s1);
-char* Q_strrchr(const char* string, int c);
 
 // buffer size safe library replacements
 void	Q_strncpyz(char* dest, const char* src, int destsize);
 void	Q_strcat(char* dest, int size, const char* src);
 
 // strlen that discounts Quake color sequences
-int Q_PrintStrlen(const char* string);
 // removes color sequences from string
 char* Q_CleanStr(char* string);
 // removes whitespaces and other bad directory characters
@@ -837,17 +795,6 @@ typedef struct
 
 //=============================================
 
-short	LittleShort(short l);
-int		LittleLong(int l);
-qint64  LittleLong64(qint64 l);
-float	LittleFloat(float l);
-
-short	BigShort(short l);
-int		BigLong(int l);
-qint64  BigLong64(qint64 l);
-float	BigFloat(float l);
-
-void	Swap_Init(void);
 char* QDECL va(char* format, ...)_attribute((format(printf, 1, 2)));
 float* tv(float x, float y, float z);
 
@@ -858,11 +805,8 @@ float* tv(float x, float y, float z);
 //
 char* Info_ValueForKey(const char* s, const char* key);
 void Info_RemoveKey(char* s, const char* key);
-void Info_RemoveKey_big(char* s, const char* key);
 void Info_SetValueForKey(char* s, const char* key, const char* value);
-void Info_SetValueForKey_Big(char* s, const char* key, const char* value);
 qboolean Info_Validate(const char* s);
-void Info_NextPair(const char** s, char* key, char* value);
 
 // this is only here so the functions in q_shared.c and bg_*.c can link
 void	QDECL Com_Error(int level, const char* error, ...)_attribute((format(printf, 2, 3)));

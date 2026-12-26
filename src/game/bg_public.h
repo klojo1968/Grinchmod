@@ -266,7 +266,6 @@ typedef struct {
 } cpsFile_t;
 
 qboolean BG_LoadCampaignSave(const char* filename, cpsFile_t* file, const char* profile);
-qboolean BG_StoreCampaignSave(const char* filename, cpsFile_t* file, const char* profile);
 
 typedef struct {
 	const char* campaignShortName;
@@ -861,7 +860,6 @@ typedef enum {
 extern const char* skillNames[SK_NUM_SKILLS];
 extern const char* skillNamesLine1[SK_NUM_SKILLS];
 extern const char* skillNamesLine2[SK_NUM_SKILLS];
-extern const char* medalNames[SK_NUM_SKILLS];
 
 #define NUM_SKILL_LEVELS 5
 extern const int skillLevels[NUM_SKILL_LEVELS];
@@ -1224,7 +1222,6 @@ typedef enum {
 
 // text represenation for scripting
 extern char* animStrings[];		// defined in bg_misc.c
-extern char* animStringsOld[];		// defined in bg_misc.c
 
 typedef enum {
 	WEAP_IDLE1,
@@ -1514,16 +1511,12 @@ extern	int		bg_numItems;
 gitem_t* BG_FindItem(const char* pickupName);
 gitem_t* BG_FindItemForClassName(const char* className);
 gitem_t* BG_FindItemForWeapon(weapon_t weapon);
-gitem_t* BG_FindItemForPowerup(powerup_t pw);
-gitem_t* BG_FindItemForHoldable(holdable_t pw);
-gitem_t* BG_FindItemForAmmo(int weapon);
 //gitem_t *BG_FindItemForKey		( wkey_t k, int *index );
 weapon_t BG_FindAmmoForWeapon(weapon_t weapon);
 weapon_t BG_FindClipForWeapon(weapon_t weapon);
 
 qboolean BG_AkimboFireSequence(int weapon, int akimboClip, int mainClip);
 qboolean BG_IsAkimboWeapon(int weaponNum);
-qboolean BG_IsAkimboSideArm(int weaponNum, playerState_t* ps);
 int BG_AkimboSidearm(int weaponNum);
 
 #define	ITEM_INDEX(x) ((x)-bg_itemlist)
@@ -1619,7 +1612,6 @@ weapon_t BG_WeaponForMOD(int MOD);
 
 qboolean	BG_WeaponInWolfMP(int weapon);
 qboolean	BG_PlayerTouchesItem(playerState_t* ps, entityState_t* item, int atTime);
-qboolean	BG_PlayerSeesItem(playerState_t* ps, entityState_t* item, int atTime);
 qboolean	BG_AddMagicAmmo(playerState_t* ps, int* skill, int teamNum, int numOfClips);
 
 #define	OVERCLIP		1.001
@@ -2017,12 +2009,8 @@ SAVE
 void BG_InitWeaponStrings(void);
 void BG_AnimParseAnimScript(animModelInfo_t* modelInfo, animScriptData_t* scriptData, const char* filename, char* input);
 int BG_AnimScriptAnimation(playerState_t* ps, animModelInfo_t* modelInfo, scriptAnimMoveTypes_t movetype, qboolean isContinue);
-int	BG_AnimScriptCannedAnimation(playerState_t* ps, animModelInfo_t* modelInfo);
 int	BG_AnimScriptEvent(playerState_t* ps, animModelInfo_t* modelInfo, scriptAnimEventTypes_t event, qboolean isContinue, qboolean force);
 int BG_IndexForString(char* token, animStringItem_t* strings, qboolean allowFail);
-int BG_PlayAnimName(playerState_t* ps, animModelInfo_t* animModelInfo, char* animName, animBodyPart_t bodyPart, qboolean setTimer, qboolean isContinue, qboolean force);
-void BG_ClearAnimTimer(playerState_t* ps, animBodyPart_t bodyPart);
-qboolean BG_ValidAnimScript(int clientNum);
 char* BG_GetAnimString(animModelInfo_t* animModelInfo, int anim);
 void BG_UpdateConditionValue(int client, int condition, int value, qboolean checkConversion);
 int BG_GetConditionValue(int client, int condition, qboolean checkConversion);
@@ -2031,9 +2019,7 @@ void BG_SetConditionBitFlag(int client, int condition, int bitNumber);
 void BG_ClearConditionBitFlag(int client, int condition, int bitNumber);
 int BG_GetAnimScriptAnimation(int client, animModelInfo_t* animModelInfo, aistateEnum_t aistate, scriptAnimMoveTypes_t movetype);
 void BG_AnimUpdatePlayerStateConditions(pmove_t* pmove);
-animation_t* BG_AnimationForString(char* string, animModelInfo_t* animModelInfo);
 animation_t* BG_GetAnimationForIndex(animModelInfo_t* animModelInfo, int index);
-int	BG_GetAnimScriptEvent(playerState_t* ps, scriptAnimEventTypes_t event);
 int PM_IdleAnimForWeapon(int weapon);
 int PM_RaiseAnimForWeapon(int weapon);
 void PM_ContinueWeaponAnim(int anim);
@@ -2045,13 +2031,9 @@ bg_playerclass_t* BG_GetPlayerClassInfo(int team, int cls);
 bg_playerclass_t* BG_PlayerClassForPlayerState(playerState_t* ps);
 qboolean BG_ClassHasWeapon(bg_playerclass_t* classInfo, weapon_t weap);
 qboolean BG_WeaponIsPrimaryForClassAndTeam(int classnum, team_t team, weapon_t weapon);
-int BG_ClassWeaponCount(bg_playerclass_t* classInfo, team_t team);
 const char* BG_ShortClassnameForNumber(int classNum);
 const char* BG_ClassnameForNumber(int classNum);
 const char* BG_ClassLetterForNumber(int classNum);
-
-void BG_DisableClassWeapon(bg_playerclass_t* classinfo, int weapon);
-void BG_DisableWeaponForAllClasses(int weapon);
 
 extern bg_playerclass_t bg_allies_playerclasses[NUM_PLAYER_CLASSES];
 extern bg_playerclass_t bg_axis_playerclasses[NUM_PLAYER_CLASSES];
@@ -2172,14 +2154,11 @@ int trap_PC_LoadSource(const char* filename);
 int trap_PC_FreeSource(int handle);
 int trap_PC_ReadToken(int handle, pc_token_t* pc_token);
 int trap_PC_SourceFileAndLine(int handle, char* filename, int* line);
-int	trap_PC_UnReadToken(int handle);
 
 void PC_SourceError(int handle, char* format, ...);
-void PC_SourceWarning(int handle, char* format, ...);
 
 #ifdef GAMEDLL
 const char* PC_String_Parse(int handle);
-const char* PC_Line_Parse(int handle);
 #else
 const char* String_Alloc(const char* p);
 qboolean PC_String_Parse(int handle, const char** out);
@@ -2220,7 +2199,6 @@ typedef enum {
 
 void BG_AdjustAAGunMuzzleForBarrel(vec_t* origin, vec_t* forward, vec_t* right, vec_t* up, int barrel);
 
-int BG_ClassTextToClass(char* token);
 skillType_t BG_ClassSkillForClass(int classnum);
 
 qboolean BG_isLightWeaponSupportingFastReload(int weapon);
@@ -2236,9 +2214,7 @@ int BG_simpleHintsExpand(int hint, int val);
 int BG_simpleWeaponState(int ws);
 
 // Color escape handling
-int BG_colorstrncpyz(char* in, char* out, int str_max, int out_max);
 int BG_drawStrlen(const char* str);
-int BG_strRelPos(char* in, int index);
 int BG_cleanName(const char* pszIn, char* pszOut, unsigned int dwMaxLength, qboolean fCRLF);
 
 // Crosshair support
@@ -2264,7 +2240,6 @@ float BG_GetSkyHeightAtPoint(vec3_t pos);
 float BG_GetSkyGroundHeightAtPoint(vec3_t pos);
 float BG_GetGroundHeightAtPoint(vec3_t pos);
 int BG_GetTracemapGroundFloor(void);
-int BG_GetTracemapGroundCeil(void);
 
 //
 // bg_animgroup.c
@@ -2290,7 +2265,6 @@ typedef struct bg_characterDef_s {
 
 qboolean BG_ParseCharacterFile(const char* filename, bg_characterDef_t* characterDef);
 bg_character_t* BG_GetCharacter(int team, int cls);
-bg_character_t* BG_GetCharacterForPlayerstate(playerState_t* ps);
 void BG_ClearCharacterPool(void);
 bg_character_t* BG_FindFreeCharacter(const char* characterFile);
 bg_character_t* BG_FindCharacter(const char* characterFile);

@@ -460,22 +460,18 @@ const char* String_Alloc(const char* p);
 void String_Init();
 void String_Report();
 void Init_Display(displayContextDef_t* dc);
-void Display_ExpandMacros(char* buff);
 void Menu_Init(menuDef_t* menu);
 void Item_Init(itemDef_t* item);
 void Menu_PostParse(menuDef_t* menu);
 menuDef_t* Menu_GetFocused();
 void Menu_HandleKey(menuDef_t* menu, int key, qboolean down);
 void Menu_HandleMouseMove(menuDef_t* menu, float x, float y);
-void Menu_ScrollFeeder(menuDef_t* menu, int feeder, qboolean down);
 qboolean Float_Parse(char** p, float* f);
 qboolean Color_Parse(char** p, vec4_t* c);
 qboolean Int_Parse(char** p, int* i);
 qboolean Rect_Parse(char** p, rectDef_t* r);
 qboolean String_Parse(char** p, const char** out);
-qboolean Script_Parse(char** p, const char** out);
 void PC_SourceError(int handle, char* format, ...);
-void PC_SourceWarning(int handle, char* format, ...);
 qboolean PC_Float_Parse(int handle, float* f);
 qboolean PC_Color_Parse(int handle, vec4_t* c);
 qboolean PC_Int_Parse(int handle, int* i);
@@ -493,16 +489,11 @@ qboolean Menus_AnyFullScreenVisible();
 void  Menus_Activate(menuDef_t* menu);
 qboolean Menus_CaptureFuncActive(void);
 
-displayContextDef_t* Display_GetContext();
-void* Display_CaptureItem(int x, int y);
 qboolean	Display_MouseMove(void* p, int x, int y);
-int			Display_CursorType(int x, int y);
 qboolean	Display_KeyBindPending();
 void		Menus_OpenByName(const char* p);
 menuDef_t* Menus_FindByName(const char* p);
-void		Menus_ShowByName(const char* p);
 void		Menus_CloseByName(const char* p);
-void		Display_HandleKey(int key, qboolean down, int x, int y);
 void		LerpColor(vec4_t a, vec4_t b, vec4_t c, float t);
 void		Menus_CloseAll();
 void		Menu_Paint(menuDef_t* menu, qboolean forcePaint);
@@ -526,7 +517,6 @@ int			trap_PC_LoadSource(const char* filename);
 int			trap_PC_FreeSource(int handle);
 int			trap_PC_ReadToken(int handle, pc_token_t* pc_token);
 int			trap_PC_SourceFileAndLine(int handle, char* filename, int* line);
-int			trap_PC_UnReadToken(int handle);
 
 //
 // panelhandling
@@ -599,6 +589,5 @@ int BG_GetMenuVideoMode(void);
 void BG_SetMenuVideoMode(int mode);
 
 void AdjustFrom640(float* x, float* y, float* w, float* h);
-void SetupRotatedThing(polyVert_t* verts, vec2_t org, float w, float h, vec_t angle);
 
 #endif

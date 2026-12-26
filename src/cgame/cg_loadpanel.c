@@ -333,12 +333,13 @@ void CG_DrawConnectScreen(qboolean interactive, qboolean forcerefresh) {
 			CG_DrawPic(x, y, 16, 16, bg_filter_lv);
 		}
 
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code./* Punkbuster niet meer nodig
 		str = Info_ValueForKey(buffer, "sv_punkbuster");
 		if (str && *str && atoi(str)) {
 			x = 518;
 			CG_DrawPic(x, y, 16, 16, bg_filter_pb);
 		}
-
+*/ 
 		str = Info_ValueForKey(buffer, "g_heavyWeaponRestriction");
 		if (str && *str && atoi(str) != 100) {
 			x = 546;

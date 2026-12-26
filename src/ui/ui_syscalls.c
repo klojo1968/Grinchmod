@@ -361,6 +361,7 @@ void trap_LAN_MarkServerVisible(int source, int n, qboolean visible) {
 	syscall(UI_LAN_MARKSERVERVISIBLE, source, n, visible);
 }
 
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 // DHM - Nerve :: PunkBuster
 void trap_SetPbClStatus(int status) {
 	syscall(UI_SET_PBCLSTATUS, status);
@@ -371,6 +372,7 @@ void trap_SetPbClStatus(int status) {
 void trap_SetPbSvStatus(int status) {
 	syscall(UI_SET_PBSVSTATUS, status);
 }
+*/
 
 void trap_LAN_ResetPings(int n) {
 	syscall(UI_LAN_RESETPINGS, n);

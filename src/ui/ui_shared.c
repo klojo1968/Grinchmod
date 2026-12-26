@@ -3707,6 +3707,24 @@ void Rect_ToWindowCoords(rectDef_t* rect, windowDef_t* window) {
 	ToWindowCoords(&rect->x, &rect->y, window);
 }
 
+// Forget the cached text sizes so that they are measured again when next drawn
+void Menus_ResetTextExtents( void ) {
+	int i, j;
+
+	for( i = 0; i < menuCount; i++ ) {
+		for( j = 0; j < Menus[i].itemCount; j++ ) {
+			itemDef_t *item = Menus[i].items[j];
+
+			item->textRect.w = item->textRect.h = 0;
+
+			if( item->toolTipData ) {
+				item->toolTipData->textRect.w = item->toolTipData->textRect.h = 0;
+			}
+		}
+	}
+}
+
+
 void Item_SetTextExtents(itemDef_t* item, int* width, int* height, const char* text) {
 	const char* textPtr = (text) ? text : item->text;
 

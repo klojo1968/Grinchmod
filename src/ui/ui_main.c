@@ -368,6 +368,30 @@ void _UI_DrawRect(float x, float y, float width, float height, float size, const
 }
 
 // NERVE - SMF
+
+extern vmCvar_t ui_textScale;
+
+// The "Text Size" menu setting. All drawing and measuring of UI text goes
+// through here, so that alignment matches what is drawn.
+static float UI_GlyphScale( const fontInfo_t *font ) {
+	float size = ui_textScale.value;
+
+	// the cvar is not registered yet while the first assets are loading
+	if( size <= 0 ) {
+		size = 1.f;
+	} else if( size < 0.8f ) {
+		size = 0.8f;
+	} else if( size > 1.3f ) {
+		size = 1.3f;
+	}
+
+	return font->glyphScale * size;
+}
+
+
+
+
+
 void Text_SetActiveFont(int font) {
 	uiInfo.activeFont = font;
 }
@@ -397,7 +421,7 @@ int Text_Width_Ext(const char* text, float scale, int limit, fontInfo_t* font) {
 			}
 		}
 	}
-	return out * scale * font->glyphScale;
+	return out * scale * UI_GlyphScale( font );
 }
 
 int Text_Width(const char* text, float scale, int limit) {
@@ -426,7 +450,7 @@ int Multiline_Text_Width(const char* text, float scale, int limit) {
 			}
 			else {
 				if (*s == '\n') {
-					width = out * scale * font->glyphScale;
+					width = out * scale * UI_GlyphScale( font );
 					if (width > widest)
 						widest = width;
 					out = 0;
@@ -442,14 +466,14 @@ int Multiline_Text_Width(const char* text, float scale, int limit) {
 	}
 
 	if (widest > 0) {
-		width = out * scale * font->glyphScale;
+		width = out * scale * UI_GlyphScale( font );
 		if (width > widest)
 			widest = width;
 
 		return widest;
 	}
 	else {
-		return out * scale * font->glyphScale;
+		return out * scale * UI_GlyphScale( font );
 	}
 }
 
@@ -536,10 +560,10 @@ int Multiline_Text_Height(const char* text, float scale, int limit) {
 			totalheight += 5;	// 5 is the vertical spacing that autowrap painting uses
 		}
 		totalheight += max;
-		return totalheight * scale * font->glyphScale;
+		return totalheight * scale * UI_GlyphScale( font );
 	}
 	else {
-		return max * scale * font->glyphScale;
+		return max * scale * UI_GlyphScale( font );
 	}
 }
 
@@ -563,8 +587,8 @@ void Text_Paint_Ext(float x, float y, float scalex, float scaley, vec4_t color, 
 	glyphInfo_t* glyph;
 	int index;
 
-	scalex *= font->glyphScale;
-	scaley *= font->glyphScale;
+	scalex *= UI_GlyphScale( font );
+	scaley *= UI_GlyphScale( font );
 
 	if (text) {
 		const char* s = text;
@@ -645,7 +669,7 @@ char* Text_AutoWrap_Paint_Chunk(float x, float y, int width, float scale, vec4_t
 
 	float wrap_x = x + width;
 
-	useScale = scale * font->glyphScale;
+	useScale = scale * UI_GlyphScale( font );
 
 	if (text) {
 		char* s = text;
@@ -787,7 +811,7 @@ void Text_PaintWithCursor(float x, float y, float scale, vec4_t color, const cha
 	float useScale;
 	fontInfo_t* font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
 
-	useScale = scale * font->glyphScale;
+	useScale = scale * UI_GlyphScale( font );
 
 	if (text) {
 		const char* s = text;
@@ -884,7 +908,7 @@ static void Text_Paint_Limit(float* maxX, float x, float y, float scale, vec4_t 
 		float useScale;
 		fontInfo_t* font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
 
-		useScale = scale * font->glyphScale;
+		useScale = scale * UI_GlyphScale( font );
 
 		trap_R_SetColor(color);
 		len = strlen(text);
@@ -908,7 +932,7 @@ static void Text_Paint_Limit(float* maxX, float x, float y, float scale, vec4_t 
 			}
 			else {
 				float yadj = useScale * glyph->top;
-				if (Text_Width(s, useScale, 1) + x > max) {
+				if (Text_Width(s, scale, 1) + x > max) {
 					*maxX = 0;
 					break;
 				}
@@ -8407,6 +8431,10 @@ vmCvar_t	ui_selectedPlayer;
 vmCvar_t	ui_selectedPlayerName;
 vmCvar_t	ui_netSource;
 vmCvar_t	ui_menuFiles;
+vmCvar_t	ui_textScale;
+vmCvar_t	ui_fov;
+vmCvar_t	ui_fixedAspect;
+
 vmCvar_t	ui_gameType;
 vmCvar_t	ui_netGameType;
 //vmCvar_t	ui_actualNetGameType;
@@ -8564,6 +8592,10 @@ cvarTable_t		cvarTable[] = {
 		{ &ui_selectedPlayerName, "cg_selectedPlayerName", "", CVAR_ARCHIVE},
 		{ &ui_netSource, "ui_netSource", "1", CVAR_ARCHIVE },
 		{ &ui_menuFiles, "ui_menuFiles", "ui/menus.txt", CVAR_ARCHIVE },
+		{ &ui_textScale, "ui_textScale", "1", CVAR_ARCHIVE },
+		// owned by the cgame, registered here so the menu shows their defaults
+		{ &ui_fov, "cg_fov", "90", CVAR_ARCHIVE },
+		{ &ui_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
 		{ &ui_gameType, "ui_gametype", "3", CVAR_ARCHIVE },
 		{ &ui_joinGameType, "ui_joinGametype", "-1", CVAR_ARCHIVE },
 		{ &ui_netGameType, "ui_netGametype", "4", CVAR_ARCHIVE },					// NERVE - SMF - hardwired for now
@@ -8777,6 +8809,11 @@ void UI_UpdateCvars(void) {
 			trap_Cvar_Update(cv->vmCvar);
 			if (cv->modificationCount != cv->vmCvar->modificationCount) {
 				cv->modificationCount = cv->vmCvar->modificationCount;
+				// cached text widths are wrong after a size change
+				if( cv->vmCvar == &ui_textScale ) {
+					Menus_ResetTextExtents();
+				}
+
 
 				// OSP
 				if (cv->vmCvar == &cg_crosshairColor || cv->vmCvar == &cg_crosshairAlpha) {

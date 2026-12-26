@@ -593,6 +593,8 @@ qboolean BG_CursorInRect(rectDef_t* rect);
 
 void BG_FitTextToWidth_Ext(char* instr, float scale, float w, int size, fontInfo_t* font);
 
+void Menus_ResetTextExtents( void );
+
 int BG_GetMenuVideoMode(void);
 void BG_SetMenuVideoMode(int mode);
 

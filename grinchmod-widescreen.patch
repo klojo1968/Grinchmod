@@ -1,0 +1,1130 @@
+diff --git a/etmain/make-pak2.sh b/etmain/make-pak2.sh
+index a07d92f..f8fa7ca 100644
+--- a/etmain/make-pak2.sh
++++ b/etmain/make-pak2.sh
+@@ -1,2 +1,2 @@
+ rm pak2.pk3
+-zip -r pak2.pk3 pak2.dat ui/menus.txt ui/assets/*tga ui/popup_serverredirect.menu ui/ingame_vote_players.menu ui/mods.menu ui/credits_et260.menu ui/credits_additional.menu ui/main.menu maps/*
++zip -r pak2.pk3 pak2.dat ui/menus.txt ui/assets/*tga ui/popup_serverredirect.menu ui/ingame_vote_players.menu ui/mods.menu ui/credits_et260.menu ui/credits_additional.menu ui/main.menu ui/options_system.menu ui/profile_create.menu ui/profile_create_initial.menu maps/*
+diff --git a/etmain/ui/options_system.menu b/etmain/ui/options_system.menu
+index 518953c..984faa1 100644
+--- a/etmain/ui/options_system.menu
++++ b/etmain/ui/options_system.menu
+@@ -9,7 +9,7 @@
+ #define WINDOW_X		16
+ #define WINDOW_Y		16
+ #define WINDOW_WIDTH	400
+-#define WINDOW_HEIGHT	374
++#define WINDOW_HEIGHT	432
+ #define GROUP_NAME		"grpOptionsSystem"
+ 
+ // Macros //
+@@ -60,7 +60,7 @@ menuDef {
+ 	//SUBWINDOW( 6, 90, (SUBWINDOW_WIDTH), 196, "VIDEO" )
+ 	SUBWINDOW( 6, 90, (SUBWINDOW_WIDTH), 220, "VIDEO" )
+ 	MULTIACTION( 8, 106, (SUBWINDOW_WIDTH)-4, 10, "Video Quality:", .2, 8, "ui_glCustom", cvarFloatList { "Fastest" 3 "Fast" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glCustom", "" )
+-	MULTIACTION( 8, 118, (SUBWINDOW_WIDTH)-4, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*1024" 8 "1600*1200" 9 "2048*1536" 10 "856*480 Wide Screen" 11 }, uiScript glCustom, "" )
++	MULTIACTION( 8, 118, (SUBWINDOW_WIDTH)-4, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*720" 100 "1280*1024" 8 "1600*1200" 9 "1920*1080" 101 "1920*1200" 102 "2048*1536" 10 "2560*1440" 103 "856*480 Wide Screen" 11 }, uiScript glCustom, "" )
+ 	MULTIACTION( 8, 130, (SUBWINDOW_WIDTH)-4, 10, "Color Depth:", .2, 8, "ui_r_colorbits", cvarFloatList { "Desktop Default" 0 "16-bit" 16 "32-bit" 32 }, uiScript glCustom, "" )
+ 	YESNOACTION( 8, 142, (SUBWINDOW_WIDTH)-4, 10, "Fullscreen:", .2, 8, "ui_r_fullscreen", uiScript glCustom, "" )
+ 	MULTIACTION( 8, 154, (SUBWINDOW_WIDTH)-4, 10, "Geometric Detail:", .2, 8, "ui_r_lodbias", cvarFloatList { "Low" 2 "Medium" 1 "High" 0 }, uiScript glCustom ; uiScript update "r_lodbias", "" )
+@@ -92,6 +92,14 @@ menuDef {
+ 	SUBWINDOW( 6, 316, (SUBWINDOW_WIDTH), 28, "NETWORKING" )
+ 	MULTIACTION( 8, 332, (SUBWINDOW_WIDTH)-4, 10, "Connection:", .2, 8, "ui_rate", cvarFloatList { "Modem" 4000 "ISDN" 5000 "LAN/CABLE/xDSL" 25000 } cvarListUndefined "Unselected", uiScript update "ui_setRate", "" )
+ 
++// Display //
++
++	SUBWINDOW( 6, 350, (SUBWINDOW_WIDTH), 52, "DISPLAY" )
++	YESNO( 8, 366, (SUBWINDOW_WIDTH)-4, 10, "Widescreen Fix:", .2, 8, "cg_fixedAspect", "Keep correct proportions on wide screens" )
++	SLIDER( 8, 378, (SUBWINDOW_WIDTH)-4, 10, "Field of View:", .2, 8, "cg_fov" 90 90 120, "Horizontal field of view, measured at 4:3" )
++	CVARFLOATLABEL( 8, 378, (SUBWINDOW_WIDTH)-4, 10, "cg_fov", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_WIDTH)-4), 8 )
++	MULTI( 8, 390, (SUBWINDOW_WIDTH)-4, 10, "Text Size:", .2, 8, "ui_textScale", cvarFloatList { "Small" .85 "Normal" 1 "Large" 1.15 "Extra Large" 1.3 }, "Size of the text in menus" )
++
+ // Buttons //
+ 	
+ 	BUTTON( 6, WINDOW_HEIGHT-24, .5*(WINDOW_WIDTH-18), 18, "BACK", .3, 14,
+diff --git a/etmain/ui/profile_create.menu b/etmain/ui/profile_create.menu
+index 48236f9..1dddf6b 100644
+--- a/etmain/ui/profile_create.menu
++++ b/etmain/ui/profile_create.menu
+@@ -122,7 +122,7 @@ menuDef {
+ 	EDITFIELDLEFT( SUBWINDOW_X+4+32, SUBWINDOW_Y+88, (SUBWINDOW_WIDTH)-8-64, 10, "Player Alias:", .2, 8, "ui_profile", 36, 23, "Enter the alias here that you would like displayed to others on servers" )
+ 
+ 	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+112, (SUBWINDOW_WIDTH)-8, 10, "Video Quality:", .2, 8, "ui_glCustom", cvarFloatList { "Fastest" 3 "Fast" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glCustom", "Select your initial video settings, these can be changed later via the options menu" )
+-	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+124, (SUBWINDOW_WIDTH)-8, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*1024" 8 "1600*1200" 9 "2048*1536" 10 "856*480 Wide Screen" 11 }, uiScript glCustom, "Choose your preferred video resolution - if you're unsure what this means, leave it as the default" )
++	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+124, (SUBWINDOW_WIDTH)-8, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*720" 100 "1280*1024" 8 "1600*1200" 9 "1920*1080" 101 "1920*1200" 102 "2048*1536" 10 "2560*1440" 103 "856*480 Wide Screen" 11 }, uiScript glCustom, "Choose your preferred video resolution - if you're unsure what this means, leave it as the default" )
+ 	SLIDER( SUBWINDOW_X+4, SUBWINDOW_Y+136, (SUBWINDOW_WIDTH)-8, 10, "Brightness:", .2, 8, "ui_r_gamma" 1 0.5 2, "Set the brightness of the game" )
+ 	CVARFLOATLABEL( SUBWINDOW_X+4, SUBWINDOW_Y+136, (SUBWINDOW_WIDTH)-8, 10, "ui_r_gamma", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_WIDTH)-8), 8 )
+ 
+diff --git a/etmain/ui/profile_create_initial.menu b/etmain/ui/profile_create_initial.menu
+index 8412151..1d00d76 100644
+--- a/etmain/ui/profile_create_initial.menu
++++ b/etmain/ui/profile_create_initial.menu
+@@ -125,7 +125,7 @@ menuDef {
+ 	EDITFIELDLEFT( SUBWINDOW_X+4+32, SUBWINDOW_Y+88, (SUBWINDOW_WIDTH)-8-64, 10, "Player Alias:", .2, 8, "ui_profile", 36, 23, "Enter the alias here that you would like displayed to others on servers" )
+ 
+ 	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+112, (SUBWINDOW_WIDTH)-8, 10, "Video Quality:", .2, 8, "ui_glCustom", cvarFloatList { "Fastest" 3 "Fast" 2 "Normal" 1 "High" 0 }, uiScript update "ui_glCustom", "Select your initial video settings, these can be changed later via the options menu" )
+-	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+124, (SUBWINDOW_WIDTH)-8, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*1024" 8 "1600*1200" 9 "2048*1536" 10 "856*480 Wide Screen" 11 }, uiScript glCustom, "Choose your preferred video resolution - if you're unsure what this means, leave it as the default" )
++	MULTIACTION( SUBWINDOW_X+4, SUBWINDOW_Y+124, (SUBWINDOW_WIDTH)-8, 10, "Resolution:", .2, 8, "ui_r_mode", cvarFloatList { "640*480" 3 "800*600" 4 "960*720" 5 "1024*768" 6 "1152*864" 7 "1280*720" 100 "1280*1024" 8 "1600*1200" 9 "1920*1080" 101 "1920*1200" 102 "2048*1536" 10 "2560*1440" 103 "856*480 Wide Screen" 11 }, uiScript glCustom, "Choose your preferred video resolution - if you're unsure what this means, leave it as the default" )
+ 	SLIDER( SUBWINDOW_X+4, SUBWINDOW_Y+136, (SUBWINDOW_WIDTH)-8, 10, "Brightness:", .2, 8, "ui_r_gamma" 1 0.5 2, "Set the brightness of the game" )
+ 	CVARFLOATLABEL( SUBWINDOW_X+4, SUBWINDOW_Y+136, (SUBWINDOW_WIDTH)-8, 10, "ui_r_gamma", .2, ITEM_ALIGN_RIGHT, $evalfloat((SUBWINDOW_WIDTH)-8), 8 )
+ 
+diff --git a/src/cgame/cg_commandmap.c b/src/cgame/cg_commandmap.c
+index 3cc9dc5..ae8f005 100644
+--- a/src/cgame/cg_commandmap.c
++++ b/src/cgame/cg_commandmap.c
+@@ -271,7 +271,7 @@ static void CG_DrawGrid( float x, float y, float w, float h, mapScissor_t *sciss
+ 			} else {
+ 				Vector4Set( line, x + grid_x, y + dim_y[0], 1.f, h );
+ 			}
+-			line[0] *= cgs.screenXScale;
++			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
+ 			line[1] *= cgs.screenYScale;
+ 			line[3] *= cgs.screenYScale;
+ 			trap_R_DrawStretchPic( line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader );
+@@ -298,7 +298,7 @@ static void CG_DrawGrid( float x, float y, float w, float h, mapScissor_t *sciss
+ 			} else {
+ 				Vector4Set( line, x + dim_x[0], y + grid_y, w, 1 );
+ 			}			
+-			line[0] *= cgs.screenXScale;
++			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
+ 			line[1] *= cgs.screenYScale;
+ 			line[2] *= cgs.screenXScale;
+ 			trap_R_DrawStretchPic( line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader );
+@@ -348,7 +348,7 @@ static void CG_DrawGrid( float x, float y, float w, float h, mapScissor_t *sciss
+ 			trap_R_SetColor( gridColour );
+ 
+ 			Vector4Set( line, x + grid_x, y + dim_y[0], 1, dim_x[1] - dim_x[0] );
+-			line[0] *= cgs.screenXScale;
++			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
+ 			line[1] *= cgs.screenYScale;
+ 			line[3] *= cgs.screenYScale;
+ 			trap_R_DrawStretchPic( line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader );
+@@ -365,7 +365,7 @@ static void CG_DrawGrid( float x, float y, float w, float h, mapScissor_t *sciss
+ 			trap_R_SetColor( gridColour );
+ 
+ 			Vector4Set( line, x + dim_x[0], y + grid_y, dim_y[1] - dim_y[0], 1 );
+-			line[0] *= cgs.screenXScale;
++			line[0] = line[0] * cgs.screenXScale + CG_ScreenXOffset();
+ 			line[1] *= cgs.screenYScale;
+ 			line[2] *= cgs.screenXScale;
+ 			trap_R_DrawStretchPic( line[0], line[1], line[2], line[3], 0, 0, 0, 1, cgs.media.whiteShader );
+@@ -924,6 +924,7 @@ void CG_DrawExpandedAutoMap( void ) {
+ 	float x, y, w, h;
+ 	float b_x, b_y, b_w, b_h;
+ 	float s1, t1, s2, t2;
++	int oldAnchor;
+ //	vec4_t colour = { 1.f, 1.f, 1.f, .5f };
+ 
+ 	x = SCREEN_WIDTH + 10.f;
+@@ -947,6 +948,9 @@ void CG_DrawExpandedAutoMap( void ) {
+ 		}
+ 	}
+ 
++	// a centered panel, although the small map sits top right
++	oldAnchor = CG_SetScreenAnchor( ANCHOR_CENTER );
++
+ 	CG_DrawMap( x, y, w, h, cgs.ccFilter, NULL, qfalse, .7f, qfalse );
+ 
+ 	// Draw the border
+@@ -1040,6 +1044,8 @@ void CG_DrawExpandedAutoMap( void ) {
+ 	b_h = h;
+ 	CG_AdjustFrom640( &b_x, &b_y, &b_w, &b_h );
+ 	trap_R_DrawStretchPic( b_x, b_y, b_w, b_h, s1, t1, s2, t2, cgs.media.commandCentreAutomapBorder2Shader );
++
++	CG_SetScreenAnchor( oldAnchor );
+ }
+ 
+ void CG_DrawAutoMap( void ) {
+diff --git a/src/cgame/cg_draw.c b/src/cgame/cg_draw.c
+index dba06cd..b7ff505 100644
+--- a/src/cgame/cg_draw.c
++++ b/src/cgame/cg_draw.c
+@@ -564,7 +564,9 @@ static void CG_DrawUpperRight( void ) {
+ 
+ 	if(CG_IsOnFireteam( cg.clientNum )) {
+ 		rectDef_t rect = { 10, 10, 100, 100 };
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawFireTeamOverlay( &rect );
++		CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 	} else {
+ //		CG_DrawTeamOverlay( 0 );
+ 	}
+@@ -861,7 +863,9 @@ static void CG_DrawDisconnect( void ) {
+ 	// also add text in center of screen
+ 	s = CG_TranslateString( "Connection Interrupted" ); // bk 010215 - FIXME
+ 	w = CG_DrawStrlen( s ) * BIGCHAR_WIDTH;
++	CG_SetScreenAnchor( ANCHOR_CENTER );
+ 	CG_DrawBigString( 320 - w/2, 100, s, 1.0F);
++	CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 
+ 	// blink the icon
+ 	if ( ( cg.time >> 9 ) & 1 ) {
+@@ -1204,6 +1208,10 @@ static void CG_DrawWeapReticle(void) {
+ 		k43 = (qboolean)(cg.weaponSelect == WP_K43_SCOPE);
+ 	}
+ 
++	if( fg || garand || k43 ) {
++		CG_DrawSideBars();
++	}
++
+ 	if(fg) {
+ 		// sides
+ 		CG_FillRect (0, 0, 80, 480, color);
+@@ -1563,8 +1571,10 @@ static void CG_DrawBinocReticle(void) {
+ 	color[0] = color[1] = color[2] = 0;
+ 	color[3] = 1;
+ 
++	// the mask keeps its 4:3 shape instead of being stretched like other full screen pictures
+ 	if(cgs.media.binocShaderSimple)
+-		CG_DrawPic( 0, 0, 640, 480, cgs.media.binocShaderSimple );
++		trap_R_DrawStretchPic( cgs.screenXBias, 0, 640 * cgs.screenXScale, 480 * cgs.screenYScale, 0, 0, 1, 1, cgs.media.binocShaderSimple );
++	CG_DrawSideBars();
+ 
+ 	CG_FillRect (146, 239, 348, 1, color);
+ 
+@@ -1690,7 +1700,7 @@ static void CG_DrawCrosshair(void) {
+ 	
+ 	x = cg_crosshairX.integer;
+ 	y = cg_crosshairY.integer;
+-	CG_AdjustFrom640( &x, &y, &w, &h );
++	CG_ScaleFrom640( &x, &y, &w, &h );
+ 
+ 	hShader = cgs.media.crosshairShader[ cg_drawCrosshair.integer % NUM_CROSSHAIRS ];
+ 
+@@ -1700,7 +1710,7 @@ static void CG_DrawCrosshair(void) {
+ 		w = h = cg_crosshairSize.value;
+ 		x = cg_crosshairX.integer;
+ 		y = cg_crosshairY.integer;
+-		CG_AdjustFrom640( &x, &y, &w, &h );
++		CG_ScaleFrom640( &x, &y, &w, &h );
+ 
+ 		if(cg_crosshairHealth.integer == 0) {
+ 			trap_R_SetColor(cg.xhairColorAlt);
+@@ -1736,7 +1746,7 @@ static void CG_DrawNoShootIcon( void ) {
+ 
+ 	x = cg_crosshairX.integer + 1;
+ 	y = cg_crosshairY.integer + 1;
+-	CG_AdjustFrom640( &x, &y, &w, &h );
++	CG_ScaleFrom640( &x, &y, &w, &h );
+ 
+ 	// FIXME precache
+ 	trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w), y + 0.5 * (cg.refdef_current->height - h), w, h, 0, 0, 1, 1, cgs.media.friendShader );
+@@ -3924,6 +3934,7 @@ static void CG_DrawPlayerStatus( void ) {
+ 	ps = &cg.snap->ps;
+ 	
+ 	// Draw weapon icon and overheat bar
++	CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 	rect.x = 640 - 82;
+ 	rect.y = 480 - 56;
+ 	rect.w = 60;
+@@ -3953,6 +3964,8 @@ static void CG_DrawPlayerStatus( void ) {
+ 	}
+ 
+ 
++	CG_SetScreenAnchor( ANCHOR_LEFT );
++
+ // ==
+ 	rect.x = 24;
+ 	rect.y = 480 - 92;
+@@ -3970,12 +3983,15 @@ static void CG_DrawPlayerStatus( void ) {
+ // ==
+ 
+ // ==
++	CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 	rect.x = 640 - 16;
+ 	rect.y = 480 - 92;
+ 	rect.w = 12;
+ 	rect.h = 72;
+ 	CG_DrawWeapRecharge( &rect );
+ // ==
++
++	CG_SetScreenAnchor( ANCHOR_CENTER );
+ }
+ 
+ static void CG_DrawSkillBar( float x, float y, float w, float h, int skill ) {
+@@ -4052,6 +4068,8 @@ static void CG_DrawPlayerStats( void ) {
+ 	float				w;
+ 	vec_t*				clr;
+ 
++	CG_SetScreenAnchor( ANCHOR_LEFT );
++
+ 	str = va( "%i", cg.snap->ps.stats[STAT_HEALTH] );
+ 	w = CG_Text_Width_Ext( str, 0.25f, 0, &cgs.media.limboFont1 );
+ 	CG_Text_Paint_Ext( SKILLS_X - 28 - w, 480 - 4, 0.25f, 0.25f, colorWhite, str, 0, 0, ITEM_TEXTSTYLE_SHADOWED, &cgs.media.limboFont1 );
+@@ -4086,12 +4104,15 @@ static void CG_DrawPlayerStats( void ) {
+ 
+ 	// draw treasure icon if we have the flag
+ 	// rain - #274 - use the playerstate instead of the clientinfo
++	CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 	if( ps->powerups[PW_REDFLAG] || ps->powerups[PW_BLUEFLAG] ) {
+ 		trap_R_SetColor( NULL );
+ 		CG_DrawPic( 640 - 40, 480 - 140 - value, 36, 36, cgs.media.objectiveShader );
+ 	} else if ( ps->powerups[PW_OPS_DISGUISED] ) { // Disguised?
+ 		CG_DrawPic( 640 - 40, 480 - 140 - value, 36, 36, ps->persistant[PERS_TEAM] == TEAM_AXIS ? cgs.media.alliedUniformShader : cgs.media.axisUniformShader );
+ 	}
++
++	CG_SetScreenAnchor( ANCHOR_CENTER );
+ }
+ 
+ static char statsDebugStrings[6][512];
+@@ -4278,9 +4299,13 @@ static void CG_Draw2D( void ) {
+ 			}
+ 		}
+ 
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawVote();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
++		CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 		CG_DrawLagometer();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 	}
+ 
+ 	// don't draw center string if scoreboard is up
+@@ -4289,12 +4314,16 @@ static void CG_Draw2D( void ) {
+ 			rectDef_t rect;
+ 
+ 			if( cg.snap->ps.stats[STAT_HEALTH] > 0 ) {
++				CG_SetScreenAnchor( ANCHOR_LEFT );
+ 				CG_DrawPlayerStatusHead();
++				CG_SetScreenAnchor( ANCHOR_CENTER );
+ 				CG_DrawPlayerStatus();
+ 				CG_DrawPlayerStats();
+ 			}
+ 
++			CG_SetScreenAnchor( ANCHOR_LEFT );
+ 			CG_DrawLivesLeft();
++			CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
+ 			// Cursor hint
+ 			rect.w = rect.h = 48;
+@@ -4307,34 +4336,50 @@ static void CG_Draw2D( void ) {
+ 			rect.y = 208;
+ 			rect.w = 10;
+ 			rect.h = 64;
++			CG_SetScreenAnchor( ANCHOR_LEFT );
+ 			CG_DrawWeapStability( &rect );
++			CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
+ 			// Stats Debugging
+ 			CG_DrawStatsDebug();
+ 		}
+ 
+ 		if (!cg_paused.integer) {
++			CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 			CG_DrawUpperRight();
++			CG_SetScreenAnchor( ANCHOR_CENTER );
+ 		}
+ 
+ 		CG_DrawCenterString();
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawPMItems();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
++		CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 		CG_DrawPMItemsBig();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
+ 		CG_DrawFollow();
+ 		CG_DrawWarmup();
+ 
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawNotify();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
+ 		if ( cg_drawCompass.integer ) {
++			CG_SetScreenAnchor( ANCHOR_RIGHT );
+ 			CG_DrawNewCompass();
++			CG_SetScreenAnchor( ANCHOR_CENTER );
+ 		}
+ 
+ 		CG_DrawObjectiveInfo();
+ 
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawSpectatorMessage();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 
++		CG_SetScreenAnchor( ANCHOR_LEFT );
+ 		CG_DrawLimboMessage();
++		CG_SetScreenAnchor( ANCHOR_CENTER );
+ 	} else {
+ 		if(cgs.eventHandling != CGAME_EVENT_NONE) {
+ //			qboolean old = cg.showGameView;
+@@ -4552,6 +4597,7 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
+  		cg.refdef_current->height = h;
+ 
+  		CG_Letterbox( (LIMBO_3D_W/640.f)*100, (LIMBO_3D_H/480.f)*100, qfalse );
++		cg.refdef_current->width = (int)w & ~1;
+ 	}
+ 
+ 	CG_ShakeCamera();		// NERVE - SMF
+@@ -4631,7 +4677,7 @@ qboolean CG_WorldToScreen(vec3_t point, float *x, float *y)
+ 		return qfalse;
+ 
+ 	if(x)
+-		*x = xc - DotProduct(trans, cg.refdef.viewaxis[1]) * xc / (z * px);
++		*x = xc - DotProduct(trans, cg.refdef.viewaxis[1]) * (0.5f * cgs.glconfig.vidWidth / cgs.screenXScale) / (z * px);
+ 
+ 	if(y)
+ 		*y = yc - DotProduct(trans, cg.refdef.viewaxis[2]) * yc / (z * py);
+diff --git a/src/cgame/cg_drawtools.c b/src/cgame/cg_drawtools.c
+index 47bcc5d..737fe2e 100644
+--- a/src/cgame/cg_drawtools.c
++++ b/src/cgame/cg_drawtools.c
+@@ -3,36 +3,87 @@
+ 
+ /*
+ ================
+-CG_AdjustFrom640
++CG_UpdateScreenScale
+ 
+-Adjusted for resolution and screen aspect ratio
++On screens wider than 4:3 the 640x480 virtual screen is scaled by the same
++factor in both directions, and the spare width is split in screenXBias.
+ ================
+ */
+-void CG_AdjustFrom640( float *x, float *y, float *w, float *h ) {
+-#if 0
+-	// adjust for wide screens
+-	if ( cgs.glconfig.vidWidth * 480 > cgs.glconfig.vidHeight * 640 ) {
+-		*x += 0.5 * ( cgs.glconfig.vidWidth - ( cgs.glconfig.vidHeight * 640 / 480 ) );
++void CG_UpdateScreenScale( void ) {
++	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
++	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
++	cgs.screenXBias = 0;
++
++	if( cg_fixedAspect.integer && cgs.screenXScale > cgs.screenYScale ) {
++		cgs.screenXScale = cgs.screenYScale;
++		cgs.screenXBias = 0.5f * ( cgs.glconfig.vidWidth - 640.0f * cgs.screenXScale );
+ 	}
+-#endif
+ 
+-/*	if ( (cg.showGameView) && cg.refdef_current->width ) {
+-		float xscale = ( ( cg.refdef_current->width / cgs.screenXScale ) / 640.f );
+-		float yscale = ( ( cg.refdef_current->height / cgs.screenYScale ) / 480.f );
++	cgDC.xscale = cgs.screenXScale;
++	cgDC.yscale = cgs.screenYScale;
++	cgDC.bias = cgs.screenXBias;
++}
++
++// Which part of a wide screen the following 2D drawing belongs to.
++// Returns the previous value so it can be restored.
++int CG_SetScreenAnchor( int anchor ) {
++	int old = cgs.screenAnchor;
++
++	cgs.screenAnchor = anchor;
++	return old;
++}
+ 
+-		(*x) = (*x) * xscale + ( cg.refdef_current->x / cgs.screenXScale );
+-		(*y) = (*y) * yscale + ( cg.refdef_current->y / cgs.screenYScale );
+-		(*w) *= xscale;
+-		(*h) *= yscale;
+-	}*/
++// Horizontal pixel offset of the virtual screen for the current anchor
++float CG_ScreenXOffset( void ) {
++	return cgs.screenXBias * ( 1 + cgs.screenAnchor );
++}
+ 
+-	// scale for screen sizes
++// Size only, for things which are positioned relative to the view center
++void CG_ScaleFrom640( float *x, float *y, float *w, float *h ) {
+ 	*x *= cgs.screenXScale;
+ 	*y *= cgs.screenYScale;
+ 	*w *= cgs.screenXScale;
+ 	*h *= cgs.screenYScale;
+ }
+ 
++// Black out the areas left and right of the 4:3 region (scopes, binoculars)
++void CG_DrawSideBars( void ) {
++	vec4_t black = { 0, 0, 0, 1 };
++
++	if( cgs.screenXBias <= 0 ) {
++		return;
++	}
++
++	trap_R_SetColor( black );
++	// one pixel of overlap hides rounding seams
++	trap_R_DrawStretchPic( 0, 0, cgs.screenXBias + 1, cgs.glconfig.vidHeight, 0, 0, 0, 0, cgs.media.whiteShader );
++	trap_R_DrawStretchPic( cgs.glconfig.vidWidth - cgs.screenXBias - 1, 0, cgs.screenXBias + 1, cgs.glconfig.vidHeight, 0, 0, 0, 0, cgs.media.whiteShader );
++	trap_R_SetColor( NULL );
++}
++
++/*
++================
++CG_AdjustFrom640
++
++Adjusted for resolution and screen aspect ratio
++================
++*/
++void CG_AdjustFrom640( float *x, float *y, float *w, float *h ) {
++	// backgrounds, fades and screen tints must still cover the whole screen
++	if( *x <= 0 && *x + *w >= 640 ) {
++		float scale = cgs.glconfig.vidWidth / 640.0f;
++
++		*x *= scale;
++		*w *= scale;
++		*y *= cgs.screenYScale;
++		*h *= cgs.screenYScale;
++		return;
++	}
++
++	CG_ScaleFrom640( x, y, w, h );
++	*x += CG_ScreenXOffset();
++}
++
+ /*
+ ================
+ CG_FillRect
+@@ -1095,7 +1146,7 @@ static void UI_DrawBannerString2( int x, int y, const char* str, vec4_t color )
+ 	// draw the colored text
+ 	trap_R_SetColor( color );
+ 	
+-	ax = x * cgs.screenXScale + cgs.screenXBias;
++	ax = x * cgs.screenXScale + CG_ScreenXOffset();
+ 	ay = y * cgs.screenYScale;
+ 
+ 	s = str;
+@@ -1205,7 +1256,7 @@ static void UI_DrawProportionalString2( int x, int y, const char* str, vec4_t co
+ 	// draw the colored text
+ 	trap_R_SetColor( color );
+ 	
+-	ax = x * cgs.screenXScale + cgs.screenXBias;
++	ax = x * cgs.screenXScale + CG_ScreenXOffset();
+ 	ay = y * cgs.screenYScale;
+ 
+ 	s = str;
+diff --git a/src/cgame/cg_local.h b/src/cgame/cg_local.h
+index 52c07b5..c003553 100644
+--- a/src/cgame/cg_local.h
++++ b/src/cgame/cg_local.h
+@@ -1797,6 +1797,7 @@ typedef struct {
+ 	float			screenXScale;		// derived from glconfig
+ 	float			screenYScale;
+ 	float			screenXBias;
++	int				screenAnchor;		// ANCHOR_*
+ 
+ 	int				serverCommandSequence;	// reliable command stream counter
+ 	int				processedSnapshotNum;// the number of snapshots cgame has requested
+@@ -2290,6 +2291,19 @@ void CG_Letterbox( float xsize, float ysize, qboolean center );
+ // cg_drawtools.c
+ //
+ void CG_AdjustFrom640( float *x, float *y, float *w, float *h );
++
++#define ANCHOR_LEFT		-1
++#define ANCHOR_CENTER	0
++#define ANCHOR_RIGHT	1
++
++extern vmCvar_t	cg_fixedAspect;
++
++void	CG_UpdateScreenScale( void );
++int		CG_SetScreenAnchor( int anchor );
++float	CG_ScreenXOffset( void );
++void	CG_ScaleFrom640( float *x, float *y, float *w, float *h );
++void	CG_DrawSideBars( void );
++float	CG_AspectFov( float fov_x, float width, float height );
+ void CG_FillRect( float x, float y, float width, float height, const float *color );
+ void CG_HorizontalPercentBar( float x, float y, float width, float height, float percent );
+ void CG_DrawPic( float x, float y, float width, float height, qhandle_t hShader );
+diff --git a/src/cgame/cg_main.c b/src/cgame/cg_main.c
+index 8e4a55a..3ad7399 100644
+--- a/src/cgame/cg_main.c
++++ b/src/cgame/cg_main.c
+@@ -146,6 +146,7 @@ vmCvar_t	cg_tracerSpeed;
+ vmCvar_t	cg_autoswitch;
+ vmCvar_t	cg_ignore;
+ vmCvar_t	cg_fov;
++vmCvar_t	cg_fixedAspect;
+ vmCvar_t	cg_zoomFov;
+ vmCvar_t	cg_zoomStepBinoc;
+ vmCvar_t	cg_zoomStepSniper;
+@@ -328,6 +329,7 @@ cvarTable_t		cvarTable[] = {
+ 	{ &cg_zoomStepSnooper, "cg_zoomStepSnooper", "5", CVAR_ARCHIVE },
+ 	{ &cg_zoomStepFG, "cg_zoomStepFG", "10", CVAR_ARCHIVE },			//----(SA)	added
+ 	{ &cg_fov, "cg_fov", "90", CVAR_ARCHIVE },
++	{ &cg_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
+ 	{ &cg_letterbox, "cg_letterbox", "0", CVAR_TEMP },	//----(SA)	added
+ 	{ &cg_stereoSeparation, "cg_stereoSeparation", "0.4", CVAR_ARCHIVE  },
+ 	{ &cg_shadows, "cg_shadows", "1", CVAR_ARCHIVE  },
+@@ -2587,8 +2589,7 @@ void CG_LoadHudMenu() {
+ 	cgDC.getHunkData = &trap_GetHunkData;
+ 	cgDC.getConfigString = &CG_ConfigStringCopy;
+ 	
+-	cgDC.xscale = cgs.screenXScale;
+-	cgDC.yscale = cgs.screenYScale;
++	CG_UpdateScreenScale();
+ 
+ 	Init_Display(&cgDC);
+ 
+@@ -2671,8 +2672,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum, qb
+ 
+ 	// get the rendering configuration from the client system
+ 	trap_GetGlconfig( &cgs.glconfig );
+-	cgs.screenXScale = cgs.glconfig.vidWidth / 640.0;
+-	cgs.screenYScale = cgs.glconfig.vidHeight / 480.0;
++	CG_UpdateScreenScale();
+ 
+ 	// RF, init the anim scripting
+ 	cgs.animScriptData.soundIndex = CG_SoundScriptPrecache;
+diff --git a/src/cgame/cg_multiview.c b/src/cgame/cg_multiview.c
+index 6c97f9f..93b1107 100644
+--- a/src/cgame/cg_multiview.c
++++ b/src/cgame/cg_multiview.c
+@@ -483,6 +483,7 @@ void CG_mvDraw(cg_window_t *sw)
+ 							(cgs.clientinfo[pID].fCrewgun) ?
+ 													55 : cg_fov.integer;
+ 
++	refdef.fov_x = CG_AspectFov( refdef.fov_x, refdef.width, refdef.height );
+ 	x = refdef.width / tan(refdef.fov_x / 360 * M_PI);
+ 	refdef.fov_y = atan2(refdef.height, x) * 360 / M_PI;
+ 
+diff --git a/src/cgame/cg_sound.c b/src/cgame/cg_sound.c
+index b753c22..7f69ff1 100644
+--- a/src/cgame/cg_sound.c
++++ b/src/cgame/cg_sound.c
+@@ -1779,7 +1779,7 @@ void CG_SpeakerEditorDraw( void )
+ 		y = cg_crosshairY.integer;
+ 		w = h = cg_crosshairSize.value;
+ 
+-		CG_AdjustFrom640( &x, &y, &w, &h );
++		CG_ScaleFrom640( &x, &y, &w, &h );
+ 
+ 		trap_R_DrawStretchPic( x + 0.5 * (cg.refdef_current->width - w),
+ 							   y + 0.5 * (cg.refdef_current->height - h),
+diff --git a/src/cgame/cg_view.c b/src/cgame/cg_view.c
+index edd61fe..c3c56a2 100644
+--- a/src/cgame/cg_view.c
++++ b/src/cgame/cg_view.c
+@@ -221,6 +221,7 @@ static void CG_CalcVrect (void) {
+  		cg.refdef.height = h;
+ 
+ 		CG_Letterbox( (LIMBO_3D_W/640.f)*100, (LIMBO_3D_H/480.f)*100, qfalse );
++		cg.refdef.width = (int)w & ~1;
+ 		return;
+ 	}
+ 
+@@ -872,6 +873,23 @@ Fixed fov at intermissions, otherwise account for fov variable and zooms.
+ #define	WAVE_AMPLITUDE	1
+ #define	WAVE_FREQUENCY	0.4
+ 
++// cg_fov and the zoom values are horizontal angles for a 4:3 view. On wider
++// views keep the same vertical angle and widen the horizontal one.
++float CG_AspectFov( float fov_x, float width, float height ) {
++	float scale;
++
++	if( !cg_fixedAspect.integer || height <= 0 ) {
++		return fov_x;
++	}
++
++	scale = ( width / height ) / ( 4.f / 3.f );
++	if( scale <= 1.001f ) {
++		return fov_x;
++	}
++
++	return atan( tan( fov_x * M_PI / 360 ) * scale ) * 360 / M_PI;
++}
++
+ static int CG_CalcFov( void ) {
+ 	static float lastfov = 90;		// for transitions back from zoomed in modes
+ 	float	x;
+@@ -957,6 +975,8 @@ static int CG_CalcFov( void ) {
+ 		fov_x = fov_y = 60.f;
+ 	}
+ 
++	fov_x = CG_AspectFov( fov_x, cg.refdef_current->width, cg.refdef_current->height );
++
+ 	// Arnout: this is weird... (but ensures square pixel ratio!)
+ 	x = cg.refdef_current->width / tan( fov_x / 360 * M_PI );
+ 	fov_y = atan2( cg.refdef_current->height, x );
+@@ -1574,6 +1594,8 @@ void CG_DrawSkyBoxPortal(qboolean fLocalView)
+ 			fov_x = 55;
+ 		}
+ 
++		fov_x = CG_AspectFov( fov_x, rd.width, rd.height );
++
+ 		x = rd.width / tan(fov_x / 360 * M_PI);
+ 		fov_y = atan2(rd.height, x);
+ 		fov_y = fov_y * 360 / M_PI;
+@@ -1726,6 +1748,7 @@ void CG_DrawActiveFrame( int serverTime, stereoFrame_t stereoView, qboolean demo
+ 
+ 	// update cvars
+ 	CG_UpdateCvars();
++	CG_UpdateScreenScale();
+ 
+ 	DEBUGTIME
+ 
+diff --git a/src/ui/ui_atoms.c b/src/ui/ui_atoms.c
+index 8471fa2..2e956d9 100644
+--- a/src/ui/ui_atoms.c
++++ b/src/ui/ui_atoms.c
+@@ -249,11 +249,22 @@ void UI_AdjustFrom640( float *x, float *y, float *w, float *h ) {
+ 	*h *= uiInfo.uiDC.scale;
+ #endif
+ 
++	// backgrounds and fades must still cover the whole screen
++	if( *x <= 0 && *x + *w >= 640 ) {
++		float scale = uiInfo.uiDC.glconfig.vidWidth / 640.0f;
++
++		*x *= scale;
++		*w *= scale;
++		*y *= uiInfo.uiDC.yscale;
++		*h *= uiInfo.uiDC.yscale;
++		return;
++	}
++
+ 	*x *= uiInfo.uiDC.xscale;
+ 	*y *= uiInfo.uiDC.yscale;
+ 	*w *= uiInfo.uiDC.xscale;
+ 	*h *= uiInfo.uiDC.yscale;
+-
++	*x += uiInfo.uiDC.bias;
+ }
+ 
+ void UI_DrawNamedPic( float x, float y, float width, float height, const char *picname ) {
+diff --git a/src/ui/ui_main.c b/src/ui/ui_main.c
+index 0c69768..8f2b564 100644
+--- a/src/ui/ui_main.c
++++ b/src/ui/ui_main.c
+@@ -236,6 +236,8 @@ void _UI_Shutdown( void );
+ void _UI_KeyEvent( int key, qboolean down );
+ void _UI_MouseEvent( int dx, int dy );
+ void _UI_Refresh( int realtime );
++static void UI_UpdateScreenScale( void );
++static void UI_DrawSideBars( void );
+ qboolean _UI_IsFullscreen( void );
+ 
+ #if defined(__MACOS__)
+@@ -377,6 +379,25 @@ void _UI_DrawRect( float x, float y, float width, float height, float size, cons
+ 
+ 
+ // NERVE - SMF
++extern vmCvar_t ui_textScale;
++
++// The "Text Size" menu setting. All drawing and measuring of UI text goes
++// through here, so that alignment matches what is drawn.
++static float UI_GlyphScale( const fontInfo_t *font ) {
++	float size = ui_textScale.value;
++
++	// the cvar is not registered yet while the first assets are loading
++	if( size <= 0 ) {
++		size = 1.f;
++	} else if( size < 0.8f ) {
++		size = 0.8f;
++	} else if( size > 1.3f ) {
++		size = 1.3f;
++	}
++
++	return font->glyphScale * size;
++}
++
+ void Text_SetActiveFont( int font ) {
+ 	uiInfo.activeFont = font;
+ }
+@@ -405,7 +426,7 @@ int Text_Width_Ext( const char *text, float scale, int limit, fontInfo_t* font )
+ 			}
+ 		}
+ 	}
+-	return out * scale * font->glyphScale;
++	return out * scale * UI_GlyphScale( font );
+ }
+ 
+ int Text_Width( const char *text, float scale, int limit ) {
+@@ -433,7 +454,7 @@ int Multiline_Text_Width( const char *text, float scale, int limit ) {
+ 				continue;
+ 			} else {
+ 				if( *s == '\n' ) {
+-					width = out * scale * font->glyphScale;
++					width = out * scale * UI_GlyphScale( font );
+ 					if( width > widest )
+ 						widest = width;
+ 					out = 0;
+@@ -448,13 +469,13 @@ int Multiline_Text_Width( const char *text, float scale, int limit ) {
+ 	}
+ 
+ 	if( widest > 0 ) {
+-		width = out * scale * font->glyphScale;
++		width = out * scale * UI_GlyphScale( font );
+ 		if( width > widest )
+ 			widest = width;
+ 
+ 		return widest;
+ 	} else {
+-		return out * scale * font->glyphScale;
++		return out * scale * UI_GlyphScale( font );
+ 	}
+ }
+ 
+@@ -486,7 +507,7 @@ int Text_Height_Ext( const char *text, float scale, int limit, fontInfo_t* font
+ 		}
+ 	}
+ 
+-	return max * scale * font->glyphScale;
++	return max * scale * UI_GlyphScale( font );
+ }
+ 
+ int Text_Height( const char *text, float scale, int limit ) {
+@@ -538,9 +559,9 @@ int Multiline_Text_Height( const char *text, float scale, int limit ) {
+ 			totalheight += 5;	// 5 is the vertical spacing that autowrap painting uses
+ 		}
+ 		totalheight += max;
+-		return totalheight * scale * font->glyphScale;
++		return totalheight * scale * UI_GlyphScale( font );
+ 	} else {
+-		return max * scale * font->glyphScale;
++		return max * scale * UI_GlyphScale( font );
+ 	}
+ }
+ 
+@@ -564,8 +585,8 @@ void Text_Paint_Ext( float x, float y, float scalex, float scaley, vec4_t color,
+ 	glyphInfo_t *glyph;
+ 	int index;
+ 
+-	scalex *= font->glyphScale;
+-	scaley *= font->glyphScale;
++	scalex *= UI_GlyphScale( font );
++	scaley *= UI_GlyphScale( font );
+ 
+ 	if( text ) {
+ 		const char *s = text;
+@@ -644,7 +665,7 @@ char* Text_AutoWrap_Paint_Chunk(float x, float y, int width, float scale, vec4_t
+ 	
+ 	float wrap_x = x + width;
+ 
+-	useScale = scale * font->glyphScale;
++	useScale = scale * UI_GlyphScale( font );
+ 
+   if (text) {
+ 		char *s = text;
+@@ -784,7 +805,7 @@ void Text_PaintWithCursor(float x, float y, float scale, vec4_t color, const cha
+ 	float useScale;
+ 	fontInfo_t *font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
+ 
+-	useScale = scale * font->glyphScale;
++	useScale = scale * UI_GlyphScale( font );
+ 
+ 	if( text ) {
+ 		const char *s = text;
+@@ -884,7 +905,7 @@ static void Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4_t
+ 		float useScale;
+ 		fontInfo_t *font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
+ 
+-		useScale = scale * font->glyphScale;
++		useScale = scale * UI_GlyphScale( font );
+ 
+ 		trap_R_SetColor( color );
+     len = strlen(text);					 
+@@ -906,7 +927,7 @@ static void Text_Paint_Limit(float *maxX, float x, float y, float scale, vec4_t
+ 				continue;
+ 			} else {
+ 	      float yadj = useScale * glyph->top;
+-				if (Text_Width(s, useScale, 1) + x > max) {
++				if (Text_Width(s, scale, 1) + x > max) {
+ 					*maxX = 0;
+ 					break;
+ 				}
+@@ -983,6 +1004,8 @@ void _UI_Refresh( int realtime )
+ 	}
+ 
+ 	UI_UpdateCvars();
++	UI_UpdateScreenScale();
++	UI_DrawSideBars();
+ 
+ 	if( trap_Cvar_VariableValue( "ui_connecting" ) ) {
+ 		UI_DrawLoadPanel( qtrue, qfalse, qtrue );
+@@ -5216,10 +5239,12 @@ void UI_RunMenuScript(char **args) {
+ 			int		mode;
+ 			
+ 			// get mode
+-			mode = trap_Cvar_VariableValue( "r_mode" );
++			mode = BG_GetMenuVideoMode();
+ 			
+ 			// save mode to old mode
+ 			trap_Cvar_SetValue( "r_oldMode", mode );
++			trap_Cvar_SetValue( "r_oldCustomWidth", trap_Cvar_VariableValue( "r_customwidth" ) );
++			trap_Cvar_SetValue( "r_oldCustomHeight", trap_Cvar_VariableValue( "r_customheight" ) );
+ 		}
+ 		
+ 		else if( Q_stricmp( name, "vidReset" ) == 0 )
+@@ -5232,7 +5257,12 @@ void UI_RunMenuScript(char **args) {
+ 				oldMode = 3;
+ 			
+ 			// reset mode to old mode
+-			trap_Cvar_SetValue( "r_mode", oldMode );
++			BG_SetMenuVideoMode( oldMode );
++			// a hand typed custom size is not in the list, so restore it from the saved values
++			if( oldMode == -1 ) {
++				trap_Cvar_SetValue( "r_customwidth", trap_Cvar_VariableValue( "r_oldCustomWidth" ) );
++				trap_Cvar_SetValue( "r_customheight", trap_Cvar_VariableValue( "r_oldCustomHeight" ) );
++			}
+ 			trap_Cvar_Set( "r_oldMode", "" );
+ 		}
+ 		
+@@ -5242,7 +5272,7 @@ void UI_RunMenuScript(char **args) {
+ 		}
+ 
+ 		else if( Q_stricmp( name, "systemCvarsGet" ) == 0 ) {
+-			int ui_r_mode = trap_Cvar_VariableValue( "r_mode" );
++			int ui_r_mode = BG_GetMenuVideoMode();
+ 			float ui_r_gamma = trap_Cvar_VariableValue( "r_gamma" );
+ 			int ui_rate = trap_Cvar_VariableValue( "rate" );
+ 			int ui_cl_maxpackets = trap_Cvar_VariableValue( "cl_maxpackets" );
+@@ -5339,7 +5369,7 @@ void UI_RunMenuScript(char **args) {
+ 				ui_cl_packetdup = 1;
+ 			}
+ 
+-			trap_Cvar_Set( "r_mode", va("%i",ui_r_mode) );
++			BG_SetMenuVideoMode( ui_r_mode );
+ 			trap_Cvar_Set( "r_gamma", va("%f",ui_r_gamma) );
+ 			trap_Cvar_Set( "rate", va("%i",ui_rate) );
+ 			trap_Cvar_Set( "cl_maxpackets", va("%i",ui_cl_maxpackets) );
+@@ -7329,6 +7359,48 @@ static void UI_BuildQ3Model_List( void )
+ }
+ */
+ 
++/*
++=================
++UI_UpdateScreenScale
++
++Same uniform scaling as CG_UpdateScreenScale in the cgame. The cvar is
++owned by the cgame, so it counts as on while it does not exist yet.
++=================
++*/
++static void UI_UpdateScreenScale( void ) {
++	char buff[MAX_CVAR_VALUE_STRING];
++
++	uiInfo.uiDC.xscale = uiInfo.uiDC.glconfig.vidWidth * (1.0/640.0);
++	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0/480.0);
++	uiInfo.uiDC.bias = 0;
++
++	trap_Cvar_VariableStringBuffer( "cg_fixedAspect", buff, sizeof(buff) );
++	if( buff[0] && !atoi( buff ) ) {
++		return;
++	}
++
++	if( uiInfo.uiDC.xscale > uiInfo.uiDC.yscale ) {
++		uiInfo.uiDC.xscale = uiInfo.uiDC.yscale;
++		uiInfo.uiDC.bias = 0.5f * ( uiInfo.uiDC.glconfig.vidWidth - 640.0f * uiInfo.uiDC.xscale );
++	}
++}
++
++// Black bars beside the 4:3 area while there is no game world behind the menus
++static void UI_DrawSideBars( void ) {
++	uiClientState_t cstate;
++	float bias = uiInfo.uiDC.bias;
++
++	trap_GetClientState( &cstate );
++	if( bias <= 0 || cstate.connState >= CA_ACTIVE ) {
++		return;
++	}
++
++	trap_R_SetColor( colorBlack );
++	trap_R_DrawStretchPic( 0, 0, bias + 1, uiInfo.uiDC.glconfig.vidHeight, 0, 0, 0, 0, uiInfo.uiDC.whiteShader );
++	trap_R_DrawStretchPic( uiInfo.uiDC.glconfig.vidWidth - bias - 1, 0, bias + 1, uiInfo.uiDC.glconfig.vidHeight, 0, 0, 0, 0, uiInfo.uiDC.whiteShader );
++	trap_R_SetColor( NULL );
++}
++
+ /*
+ =================
+ UI_Init
+@@ -7351,16 +7423,7 @@ void _UI_Init( qboolean inGameLoad ) {
+ 	UI_ParseGLConfig();
+ 
+ 	// for 640x480 virtualized screen
+-	uiInfo.uiDC.yscale = uiInfo.uiDC.glconfig.vidHeight * (1.0/480.0);
+-	uiInfo.uiDC.xscale = uiInfo.uiDC.glconfig.vidWidth * (1.0/640.0);
+-	if ( uiInfo.uiDC.glconfig.vidWidth * 480 > uiInfo.uiDC.glconfig.vidHeight * 640 ) {
+-		// wide screen
+-		uiInfo.uiDC.bias = 0.5 * ( uiInfo.uiDC.glconfig.vidWidth - ( uiInfo.uiDC.glconfig.vidHeight * (640.0/480.0) ) );
+-	}
+-	else {
+-		// no wide screen
+-		uiInfo.uiDC.bias = 0;
+-	}
++	UI_UpdateScreenScale();
+ 
+ 
+   //UI_Load();
+@@ -8165,6 +8228,9 @@ vmCvar_t	ui_selectedPlayer;
+ vmCvar_t	ui_selectedPlayerName;
+ vmCvar_t	ui_netSource;
+ vmCvar_t	ui_menuFiles;
++vmCvar_t	ui_textScale;
++vmCvar_t	ui_fov;
++vmCvar_t	ui_fixedAspect;
+ vmCvar_t	ui_gameType;
+ vmCvar_t	ui_netGameType;
+ //vmCvar_t	ui_actualNetGameType;
+@@ -8323,6 +8389,10 @@ cvarTable_t		cvarTable[] = {
+ 	{ &ui_selectedPlayerName, "cg_selectedPlayerName", "", CVAR_ARCHIVE},
+ 	{ &ui_netSource, "ui_netSource", "1", CVAR_ARCHIVE },
+ 	{ &ui_menuFiles, "ui_menuFiles", "ui/menus.txt", CVAR_ARCHIVE },
++	{ &ui_textScale, "ui_textScale", "1", CVAR_ARCHIVE },
++	// owned by the cgame, registered here so the menu shows their defaults
++	{ &ui_fov, "cg_fov", "90", CVAR_ARCHIVE },
++	{ &ui_fixedAspect, "cg_fixedAspect", "1", CVAR_ARCHIVE },
+ 	{ &ui_gameType, "ui_gametype", "3", CVAR_ARCHIVE },
+ 	{ &ui_joinGameType, "ui_joinGametype", "-1", CVAR_ARCHIVE },
+ 	{ &ui_netGameType, "ui_netGametype", "4", CVAR_ARCHIVE },					// NERVE - SMF - hardwired for now
+@@ -8539,6 +8609,11 @@ void UI_UpdateCvars( void ) {
+ 			if(cv->modificationCount != cv->vmCvar->modificationCount) {
+ 				cv->modificationCount = cv->vmCvar->modificationCount;
+ 
++				// cached text widths are wrong after a size change
++				if( cv->vmCvar == &ui_textScale ) {
++					Menus_ResetTextExtents();
++				}
++
+ 				// OSP
+ 				if(cv->vmCvar == &cg_crosshairColor || cv->vmCvar == &cg_crosshairAlpha) {
+ 					BG_setCrosshair(cg_crosshairColor.string, uiInfo.xhairColor, cg_crosshairAlpha.value, "cg_crosshairColor");
+diff --git a/src/ui/ui_shared.c b/src/ui/ui_shared.c
+index c60af5e..577042f 100644
+--- a/src/ui/ui_shared.c
++++ b/src/ui/ui_shared.c
+@@ -1165,6 +1165,66 @@ void Script_ConditionalOpen(itemDef_t *item, qboolean *bAbort, char **args) {
+ 	}
+ }
+ 
++// Resolutions the engine has no r_mode number for. They are applied with
++// r_mode -1 plus r_customwidth/r_customheight. The ids must match the values
++// used by the "Resolution:" items in the .menu files.
++static const struct {
++	int id;
++	int width;
++	int height;
++} customModes[] = {
++	{ 100, 1280,  720 },
++	{ 101, 1920, 1080 },
++	{ 102, 1920, 1200 },
++	{ 103, 2560, 1440 },
++};
++
++static const int numCustomModes = sizeof( customModes ) / sizeof( customModes[0] );
++
++static int BG_CvarInt( const char *name ) {
++	char buff[MAX_CVAR_VALUE_STRING];
++
++	trap_Cvar_VariableStringBuffer( name, buff, sizeof(buff) );
++	return atoi( buff );
++}
++
++// The current resolution as a menu value: r_mode, or the id of a listed custom size
++int BG_GetMenuVideoMode( void ) {
++	int i, width, height;
++	int mode = BG_CvarInt( "r_mode" );
++
++	if( mode != -1 ) {
++		return mode;
++	}
++
++	width = BG_CvarInt( "r_customwidth" );
++	height = BG_CvarInt( "r_customheight" );
++
++	for( i = 0; i < numCustomModes; i++ ) {
++		if( customModes[i].width == width && customModes[i].height == height ) {
++			return customModes[i].id;
++		}
++	}
++
++	// a custom size the user typed in by hand
++	return -1;
++}
++
++void BG_SetMenuVideoMode( int mode ) {
++	int i;
++
++	for( i = 0; i < numCustomModes; i++ ) {
++		if( customModes[i].id == mode ) {
++			trap_Cvar_Set( "r_customwidth", va( "%i", customModes[i].width ) );
++			trap_Cvar_Set( "r_customheight", va( "%i", customModes[i].height ) );
++			mode = -1;
++			break;
++		}
++	}
++
++	trap_Cvar_Set( "r_mode", va( "%i", mode ) );
++}
++
+ void Script_ConditionalScript(itemDef_t *item, qboolean *bAbort, char **args) {
+ 	const char *cvar;
+ 	const char *script1;
+@@ -1320,7 +1380,7 @@ void Script_ConditionalScript(itemDef_t *item, qboolean *bAbort, char **args) {
+ 				int ui_r_subdivisions = DC->getCVarValue( "ui_r_subdivisions" );
+ 				char ui_r_texturemode[MAX_CVAR_VALUE_STRING];
+ 
+-				int r_mode = DC->getCVarValue( "r_mode" );
++				int r_mode = BG_GetMenuVideoMode();
+ 				int r_colorbits = DC->getCVarValue( "r_colorbits" );
+ 				int r_fullscreen = DC->getCVarValue( "r_fullscreen" );
+ 				int r_texturebits = DC->getCVarValue( "r_texturebits" );
+@@ -1380,7 +1440,7 @@ void Script_ConditionalScript(itemDef_t *item, qboolean *bAbort, char **args) {
+ 			} else if( !Q_stricmp( cvar, "ROldModeCheck" ) ) {
+ 				char r_oldModeStr[256];
+ 				int r_oldMode;
+-				int r_mode = DC->getCVarValue( "r_mode" );
++				int r_mode = BG_GetMenuVideoMode();
+ 
+ 				DC->getCVarString( "r_oldMode", r_oldModeStr, sizeof(r_oldModeStr) );
+ 				r_oldMode = atoi(r_oldModeStr);
+@@ -3619,6 +3679,23 @@ void Rect_ToWindowCoords(rectDef_t *rect, windowDef_t *window) {
+ 	ToWindowCoords(&rect->x, &rect->y, window);
+ }
+ 
++// Forget the cached text sizes so that they are measured again when next drawn
++void Menus_ResetTextExtents( void ) {
++	int i, j;
++
++	for( i = 0; i < menuCount; i++ ) {
++		for( j = 0; j < Menus[i].itemCount; j++ ) {
++			itemDef_t *item = Menus[i].items[j];
++
++			item->textRect.w = item->textRect.h = 0;
++
++			if( item->toolTipData ) {
++				item->toolTipData->textRect.w = item->toolTipData->textRect.h = 0;
++			}
++		}
++	}
++}
++
+ void Item_SetTextExtents(itemDef_t *item, int *width, int *height, const char *text) {
+ 	const char *textPtr = (text) ? text : item->text;
+ 
+@@ -4596,12 +4673,17 @@ qboolean Item_Bind_HandleKey(itemDef_t *item, int key, qboolean down) {
+ 
+ 
+ 
++#ifdef CGAMEDLL
++void CG_AdjustFrom640( float *x, float *y, float *w, float *h );
++#endif
++
+ void AdjustFrom640(float *x, float *y, float *w, float *h) {
+ 	//*x = *x * DC->scale + DC->bias;
+-	*x *= DC->xscale;
+-	*y *= DC->yscale;
+-	*w *= DC->xscale;
+-	*h *= DC->yscale;
++#ifdef CGAMEDLL
++	CG_AdjustFrom640( x, y, w, h );
++#else
++	UI_AdjustFrom640( x, y, w, h );
++#endif
+ }
+ 
+ void Item_Model_Paint(itemDef_t *item) {
+diff --git a/src/ui/ui_shared.h b/src/ui/ui_shared.h
+index ac56a73..181b346 100644
+--- a/src/ui/ui_shared.h
++++ b/src/ui/ui_shared.h
+@@ -600,6 +600,11 @@ qboolean BG_CursorInRect( rectDef_t* rect );
+ 
+ void BG_FitTextToWidth_Ext( char* instr, float scale, float w, int size, fontInfo_t* font );
+ 
++void Menus_ResetTextExtents( void );
++
++int BG_GetMenuVideoMode( void );
++void BG_SetMenuVideoMode( int mode );
++
+ void AdjustFrom640( float* x, float* y, float* w, float* h );
+ void SetupRotatedThing( polyVert_t* verts, vec2_t org, float w, float h, vec_t angle );
+ 

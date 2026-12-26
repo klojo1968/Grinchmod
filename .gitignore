@@ -399,3 +399,8 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+grinchmod-resolutions.patch
+grinchmod-resolutions.patch
+grinchmod-resolutions.patch
+grinchmod-widescreen-1.patch
+*.patch

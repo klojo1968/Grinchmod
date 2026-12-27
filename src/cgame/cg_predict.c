@@ -624,6 +624,13 @@ void CG_PredictPlayerState(void) {
 		cg.pmext.centerangles[PITCH] = tank->lerpAngles[PITCH];
 	}
 
+	cg_pmove.proneDelay = cgs.proneDelay;
+	cg_pmove.crouchStandDelay = cgs.crouchStandDelay;
+	cg_pmove.standCrouchDelay = cgs.standCrouchDelay;
+	cg_pmove.doubleJump = cgs.doubleJump;
+	cg_pmove.djHeight = cgs.djHeight;
+	cg_pmove.noReload = cgs.noReload;
+
 	// prepare for pmove
 	cg_pmove.ps = &cg.predictedPlayerState;
 	cg_pmove.pmext = &pmext; //&cg.pmext;

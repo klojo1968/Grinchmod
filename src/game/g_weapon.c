@@ -184,6 +184,31 @@ void MagicSink(gentity_t* self) {
 ======================
 */
 // JPW NERVE
+// values outside 5..60 seconds fall back to the stock 30 seconds
+static int G_PackSinkDelay(int msec) {
+	return (msec < 5000 || msec > 60000) ? 30000 : msec;
+}
+
+// g_dropHealth / g_dropAmmo: scatter up to 10 packs from a player entering limbo
+void G_DropLimboPacks(gentity_t* ent, const char* classname, int num, int sinkDelay) {
+	gitem_t* item = BG_FindItemForClassName(classname);
+	int i;
+
+	for (i = 0; i < num && i < 10; i++) {
+		gentity_t* pack;
+		vec3_t velocity;
+
+		velocity[0] = 100 * crandom();
+		velocity[1] = 100 * crandom();
+		velocity[2] = 25;
+
+		pack = LaunchItem(item, ent->r.currentOrigin, velocity, ent->s.number);
+		pack->think = MagicSink;
+		pack->nextthink = level.time + G_PackSinkDelay(sinkDelay);
+		pack->parent = ent;
+	}
+}
+
 void Weapon_Medic(gentity_t* ent) {
 	gitem_t* item;
 	gentity_t* ent2;
@@ -245,7 +270,7 @@ void Weapon_Medic(gentity_t* ent) {
 
 	ent2 = LaunchItem(item, tosspos, velocity, ent->s.number);
 	ent2->think = MagicSink;
-	ent2->nextthink = level.time + 30000;
+	ent2->nextthink = level.time + G_PackSinkDelay(n_medPackSinkDelay.integer);
 	//	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent; // JPW NERVE so we can score properly later
@@ -410,7 +435,7 @@ void Weapon_MagicAmmo(gentity_t* ent) {
 
 	ent2 = LaunchItem(item, tosspos, velocity, ent->s.number);
 	ent2->think = MagicSink;
-	ent2->nextthink = level.time + 30000;
+	ent2->nextthink = level.time + G_PackSinkDelay(n_ammoPackSinkDelay.integer);
 	//	ent2->timestamp = level.time + 31200;
 
 	ent2->parent = ent;
@@ -1895,12 +1920,13 @@ void Weapon_Engineer(gentity_t* ent) {
 					traceEnt->s.effect1Time = level.time;
 
 					// ARM IT!
-					traceEnt->nextthink = level.time + 30000;
+					traceEnt->nextthink = level.time + Com_Clamp(5000, 60000, n_dynamiteTimer.integer);
 					traceEnt->think = G_ExplodeMissile;
 
 					// Gordon: moved down here to prevent two prints when dynamite IS near objective
 
-					trap_SendServerCommand(ent - g_entities, "cp \"Dynamite is now armed with a 30 second timer!\" 1");
+					trap_SendServerCommand(ent - g_entities, va("cp \"Dynamite is now armed with a %i second timer!\" 1",
+						(int)Com_Clamp(5000, 60000, n_dynamiteTimer.integer) / 1000));
 
 					// check if player is in trigger objective field
 					// NERVE - SMF - made this the actual bounding box of dynamite instead of range, also must snap origin to line up properly
@@ -2262,27 +2288,33 @@ void G_AirStrikeExplode(gentity_t* self) {
 
 qboolean G_AvailableAirstrikes(gentity_t* ent) {
 	if (ent->client->sess.sessionTeam == TEAM_AXIS) {
-		if (level.axisBombCounter >= 60 * 1000) {
-			return qfalse;
-		}
+		return level.axisBombCounter <= 0;
 	}
-	else {
-		if (level.alliedBombCounter >= 60 * 1000) {
-			return qfalse;
-		}
-	}
+	return level.alliedBombCounter <= 0;
+}
 
-	return qtrue;
+static qboolean G_AvailableArty(gentity_t* ent) {
+	if (ent->client->sess.sessionTeam == TEAM_AXIS) {
+		return level.axisArtyCounter <= 0;
+	}
+	return level.alliedArtyCounter <= 0;
 }
 
 void G_AddAirstrikeToCounters(gentity_t* ent) {
-	int max = min(6, 2 * (ceil(g_heavyWeaponRestriction.integer * G_TeamCount(ent, -1) * 0.1f * 10 * 0.01f)));
-
 	if (ent->client->sess.sessionTeam == TEAM_AXIS) {
-		level.axisBombCounter += ((60 * 1000) / (float)max);
+		level.axisBombCounter += team_airstrikeTime.integer * 1000;
 	}
 	else {
-		level.alliedBombCounter += ((60 * 1000) / (float)max);
+		level.alliedBombCounter += team_airstrikeTime.integer * 1000;
+	}
+}
+
+static void G_AddArtyToCounters(gentity_t* ent) {
+	if (ent->client->sess.sessionTeam == TEAM_AXIS) {
+		level.axisArtyCounter += team_artyTime.integer * 1000;
+	}
+	else {
+		level.alliedArtyCounter += team_artyTime.integer * 1000;
 	}
 }
 
@@ -2642,7 +2674,7 @@ void Weapon_Artillery(gentity_t* ent) {
 	}
 
 	if (ent->client->sess.sessionTeam == TEAM_AXIS) {
-		if (!G_AvailableAirstrikes(ent)) {
+		if (!G_AvailableArty(ent)) {
 			G_SayTo(ent, ent, 2, COLOR_YELLOW, "Fire Mission: ", "Insufficient fire support.", qtrue);
 			ent->active = qfalse;
 
@@ -2656,7 +2688,7 @@ void Weapon_Artillery(gentity_t* ent) {
 		}
 	}
 	else {
-		if (!G_AvailableAirstrikes(ent)) {
+		if (!G_AvailableArty(ent)) {
 			G_SayTo(ent, ent, 2, COLOR_YELLOW, "Fire Mission: ", "Insufficient fire support.", qtrue);
 			ent->active = qfalse;
 
@@ -2703,7 +2735,7 @@ void Weapon_Artillery(gentity_t* ent) {
 		return;
 	}
 
-	G_AddAirstrikeToCounters(ent);
+	G_AddArtyToCounters(ent);
 
 	G_SayTo(ent, ent, 2, COLOR_YELLOW, "Fire Mission: ", "Firing for effect!", qtrue);
 

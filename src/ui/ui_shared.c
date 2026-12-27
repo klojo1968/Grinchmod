@@ -1843,6 +1843,27 @@ void Script_Abort(itemDef_t* item, qboolean* bAbort, char** args) {
 	*bAbort = qtrue;
 }
 
+// togglecvarbit <cvar> <mask>
+void Script_ToggleCvarBit(itemDef_t* item, qboolean* bAbort, char** args) {
+	const char* cvar;
+	int mask;
+	char buff[256];
+
+	if (String_Parse(args, &cvar) && Int_Parse(args, &mask)) {
+		DC->getCVarString(cvar, buff, sizeof(buff));
+		DC->setCVar(cvar, va("%i", atoi(buff) ^ mask));
+	}
+}
+
+// condhideshow <group>: shows the group when this item's cvar is non-zero, hides it otherwise
+void Script_CondHideShow(itemDef_t* item, qboolean* bAbort, char** args) {
+	const char* name;
+
+	if (String_Parse(args, &name) && item->cvar) {
+		Menu_ShowItemByName(item->parent, name, DC->getCVarValue(item->cvar) != 0);
+	}
+}
+
 commandDef_t commandList[] =
 {
 	{"fadein", &Script_FadeIn},					// group/name
@@ -1889,6 +1910,8 @@ commandDef_t commandList[] =
 {"execwolfconfig", &Script_ExecWolfConfig},	// executes etconfig.cfg
 {"setEditFocus", &Script_SetEditFocus },
 {"abort", &Script_Abort },
+{"togglecvarbit", &Script_ToggleCvarBit },
+{"condhideshow", &Script_CondHideShow },
 };
 
 int scriptCommandCount = sizeof(commandList) / sizeof(commandDef_t);
@@ -2661,7 +2684,7 @@ qboolean Item_CheckBox_HandleKey(itemDef_t* item, int key) {
 						curvalue = 0;
 					DC->setCVar(item->cvar, va("%i", curvalue));
 				}
-				else {
+				else if (!item->bitflag) {
 					DC->setCVar(item->cvar, va("%i", !DC->getCVarValue(item->cvar)));
 				}
 			}
@@ -4090,6 +4113,9 @@ void Item_CheckBox_Paint(itemDef_t* item) {
 	multiDef_t* multiPtr = (multiDef_t*)item->typeData;
 
 	value = (item->cvar) ? DC->getCVarValue(item->cvar) : 0;
+	if (item->bitflag) {
+		value = (int)value & item->bitflag;
+	}
 
 	if (item->window.flags & WINDOW_HASFOCUS && item->window.flags & WINDOW_FOCUSPULSE) {
 		lowLight[0] = 0.8 * parent->focusColor[0];
@@ -6473,6 +6499,10 @@ qboolean ItemParse_disableCvar(itemDef_t* item, int handle) {
 	return qfalse;
 }
 
+qboolean ItemParse_bitflag(itemDef_t* item, int handle) {
+	return PC_Int_Parse(handle, &item->bitflag);
+}
+
 qboolean ItemParse_noToggle(itemDef_t* item, int handle) {
 	item->cvarFlags |= CVAR_NOTOGGLE;
 	return qtrue;
@@ -6606,6 +6636,7 @@ keywordHash_t itemParseKeywords[] =
 	{ "mouseExit",			ItemParse_mouseExit,		NULL },
 	{ "mouseExitText",		ItemParse_mouseExitText,	NULL },
 	{ "name",				ItemParse_name,				NULL },
+	{ "bitflag",			ItemParse_bitflag,			NULL },
 	{ "noToggle",			ItemParse_noToggle,			NULL }, // TTimo: use with ITEM_TYPE_YESNO and an action script (see sv_punkbuster)
 	{ "notselectable",		ItemParse_notselectable,	NULL },
 	{ "onFocus",			ItemParse_onFocus,			NULL },

@@ -105,6 +105,11 @@ vmCvar_t	cg_shadows;
 vmCvar_t	cg_gibs;
 vmCvar_t	cg_draw2D;
 vmCvar_t	cg_drawFPS;
+vmCvar_t	cg_drawTime;
+vmCvar_t	cg_drawTimeSeconds;
+vmCvar_t	cg_drawspeed;
+vmCvar_t	cg_speedunit;
+vmCvar_t	cg_speedinterval;
 vmCvar_t	cg_drawSnapshot;
 vmCvar_t	cg_drawCrosshair;
 vmCvar_t	cg_drawCrosshairNames;
@@ -315,6 +320,11 @@ typedef struct {
 } cvarTable_t;
 
 cvarTable_t		cvarTable[] = {
+	{ &cg_drawTime, "cg_drawTime", "1", CVAR_ARCHIVE },
+	{ &cg_drawTimeSeconds, "cg_drawTimeSeconds", "0", CVAR_ARCHIVE },
+	{ &cg_drawspeed, "cg_drawspeed", "0", CVAR_ARCHIVE },
+	{ &cg_speedunit, "cg_speedunit", "0", CVAR_ARCHIVE },
+	{ &cg_speedinterval, "cg_speedinterval", "100", CVAR_ARCHIVE },
 	{ &cg_ignore, "cg_ignore", "0", 0 },	// used for debugging
 	{ &cg_autoswitch, "cg_autoswitch", "2", CVAR_ARCHIVE },
 	{ &cg_drawGun, "cg_drawGun", "1", CVAR_ARCHIVE },

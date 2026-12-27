@@ -520,7 +520,7 @@ void heal_touch(gentity_t* self, gentity_t* other, trace_t* trace) {
 
 #define HEALTH_REGENTIME 10000
 void trigger_heal_think(gentity_t* self) {
-	self->nextthink = level.time + HEALTH_REGENTIME;
+	self->nextthink = level.time + g_healthCabinetTime.integer;
 	/*	if(self->timestamp - level.time > -HEALTH_REGENTIME) {
 			return;
 		}*/
@@ -598,7 +598,7 @@ void SP_trigger_heal(gentity_t* self) {
 	}
 	else if (TRIGGER_HEAL_CANTHINK(self)) {
 		self->think = trigger_heal_think;
-		self->nextthink = level.time + HEALTH_REGENTIME;
+		self->nextthink = level.time + g_healthCabinetTime.integer;
 	}
 
 	// healrate specifies the amount of healing per second
@@ -712,7 +712,7 @@ void ammo_touch(gentity_t* self, gentity_t* other, trace_t* trace) {
 
 #define AMMO_REGENTIME 60000
 void trigger_ammo_think(gentity_t* self) {
-	self->nextthink = level.time + AMMO_REGENTIME;
+	self->nextthink = level.time + g_ammoCabinetTime.integer;
 	/*	if(self->timestamp - level.time > -AMMO_REGENTIME) {
 			return;
 		}*/
@@ -789,7 +789,7 @@ void SP_trigger_ammo(gentity_t* self) {
 	}
 	else if (TRIGGER_AMMO_CANTHINK(self)) {
 		self->think = trigger_ammo_think;
-		self->nextthink = level.time + AMMO_REGENTIME;
+		self->nextthink = level.time + g_ammoCabinetTime.integer;
 	}
 
 	// ammorate specifies the amount of ammo added per second

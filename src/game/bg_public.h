@@ -457,6 +457,7 @@ typedef enum {
 #define	PMF_BACKWARDS_RUN	16		// coast down to backwards run
 #define	PMF_TIME_LAND		32		// pm_time is time before rejump
 #define	PMF_TIME_KNOCKBACK	64		// pm_time is an air-accelerate only time
+#define	PMF_DOUBLEJUMPED	128		// air jump used, cleared on landing
 #define	PMF_TIME_WATERJUMP	256		// pm_time is waterjump
 #define	PMF_RESPAWNED		512		// clear after attack and jump buttons come up
 //#define PMF_PRONE_BIPOD		1024	// prone with a bipod set
@@ -472,6 +473,8 @@ typedef struct {
 	qboolean	bAutoReload;		// do we predict autoreload of weapons
 
 	int			jumpTime;			// used in MP to prevent jump accel
+	int			crouchAllowedTime;
+	int			standAllowedTime;
 
 	int			weapAnimTimer;		// don't change low priority animations until this runs out		//----(SA)	added
 	int			silencedSideArm;	// Gordon: Keep track of whether the luger/colt is silenced "in holster", prolly want to do this for the kar98 etc too
@@ -561,6 +564,14 @@ typedef struct {
 	int			fixedphysics;
 	int			fixedphysicsfps;
 	//end CS
+
+	// server movement settings (reconstructed from N!tmod); all zero = stock behaviour
+	int			proneDelay;
+	int			crouchStandDelay;
+	int			standCrouchDelay;
+	int			doubleJump;		// 0 = off, 1 = anytime in the air, 2 = only while rising
+	float		djHeight;
+	int			noReload;
 } pmove_t;
 
 // if a full pmove isn't done on the client, you can just update the angles

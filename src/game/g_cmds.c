@@ -658,9 +658,35 @@ void Cmd_Kill_f(gentity_t* ent)
 		return;
 #endif // SAVEGAME_SUPPORT
 
+	// g_slashKill: 8 = disabled, 64 = not within 3 seconds of being hurt
+	if (!(ent->r.svFlags & SVF_BOT)) {
+		if (g_slashKill.integer & 8) {
+			CP("print \"Selfkill disabled on this server.\n\"");
+			return;
+		}
+		if ((g_slashKill.integer & 64) && ent->client->lasthurt_time &&
+			level.time - ent->client->lasthurt_time < 3000) {
+			CP("print \"Selfkill disabled while being in a fight.\n\"");
+			return;
+		}
+	}
+
 	ent->flags &= ~FL_GODMODE;
 	ent->client->ps.stats[STAT_HEALTH] = ent->health = 0;
 	ent->client->ps.persistant[PERS_HWEAPON_USE] = 0; // TTimo - if using /kill while at MG42
+
+	// g_fear: a selfkill shortly after being hurt by an enemy counts as their kill
+	if (g_fear.integer && ent->client->lasthurt_time &&
+		level.time - ent->client->lasthurt_time < g_fear.integer) {
+		gentity_t* other = &g_entities[ent->client->lasthurt_client];
+
+		if (other->client && other->health > 0 &&
+			other->client->sess.sessionTeam != ent->client->sess.sessionTeam) {
+			player_die(ent, other, other, 150, MOD_UNKNOWN);
+			return;
+		}
+	}
+
 	player_die(ent, ent, ent, (g_gamestate.integer == GS_PLAYING) ? 100000 : 135, MOD_SUICIDE);
 }
 
@@ -1058,6 +1084,24 @@ qboolean G_IsWeaponDisabled(gentity_t* ent, weapon_t weapon) {
 		return qtrue;
 	}
 
+	// per-weapon limits, -1 = no limit
+	switch (weapon) {
+	case WP_FLAMETHROWER:
+		return team_maxFlamers.integer != -1 && wcount >= team_maxFlamers.integer;
+	case WP_MORTAR:
+		return team_maxMortars.integer != -1 && wcount >= team_maxMortars.integer;
+	case WP_MOBILE_MG42:
+		return team_maxMG42s.integer != -1 && wcount >= team_maxMG42s.integer;
+	case WP_PANZERFAUST:
+		// no panzers until the team is large enough relative to half the server
+		if (count / (g_maxclients.integer * 0.5f) <= team_panzerRestriction.integer * 0.01f) {
+			return qtrue;
+		}
+		break;
+	default:
+		break;
+	}
+
 	return qfalse;
 }
 
@@ -1092,11 +1136,44 @@ void G_SetClientWeapons(gentity_t* ent, weapon_t w1, weapon_t w2, qboolean updat
 Cmd_Team_f
 =================
 */
+// team_max<class>: is this class already full on the given team?
+static qboolean G_IsClassDisabled(gentity_t* ent, team_t team, int playerClass) {
+	int i, max, count = 0;
+
+	switch (playerClass) {
+	case PC_SOLDIER:	max = team_maxSoldiers.integer; break;
+	case PC_MEDIC:		max = team_maxMedics.integer; break;
+	case PC_ENGINEER:	max = team_maxEngineers.integer; break;
+	case PC_FIELDOPS:	max = team_maxFieldops.integer; break;
+	case PC_COVERTOPS:	max = team_maxCovertops.integer; break;
+	default:			return qfalse;
+	}
+	if (max == -1) {
+		return qfalse;
+	}
+
+	for (i = 0; i < level.numConnectedClients; i++) {
+		gclient_t* cl = &level.clients[level.sortedClients[i]];
+
+		if (level.sortedClients[i] == ent - g_entities || cl->sess.sessionTeam != team) {
+			continue;
+		}
+		if (cl->sess.playerType == playerClass || cl->sess.latchPlayerType == playerClass) {
+			count++;
+		}
+	}
+
+	return count >= max;
+}
+
 void Cmd_Team_f(gentity_t* ent, unsigned int dwCommand, qboolean fValue) {
 	char		s[MAX_TOKEN_CHARS];
 	char		ptype[4];
 	char		weap[4], weap2[4];
 	weapon_t	w, w2;
+	int			oldClass, specClient;
+	team_t		team;
+	spectatorState_t specState;
 
 	if (trap_Argc() < 2) {
 		char* pszTeamName;
@@ -1129,6 +1206,7 @@ void Cmd_Team_f(gentity_t* ent, unsigned int dwCommand, qboolean fValue) {
 	w = atoi(weap);
 	w2 = atoi(weap2);
 
+	oldClass = ent->client->sess.latchPlayerType;
 	ent->client->sess.latchPlayerType = atoi(ptype);
 	if (ent->client->sess.latchPlayerType < PC_SOLDIER || ent->client->sess.latchPlayerType > PC_COVERTOPS) {
 		ent->client->sess.latchPlayerType = PC_SOLDIER;
@@ -1136,6 +1214,13 @@ void Cmd_Team_f(gentity_t* ent, unsigned int dwCommand, qboolean fValue) {
 
 	if (ent->client->sess.latchPlayerType < PC_SOLDIER || ent->client->sess.latchPlayerType > PC_COVERTOPS) {
 		ent->client->sess.latchPlayerType = PC_SOLDIER;
+	}
+
+	G_TeamDataForString(s, ent - g_entities, &team, &specState, &specClient);
+	if (team != TEAM_SPECTATOR && G_IsClassDisabled(ent, team, ent->client->sess.latchPlayerType)) {
+		ent->client->sess.latchPlayerType = oldClass;
+		CP("cp \"That class is full on this team.\n\"");
+		return;
 	}
 
 	if (!SetTeam(ent, s, qfalse, w, w2, qtrue)) {
@@ -2564,6 +2649,33 @@ tryagain:
 	}
 }
 
+static void G_PushPlayer(gentity_t* ent, gentity_t* target) {
+	vec3_t forward, push;
+
+	if (!g_shove.integer || ent->health <= 0 || level.time - ent->client->lastShoveTime < 500 ||
+		ent->client->ps.powerups[PW_INVULNERABLE]) {
+		return;
+	}
+	ent->client->lastShoveTime = level.time;
+
+	AngleVectors(ent->client->ps.viewangles, forward, NULL, NULL);
+	VectorNormalizeFast(forward);
+	VectorScale(forward, g_shove.integer * 5, push);
+
+	// looking mostly upwards boosts the target, otherwise just lift them a little
+	if (!g_shoveNoZ.integer && push[2] > fabs(push[0]) && push[2] > fabs(push[1])) {
+		push[2] = forward[2] * g_shove.integer * 4;
+	}
+	else {
+		push[2] = 64;
+	}
+
+	VectorAdd(target->s.pos.trDelta, push, target->s.pos.trDelta);
+	VectorAdd(target->client->ps.velocity, push, target->client->ps.velocity);
+	target->client->ps.pm_time = 100;
+	target->client->ps.pm_flags |= PMF_TIME_KNOCKBACK;
+}
+
 void Cmd_Activate2_f(gentity_t* ent) {
 	trace_t		tr;
 	vec3_t		end;
@@ -2573,13 +2685,28 @@ void Cmd_Activate2_f(gentity_t* ent) {
 	qboolean	found = qfalse;
 	qboolean	pass2 = qfalse;
 
-	if (ent->client->sess.playerType != PC_COVERTOPS) {
+	if (ent->client->sess.sessionTeam == TEAM_SPECTATOR) {
 		return;
 	}
 
 	AngleVectors(ent->client->ps.viewangles, forward, right, up);
 	CalcMuzzlePointForActivate(ent, forward, right, up, offset);
 	VectorMA(offset, 96, forward, end);
+
+	// anyone can shove a teammate; covert ops keep uniform stealing for enemies
+	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, (CONTENTS_SOLID | CONTENTS_BODY));
+	if (tr.entityNum < MAX_CLIENTS) {
+		traceEnt = &g_entities[tr.entityNum];
+		if (traceEnt->client && traceEnt->health > 0 &&
+			(OnSameTeam(ent, traceEnt) || ent->client->sess.playerType != PC_COVERTOPS)) {
+			G_PushPlayer(ent, traceEnt);
+			return;
+		}
+	}
+
+	if (ent->client->sess.playerType != PC_COVERTOPS) {
+		return;
+	}
 
 	trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, (CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE));
 

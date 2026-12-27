@@ -1579,6 +1579,7 @@ void G_Damage(gentity_t* targ, gentity_t* inflictor, gentity_t* attacker, vec3_t
 		// set the last client who damaged the target
 		targ->client->lasthurt_client = attacker->s.number;
 		targ->client->lasthurt_mod = mod;
+		targ->client->lasthurt_time = level.time;
 	}
 
 	// do the damage
@@ -1619,7 +1620,8 @@ void G_Damage(gentity_t* targ, gentity_t* inflictor, gentity_t* attacker, vec3_t
 					G_addStats(targ, attacker, take, mod);
 				}
 
-				if ((targ->health < FORCE_LIMBO_HEALTH) && (targ->health > GIB_HEALTH)) {
+				if ((targ->health < (g_forceLimboHealth.integer > 0 ? -g_forceLimboHealth.integer :
+					g_forceLimboHealth.integer < 0 ? g_forceLimboHealth.integer : FORCE_LIMBO_HEALTH)) && (targ->health > GIB_HEALTH)) {
 					limbo(targ, qtrue);
 				}
 

@@ -516,6 +516,15 @@ void limbo(gentity_t* ent, qboolean makeCorpse)
 		ent->s.weapon = ent->client->limboDropWeapon; // stored in player_die()
 		if (makeCorpse && !(contents & CONTENTS_NODROP)) {
 			TossClientItems(ent);
+
+			if (g_gamestate.integer == GS_PLAYING) {
+				if (ent->client->sess.playerType == PC_MEDIC) {
+					G_DropLimboPacks(ent, "item_health", g_dropHealth.integer, n_medPackSinkDelay.integer);
+				}
+				else if (ent->client->sess.playerType == PC_FIELDOPS) {
+					G_DropLimboPacks(ent, "weapon_magicammo", g_dropAmmo.integer, n_ammoPackSinkDelay.integer);
+				}
+			}
 		}
 
 		ent->client->sess.spectatorClient = startclient;
@@ -1500,6 +1509,29 @@ char* ClientConnect(int clientNum, qboolean firstTime, qboolean isBot) {
 		return "You are banned from this server.";
 	}
 
+	// minimum number of visible characters (no spaces or colour codes)
+	if (n_minNameLength.integer > 0) {
+		const char* c;
+		int visible = 0;
+
+		value = Info_ValueForKey(userinfo, "name");
+		for (c = value; *c; c++) {
+			if (*c == '^') {
+				if (!c[1]) {
+					break;
+				}
+				c++;
+			}
+			else if (*c != ' ') {
+				visible++;
+			}
+		}
+		if (visible < n_minNameLength.integer) {
+			G_LogPrintf("[DROPCLIENT] Client %d Name too short (%s)\n", clientNum, value);
+			return va("Your name is too short, it must contain at least %d visible characters.\n", n_minNameLength.integer);
+		}
+	}
+
 	// Xian - check for max lives enforcement ban
 	if (g_gametype.integer != GT_WOLF_LMS) {
 		if (g_enforcemaxlives.integer && (g_maxlives.integer > 0 || g_axismaxlives.integer > 0 || g_alliedmaxlives.integer > 0)) {
@@ -2090,7 +2122,7 @@ void ClientSpawn(gentity_t* ent, qboolean revived)
 		if (g_fastres.integer == 1 && revived)
 			client->ps.powerups[PW_INVULNERABLE] = level.time + 1000;
 		else
-			client->ps.powerups[PW_INVULNERABLE] = level.time + 3000;
+			client->ps.powerups[PW_INVULNERABLE] = level.time + g_spawnInvul.integer * 1000;
 	}
 	// End Xian
 

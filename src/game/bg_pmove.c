@@ -867,7 +867,7 @@ static qboolean PM_CheckProne(void)
 		//}
 
 		if (((pm->ps->pm_flags & PMF_DUCKED && pm->cmd.doubleTap == DT_FORWARD) ||
-			(pm->cmd.wbuttons & WBUTTON_PRONE)) && pm->cmd.serverTime - -pm->pmext->proneTime > 750) {
+			(pm->cmd.wbuttons & WBUTTON_PRONE)) && pm->cmd.serverTime - -pm->pmext->proneTime > ((pm->proneDelay & 1) ? 1750 : 750)) {
 			trace_t trace;
 
 			pm->mins[0] = pm->ps->mins[0];
@@ -1188,6 +1188,45 @@ PM_AirMove
 
 ===================
 */
+static void PM_CheckDoubleJump(void) {
+	if (!pm->doubleJump || (pm->ps->eFlags & EF_PRONE) ||
+		(pm->ps->pm_flags & (PMF_DOUBLEJUMPED | PMF_RESPAWNED)) ||
+		(pm->doubleJump == 2 && pm->ps->velocity[2] <= 0) || pm->cmd.upmove < 10) {
+		return;
+	}
+
+	// jump must be released first
+	if (pm->ps->pm_flags & PMF_JUMP_HELD) {
+		pm->cmd.upmove = 0;
+		return;
+	}
+
+	pml.groundPlane = qfalse;
+	pml.walking = qfalse;
+	pm->ps->pm_flags |= PMF_JUMP_HELD | PMF_DOUBLEJUMPED;
+	pm->ps->groundEntityNum = ENTITYNUM_NONE;
+	pm->ps->velocity[2] = JUMP_VELOCITY * pm->djHeight;
+
+	if (pm->cmd.forwardmove >= 0) {
+		BG_AnimScriptEvent(pm->ps, pm->character->animModelInfo, ANIM_ET_JUMP, qfalse, qtrue);
+		pm->ps->pm_flags &= ~PMF_BACKWARDS_JUMP;
+	}
+	else {
+		BG_AnimScriptEvent(pm->ps, pm->character->animModelInfo, ANIM_ET_JUMPBK, qfalse, qtrue);
+		pm->ps->pm_flags |= PMF_BACKWARDS_JUMP;
+	}
+
+	// same stamina cost as a normal jump
+	if (pm->cmd.serverTime - pm->pmext->jumpTime >= 850) {
+		pm->pmext->sprintTime -= 2500;
+		if (pm->pmext->sprintTime < 0) {
+			pm->pmext->sprintTime = 0;
+		}
+		pm->pmext->jumpTime = pm->cmd.serverTime;
+	}
+	pm->ps->jumpTime = pm->cmd.serverTime;
+}
+
 static void PM_AirMove(void) {
 	int			i;
 	vec3_t		wishvel;
@@ -1196,6 +1235,8 @@ static void PM_AirMove(void) {
 	float		wishspeed;
 	float		scale;
 	usercmd_t	cmd;
+
+	PM_CheckDoubleJump();
 
 	PM_Friction();
 
@@ -1834,6 +1875,7 @@ static void PM_GroundTrace(void) {
 
 	pml.groundPlane = qtrue;
 	pml.walking = qtrue;
+	pm->ps->pm_flags &= ~PMF_DOUBLEJUMPED;
 
 	// hitting solid ground will end a waterjump
 	if (pm->ps->pm_flags & PMF_TIME_WATERJUMP)
@@ -1919,6 +1961,12 @@ PM_CheckDuck
 Sets mins, maxs, and pm->ps->viewheight
 ==============
 */
+// true while a crouch/stand delay is running; ignores stale times left over from a map restart
+static qboolean PM_DelayActive(int until, int delay)
+{
+	return delay > 0 && until > pm->cmd.serverTime && until - pm->cmd.serverTime <= delay;
+}
+
 static void PM_CheckDuck(void)
 {
 	trace_t	trace;
@@ -1940,17 +1988,25 @@ static void PM_CheckDuck(void)
 
 	if ((pm->cmd.upmove < 0 && !(pm->ps->eFlags & EF_MOUNTEDTANK) && !(pm->ps->pm_flags & PMF_LADDER)) || pm->ps->weapon == WP_MORTAR_SET)
 	{	// duck
-		pm->ps->pm_flags |= PMF_DUCKED;
+		if (!(pm->ps->pm_flags & PMF_DUCKED) && (pm->ps->weapon == WP_MORTAR_SET ||
+			!PM_DelayActive(pm->pmext->crouchAllowedTime, pm->standCrouchDelay)))
+		{
+			pm->ps->pm_flags |= PMF_DUCKED;
+			pm->pmext->standAllowedTime = pm->cmd.serverTime + pm->crouchStandDelay;
+		}
 	}
 	else
 	{	// stand up if possible
-		if (pm->ps->pm_flags & PMF_DUCKED)
+		if ((pm->ps->pm_flags & PMF_DUCKED) && !PM_DelayActive(pm->pmext->standAllowedTime, pm->crouchStandDelay))
 		{
 			// try to stand up
 			pm->maxs[2] = pm->ps->maxs[2];
 			PM_TraceAll(&trace, pm->ps->origin, pm->ps->origin);
 			if (!trace.allsolid)
+			{
 				pm->ps->pm_flags &= ~PMF_DUCKED;
+				pm->pmext->crouchAllowedTime = pm->cmd.serverTime + pm->standCrouchDelay;
+			}
 		}
 	}
 
@@ -2916,6 +2972,10 @@ void PM_WeaponUseAmmo(int wp, int amount) {
 		}
 
 		pm->ps->ammoclip[takeweapon] -= amount;
+
+		if ((pm->noReload & 1) && pm->ps->ammoclip[takeweapon] <= 0) {
+			pm->ps->ammoclip[takeweapon] = GetAmmoTableData(takeweapon)->maxclip;
+		}
 	}
 }
 

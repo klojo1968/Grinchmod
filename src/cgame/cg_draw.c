@@ -404,6 +404,64 @@ int maxCharsBeforeOverlay;
 #define TEAM_OVERLAY_MAXNAME_WIDTH	16
 #define TEAM_OVERLAY_MAXLOCATION_WIDTH	20
 
+// boxed line of text in the upper right column, returns the next free y
+static float CG_DrawUpperRightText(float y, const char* s) {
+	vec4_t	background = { 0.16f, 0.2f, 0.17f, 0.8f };
+	vec4_t	border = { 0.5f, 0.5f, 0.5f, 0.5f };
+	vec4_t	color = { 0.625f, 0.625f, 0.6f, 1.0f };
+	int		w;
+
+	CG_HudTextBegin();
+	w = CG_Text_Width_Ext(s, 0.19f, 0, &cgs.media.limboFont1);
+	CG_FillRect(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, background);
+	CG_DrawRect_FixedBorder(UPPERRIGHT_X - w - 2, y, w + 5, 12 * CG_HudTextScale() + 2, 1, border);
+	CG_Text_Paint_Ext(UPPERRIGHT_X - w, y + 11 * CG_HudTextScale(), 0.19f, 0.19f, color, s, 0, 0, 0, &cgs.media.limboFont1);
+	CG_HudTextEnd();
+
+	return y + 12 * CG_HudTextScale() + 4;
+}
+
+// cg_drawTime: 1 = 24 hour clock, 2 = 12 hour clock
+static float CG_DrawClock(float y) {
+	qtime_t		t;
+	const char* seconds;
+
+	trap_RealTime(&t);
+	seconds = cg_drawTimeSeconds.integer ? va(":%02d", t.tm_sec) : "";
+
+	if (cg_drawTime.integer == 1) {
+		return CG_DrawUpperRightText(y, va("%d:%02d%s", t.tm_hour, t.tm_min, seconds));
+	}
+	return CG_DrawUpperRightText(y, va("%d:%02d%s %s", (t.tm_hour % 12) ? t.tm_hour % 12 : 12, t.tm_min,
+		seconds, t.tm_hour < 12 ? "am" : "pm"));
+}
+
+// cg_drawspeed: 1 = current, 2 = current and maximum; cg_speedunit: 0 = UPS, 1 = KPH, 2 = MPH
+static float CG_DrawSpeed(float y) {
+	static int		lastTime;
+	static float	speed, highest;
+	static const char* units[] = { "UPS", "KPH", "MPH" };
+	static const float divisor[] = { 1.f, 15.58f, 23.44f };
+	int				unit = cg_speedunit.integer;
+	int				now = trap_Milliseconds();
+
+	if (unit < 0 || unit > 2) {
+		unit = 0;
+	}
+	if (now > lastTime + cg_speedinterval.integer) {
+		speed = VectorLength(cg.predictedPlayerState.velocity);
+		if (speed > highest) {
+			highest = speed;
+		}
+		lastTime = now;
+	}
+
+	if (cg_drawspeed.integer == 2) {
+		return CG_DrawUpperRightText(y, va("%.1f %s (%.1f MAX)", speed / divisor[unit], units[unit], highest / divisor[unit]));
+	}
+	return CG_DrawUpperRightText(y, va("%.1f %s", speed / divisor[unit], units[unit]));
+}
+
 /*
 =====================
 CG_DrawUpperRight
@@ -439,6 +497,14 @@ static void CG_DrawUpperRight(void) {
 
 	if (cg_drawFPS.integer) {
 		y = CG_DrawFPS(y);
+	}
+
+	if (cg_drawTime.integer) {
+		y = CG_DrawClock(y);
+	}
+
+	if (cg_drawspeed.integer) {
+		y = CG_DrawSpeed(y);
 	}
 
 	if (cg_drawSnapshot.integer) {

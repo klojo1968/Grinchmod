@@ -779,6 +779,8 @@ struct gclient_s {
 	int			lastkilled_client;	// last client that this client killed
 	int			lasthurt_client;	// last client that damaged this client
 	int			lasthurt_mod;		// type of damage the client did
+	int			lasthurt_time;		// level.time of that damage
+	int			lastShoveTime;
 
 	// timers
 	int			respawnTime;		// can respawn when time > this, force after g_forcerespwan
@@ -1076,6 +1078,7 @@ typedef struct {
 	qboolean	disableTankEnter;
 
 	int			axisBombCounter, alliedBombCounter;
+	int			axisArtyCounter, alliedArtyCounter;
 	int			axisAutoSpawn, alliesAutoSpawn;
 	int			axisMG42Counter, alliesMG42Counter;
 
@@ -1512,6 +1515,7 @@ void BotSetIdealViewAngles(int clientNum, vec3_t angle);
 // g_cmd.c
 void Cmd_Activate_f(gentity_t* ent);
 void Cmd_Activate2_f(gentity_t* ent);
+void G_DropLimboPacks(gentity_t* ent, const char* classname, int num, int sinkDelay);
 qboolean Do_Activate_f(gentity_t* ent, gentity_t* traceEnt);
 void G_LeaveTank(gentity_t* ent, qboolean position);
 
@@ -1697,6 +1701,40 @@ extern vmCvar_t		match_latejoin;
 extern vmCvar_t		match_minplayers;
 extern vmCvar_t		match_mutespecs;
 extern vmCvar_t		match_readypercent;
+
+extern vmCvar_t		g_shove;
+extern vmCvar_t		g_shoveNoZ;
+extern vmCvar_t		g_forceLimboHealth;
+extern vmCvar_t		g_dropHealth;
+extern vmCvar_t		g_dropAmmo;
+extern vmCvar_t		g_spawnInvul;
+extern vmCvar_t		team_maxSoldiers;
+extern vmCvar_t		team_maxMedics;
+extern vmCvar_t		team_maxEngineers;
+extern vmCvar_t		team_maxFieldops;
+extern vmCvar_t		team_maxCovertops;
+extern vmCvar_t		team_maxFlamers;
+extern vmCvar_t		team_maxMortars;
+extern vmCvar_t		team_maxMG42s;
+extern vmCvar_t		team_panzerRestriction;
+extern vmCvar_t		g_doubleJump;
+extern vmCvar_t		g_DJHeight;
+extern vmCvar_t		g_noReload;
+extern vmCvar_t		n_proneDelay;
+extern vmCvar_t		n_crouchStandDelay;
+extern vmCvar_t		n_standCrouchDelay;
+extern vmCvar_t		g_slashKill;
+extern vmCvar_t		g_fear;
+extern vmCvar_t		n_minNameLength;
+extern vmCvar_t		n_medPackSinkDelay;
+extern vmCvar_t		n_ammoPackSinkDelay;
+extern vmCvar_t		n_dynamiteTimer;
+extern vmCvar_t		g_ammoCabinetTime;
+extern vmCvar_t		g_healthCabinetTime;
+extern vmCvar_t		g_intermissionTime;
+extern vmCvar_t		g_intermissionReadyPercent;
+extern vmCvar_t		team_airstrikeTime;
+extern vmCvar_t		team_artyTime;
 extern vmCvar_t		match_timeoutcount;
 extern vmCvar_t		match_timeoutlength;
 extern vmCvar_t		match_warmupDamage;

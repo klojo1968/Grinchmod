@@ -1988,6 +1988,10 @@ typedef struct {
 	oidInfo_t			oidInfo[MAX_OID_TRIGGERS];
 
 	qboolean			initing;
+
+	// from the server's nr_move serverinfo key
+	int			proneDelay, crouchStandDelay, standCrouchDelay, doubleJump, noReload;
+	float		djHeight;
 } cgs_t;
 
 //==============================================================================
@@ -2011,6 +2015,11 @@ extern	vmCvar_t		cg_shadows;
 extern	vmCvar_t		cg_gibs;
 extern	vmCvar_t		cg_draw2D;
 extern	vmCvar_t		cg_drawFPS;
+extern vmCvar_t		cg_drawTime;
+extern vmCvar_t		cg_drawTimeSeconds;
+extern vmCvar_t		cg_drawspeed;
+extern vmCvar_t		cg_speedunit;
+extern vmCvar_t		cg_speedinterval;
 extern	vmCvar_t		cg_drawSnapshot;
 extern	vmCvar_t		cg_drawCrosshair;
 extern	vmCvar_t		cg_drawCrosshairNames;

@@ -6456,9 +6456,19 @@ const char* UI_FeederItemText(float feederID, int index, int column, qhandle_t* 
 				}
 			case SORT_MAP:
 				return Info_ValueForKey(info, "mapname");
-			case SORT_CLIENTS:
-				Com_sprintf(clientBuff, sizeof(clientBuff), "%s/%s", Info_ValueForKey(info, "clients"), Info_ValueForKey(info, "sv_maxclients"));
+			case SORT_CLIENTS: {
+				const char* humans = Info_ValueForKey(info, "humans");
+				int bots = atoi(Info_ValueForKey(info, "clients")) - atoi(humans);
+
+				// show bots separately when the server reports how many players are human
+				if (*humans && bots > 0) {
+					Com_sprintf(clientBuff, sizeof(clientBuff), "^7%i^9(+%i)/%s", atoi(humans), bots, Info_ValueForKey(info, "sv_maxclients"));
+				}
+				else {
+					Com_sprintf(clientBuff, sizeof(clientBuff), "%s/%s", Info_ValueForKey(info, "clients"), Info_ValueForKey(info, "sv_maxclients"));
+				}
 				return clientBuff;
+			}
 			case SORT_GAME:
 				game = atoi(Info_ValueForKey(info, "gametype"));
 				if (ping >/*=*/ 0 && game >= 0 && game < uiInfo.numGameTypes) {

@@ -136,6 +136,42 @@ vmCvar_t		match_latejoin;
 vmCvar_t		match_minplayers;
 vmCvar_t		match_mutespecs;
 vmCvar_t		match_readypercent;
+
+// reconstructed from qagame.mp.i386.so
+vmCvar_t		g_shove;
+vmCvar_t		g_shoveNoZ;
+vmCvar_t		g_forceLimboHealth;
+vmCvar_t		g_dropHealth;
+vmCvar_t		g_dropAmmo;
+vmCvar_t		g_spawnInvul;
+vmCvar_t		team_maxSoldiers;
+vmCvar_t		team_maxMedics;
+vmCvar_t		team_maxEngineers;
+vmCvar_t		team_maxFieldops;
+vmCvar_t		team_maxCovertops;
+vmCvar_t		team_maxFlamers;
+vmCvar_t		team_maxMortars;
+vmCvar_t		team_maxMG42s;
+vmCvar_t		team_panzerRestriction;
+vmCvar_t		g_doubleJump;
+vmCvar_t		g_DJHeight;
+vmCvar_t		g_noReload;
+vmCvar_t		n_proneDelay;
+vmCvar_t		n_crouchStandDelay;
+vmCvar_t		n_standCrouchDelay;
+vmCvar_t		nr_move;
+vmCvar_t		g_slashKill;
+vmCvar_t		g_fear;
+vmCvar_t		n_minNameLength;
+vmCvar_t		n_medPackSinkDelay;
+vmCvar_t		n_ammoPackSinkDelay;
+vmCvar_t		n_dynamiteTimer;
+vmCvar_t		g_ammoCabinetTime;
+vmCvar_t		g_healthCabinetTime;
+vmCvar_t		g_intermissionTime;
+vmCvar_t		g_intermissionReadyPercent;
+vmCvar_t		team_airstrikeTime;
+vmCvar_t		team_artyTime;
 vmCvar_t		match_timeoutcount;
 vmCvar_t		match_timeoutlength;
 vmCvar_t		match_warmupDamage;
@@ -219,6 +255,41 @@ vmCvar_t		g_disableComplaints;
 vmCvar_t		g_followAlive;
 
 cvarTable_t		gameCvarTable[] = {
+	{ &g_doubleJump, "g_doubleJump", "0", 0, 0, qfalse },
+	{ &g_DJHeight, "g_DJHeight", "1.4", 0, 0, qfalse },
+	{ &g_noReload, "g_noReload", "0", 0, 0, qfalse },
+	{ &n_proneDelay, "n_proneDelay", "0", 0, 0, qfalse },
+	{ &n_crouchStandDelay, "n_crouchStandDelay", "0", CVAR_ARCHIVE, 0, qfalse },
+	{ &n_standCrouchDelay, "n_standCrouchDelay", "0", CVAR_ARCHIVE, 0, qfalse },
+	{ &nr_move, "nr_move", "", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse },
+	{ &g_shove, "g_shove", "80", 0, 0, qfalse },
+	{ &g_shoveNoZ, "g_shoveNoZ", "0", 0, 0, qfalse },
+	{ &g_forceLimboHealth, "g_forceLimboHealth", "75", 0, 0, qfalse },
+	{ &g_dropHealth, "g_dropHealth", "0", 0, 0, qfalse },
+	{ &g_dropAmmo, "g_dropAmmo", "0", 0, 0, qfalse },
+	{ &g_spawnInvul, "g_spawnInvul", "3", 0, 0, qfalse },
+	{ &team_maxSoldiers, "team_maxSoldiers", "-1", 0, 0, qfalse },
+	{ &team_maxMedics, "team_maxMedics", "-1", 0, 0, qfalse },
+	{ &team_maxEngineers, "team_maxEngineers", "-1", 0, 0, qfalse },
+	{ &team_maxFieldops, "team_maxFieldops", "-1", 0, 0, qfalse },
+	{ &team_maxCovertops, "team_maxCovertops", "-1", 0, 0, qfalse },
+	{ &team_maxFlamers, "team_maxFlamers", "-1", 0, 0, qfalse },
+	{ &team_maxMortars, "team_maxMortars", "-1", 0, 0, qfalse },
+	{ &team_maxMG42s, "team_maxMG42s", "-1", 0, 0, qfalse },
+	{ &team_panzerRestriction, "team_panzerRestriction", "0", 0, 0, qfalse },
+	{ &g_slashKill, "g_slashKill", "0", 0, 0, qfalse },
+	{ &g_fear, "g_fear", "2000", 0, 0, qfalse },
+	{ &n_minNameLength, "n_minNameLength", "0", CVAR_ARCHIVE, 0, qfalse },
+	{ &n_medPackSinkDelay, "n_medPackSinkDelay", "30000", 0, 0, qfalse },
+	{ &n_ammoPackSinkDelay, "n_ammoPackSinkDelay", "30000", 0, 0, qfalse },
+	{ &n_dynamiteTimer, "n_dynamiteTimer", "30000", 0, 0, qfalse },
+	{ &g_ammoCabinetTime, "g_ammoCabinetTime", "60000", 0, 0, qfalse },
+	{ &g_healthCabinetTime, "g_healthCabinetTime", "10000", 0, 0, qfalse },
+	{ &g_intermissionTime, "g_intermissionTime", "60", 0, 0, qfalse },
+	{ &g_intermissionReadyPercent, "g_intermissionReadyPercent", "100", 0, 0, qfalse },
+	{ &team_airstrikeTime, "team_airstrikeTime", "10", 0, 0, qfalse },
+	{ &team_artyTime, "team_artyTime", "10", 0, 0, qfalse },
+
 	// don't override the cheat state set by the system
 	{ &g_cheats, "sv_cheats", "", 0, qfalse },
 
@@ -1503,6 +1574,17 @@ void G_UpdateCvars(void)
 		Info_SetValueForKey(cs, "ald_cvo", va("%i", level.covertopsChargeTime[1]));
 		trap_SetConfigstring(CS_CHARGETIMES, cs);
 	}
+
+	// let clients predict movement with the same settings
+	{
+		const char* move = va("%i %i %i %i %g %i", n_proneDelay.integer, n_crouchStandDelay.integer,
+			n_standCrouchDelay.integer, g_doubleJump.integer, g_DJHeight.value, g_noReload.integer);
+
+		if (strcmp(move, nr_move.string)) {
+			trap_Cvar_Set("nr_move", move);
+			trap_Cvar_Update(&nr_move);
+		}
+	}
 }
 
 // Reset particular server variables back to defaults if a config is voted in.
@@ -2434,7 +2516,9 @@ void BeginIntermission(void) {
 	}
 
 	level.intermissiontime = level.time;
-	trap_SetConfigstring(CS_INTERMISSION_START_TIME, va("%i", level.intermissiontime));
+	// clients count down 60 seconds from this value, so shift it to match g_intermissionTime
+	trap_SetConfigstring(CS_INTERMISSION_START_TIME, va("%i", g_intermissionTime.integer > 0 ?
+		level.intermissiontime + g_intermissionTime.integer * 1000 - 60000 : level.intermissiontime));
 	trap_Cvar_Set("gamestate", va("%i", GS_INTERMISSION));
 	trap_Cvar_Update(&g_gamestate);
 
@@ -2820,7 +2904,7 @@ void CheckIntermissionExit(void) {
 	// rain - #105 - use the same code as the beginning of round ready to
 	// decide whether enough players are ready to exceed
 	// match_readypercent
-	if (level.ref_allready || ((ready + notReady > 0) && 100 * ready / (ready + notReady) >= match_readypercent.integer)) {
+	if (level.ref_allready || ((ready + notReady > 0) && 100.f * ready / (ready + notReady) >= g_intermissionReadyPercent.value)) {
 		level.ref_allready = qfalse;
 		exit = qtrue;
 	}
@@ -2829,7 +2913,7 @@ void CheckIntermissionExit(void) {
 	}
 
 	// Gordon: changing this to a minute for now
-	if (!exit && (level.time < level.intermissiontime + 60000)) {
+	if (!exit && (level.time < level.intermissiontime + g_intermissionTime.integer * 1000)) {
 		return;
 	}
 
@@ -3835,6 +3919,9 @@ void G_RunFrame(int levelTime) {
 	if (level.alliedBombCounter < 0) {
 		level.alliedBombCounter = 0;
 	}
+
+	level.axisArtyCounter = max(level.axisArtyCounter - msec, 0);
+	level.alliedArtyCounter = max(level.alliedArtyCounter - msec, 0);
 
 
 #ifdef SAVEGAME_SUPPORT

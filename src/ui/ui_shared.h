@@ -260,6 +260,7 @@ typedef struct itemDef_s {
 	int			colorRangeType;		// either
 	float special;					// used for feeder id's etc.. diff per type
 	int cursorPos;					// cursor position in characters
+	int bitflag;					// checkbox reflects only these bits of the cvar
 	void* typeData;					// type specific data ptr's
 
 	// START - TAT 9/16/2002

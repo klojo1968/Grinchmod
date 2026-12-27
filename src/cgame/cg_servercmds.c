@@ -101,6 +101,13 @@ void CG_ParseServerinfo(void) {
 	char* mapname;
 
 	info = CG_ConfigString(CS_SERVERINFO);
+
+	// absent on other servers, which leaves everything off
+	cgs.proneDelay = cgs.crouchStandDelay = cgs.standCrouchDelay = cgs.doubleJump = cgs.noReload = 0;
+	cgs.djHeight = 0;
+	sscanf(Info_ValueForKey(info, "nr_move"), "%i %i %i %i %f %i", &cgs.proneDelay, &cgs.crouchStandDelay,
+		&cgs.standCrouchDelay, &cgs.doubleJump, &cgs.djHeight, &cgs.noReload);
+
 	cg_gameType.integer = cgs.gametype = atoi(Info_ValueForKey(info, "g_gametype"));
 	cg_antilag.integer = cgs.antilag = atoi(Info_ValueForKey(info, "g_antilag"));
 	if (!cgs.localServer) {

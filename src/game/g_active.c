@@ -459,6 +459,15 @@ void	G_TouchTriggers(gentity_t* ent) {
 SpectatorThink
 =================
 */
+static void G_SetMoveSettings(pmove_t* pmv) {
+	pmv->proneDelay = n_proneDelay.integer;
+	pmv->crouchStandDelay = n_crouchStandDelay.integer;
+	pmv->standCrouchDelay = n_standCrouchDelay.integer;
+	pmv->doubleJump = g_doubleJump.integer;
+	pmv->djHeight = g_DJHeight.value;
+	pmv->noReload = g_noReload.integer;
+}
+
 void SpectatorThink(gentity_t* ent, usercmd_t* ucmd) {
 	pmove_t	pm;
 	gclient_t* client;
@@ -499,6 +508,7 @@ void SpectatorThink(gentity_t* ent, usercmd_t* ucmd) {
 		memset(&pm, 0, sizeof(pm));
 		pm.ps = &client->ps;
 		pm.pmext = &client->pmext;
+	G_SetMoveSettings(&pm);
 		pm.character = client->pers.character;
 		pm.cmd = *ucmd;
 		pm.skill = client->sess.skill;
@@ -1059,6 +1069,7 @@ void ClientThink_real(gentity_t* ent) {
 
 	pm.ps = &client->ps;
 	pm.pmext = &client->pmext;
+	G_SetMoveSettings(&pm);
 	pm.character = client->pers.character;
 	pm.cmd = *ucmd;
 	pm.oldcmd = client->pers.oldcmd;

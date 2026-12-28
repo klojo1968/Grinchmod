@@ -819,7 +819,9 @@ void CG_Debriefing_Startup(void) {
 		trap_S_StartLocalSound(trap_S_RegisterSound("sound/music/axis_win.wav", qtrue), CHAN_LOCAL_SOUND);
 	}
 
-	cgs.dbMode = 0;
+	CG_MapVote_Reset();
+	// map voting games open on the vote screen
+	cgs.dbMode = cgs.gametype == GT_WOLF_MAPVOTE ? 3 : 0;
 }
 
 void CG_Debriefing_Shutdown(void) {
@@ -831,6 +833,8 @@ void CG_Debriefing_InfoRequests(void) {
 		return;
 	}
 	cgs.dbLastRequestTime = cg.time;
+
+	CG_MapVote_Request();
 
 	if (!cgs.dbPlayerKillsDeathsRecieved) {
 		trap_SendClientCommand("impkd");
@@ -880,6 +884,11 @@ qboolean CG_Debriefing_Draw(void) {
 
 		CG_DrawPic(cgDC.cursorx, cgDC.cursory, 32, 32, cgs.media.cursorIcon);
 
+		break;
+	case 3:
+		CG_MapVote_Draw();
+		BG_PanelButtonsRender(chatPanelButtons);
+		CG_DrawPic(cgDC.cursorx, cgDC.cursory, 32, 32, cgs.media.cursorIcon);
 		break;
 	case 0:
 		CG_DrawScoreboard();
@@ -1112,6 +1121,10 @@ void CG_Debriefing_ParseWeaponStats(void) {
 }
 
 qboolean CG_Debriefing_ServerCommand(const char* cmd) {
+	if (CG_MapVote_ServerCommand(cmd)) {
+		return qtrue;
+	}
+
 	if (!Q_stricmp(cmd, "imwa")) {
 		CG_Debriefing_ParseWeaponAccuracies();
 		return qtrue;
@@ -1329,6 +1342,11 @@ void CG_Debriefing_KeyEvent(int key, qboolean down) {
 	switch (cgs.dbMode) {
 	case 1:
 		if (BG_PanelButtonsKeyEvent(key, down, teamDebriefPanelButtons)) {
+			return;
+		}
+		break;
+	case 3:
+		if (down && key == K_MOUSE1 && CG_MapVote_Click()) {
 			return;
 		}
 		break;
@@ -1565,7 +1583,7 @@ qboolean CG_Debriefing_QCButton_KeyDown(panel_button_t* button, int key) {
 
 qboolean CG_Debriefing_NextButton_KeyDown(panel_button_t* button, int key) {
 	if (key == K_MOUSE1) {
-		cgs.dbMode = (cgs.dbMode + 1) % 3;
+		cgs.dbMode = (cgs.dbMode + 1) % (cgs.gametype == GT_WOLF_MAPVOTE ? 4 : 3);
 		return qtrue;
 	}
 

@@ -2284,6 +2284,8 @@ void ClientDisconnect(int clientNum) {
 		return;
 	}
 
+	G_MapVoteRemove(ent->client);
+
 	// omnibot
 	Bot_Event_ClientDisConnected(clientNum);
 	// end omnibot

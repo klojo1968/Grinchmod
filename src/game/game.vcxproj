@@ -337,6 +337,7 @@
     <ClCompile Include="g_match.c" />
     <ClCompile Include="g_mem.c" />
     <ClCompile Include="g_misc.c" />
+    <ClCompile Include="g_mapvote.c" />
     <ClCompile Include="g_nitmod.c" />
     <ClCompile Include="g_missile.c" />
     <ClCompile Include="g_mover.c" />

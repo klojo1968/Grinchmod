@@ -25,7 +25,8 @@ static const char* gameNames[] = {
 	"Objective",
 	"Stopwatch",
 	"Campaign",
-	"Last Man Standing"
+	"Last Man Standing",
+	"Map Voting"
 };
 
 //

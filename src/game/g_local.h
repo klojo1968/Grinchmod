@@ -708,6 +708,7 @@ typedef struct {
 	int				characterIndex;
 
 	ipFilter_t		complaintips[MAX_COMPLAINTIPS];
+	int			mapVotes[3];		// g_gametype 6: map index + 1 per vote slot, 0 = none
 } clientPersistant_t;
 
 typedef struct {
@@ -1724,6 +1725,11 @@ extern vmCvar_t		n_proneDelay;
 extern vmCvar_t		n_crouchStandDelay;
 extern vmCvar_t		n_standCrouchDelay;
 extern vmCvar_t		g_dragCorpse;
+extern vmCvar_t		g_maxMapsVotedFor;
+extern vmCvar_t		g_minMapAge;
+extern vmCvar_t		g_mapVoteFlags;
+extern vmCvar_t		g_excludedMaps;
+extern vmCvar_t		g_resetXPMapCount;
 extern vmCvar_t		g_slashKill;
 extern vmCvar_t		g_fear;
 extern vmCvar_t		n_minNameLength;
@@ -2382,3 +2388,12 @@ qboolean G_LandmineSnapshotCallback(int entityNum, int clientNum);
 #endif
 
 #include "g_nitmod.h"
+
+// g_mapvote.c
+void		G_MapVoteBegin(void);
+void		G_MapVoteRemove(gclient_t* client);
+qboolean	G_MapVoteReady(void);
+qboolean	G_MapVoteExit(void);
+void		G_IntermissionMapList(gentity_t* ent);
+void		G_IntermissionMapVote(gentity_t* ent);
+void		G_IntermissionVoteTally(gentity_t* ent);

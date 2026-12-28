@@ -161,6 +161,11 @@ vmCvar_t		n_crouchStandDelay;
 vmCvar_t		n_standCrouchDelay;
 vmCvar_t		nr_move;
 vmCvar_t		g_dragCorpse;
+vmCvar_t		g_maxMapsVotedFor;
+vmCvar_t		g_minMapAge;
+vmCvar_t		g_mapVoteFlags;
+vmCvar_t		g_excludedMaps;
+vmCvar_t		g_resetXPMapCount;
 vmCvar_t		g_slashKill;
 vmCvar_t		g_fear;
 vmCvar_t		n_minNameLength;
@@ -256,6 +261,11 @@ vmCvar_t		g_disableComplaints;
 vmCvar_t		g_followAlive;
 
 cvarTable_t		gameCvarTable[] = {
+	{ &g_maxMapsVotedFor, "g_maxMapsVotedFor", "6", 0, 0, qfalse },
+	{ &g_minMapAge, "g_minMapAge", "3", 0, 0, qfalse },
+	{ &g_mapVoteFlags, "g_mapVoteFlags", "0", 0, 0, qfalse },
+	{ &g_excludedMaps, "g_excludedMaps", "", 0, 0, qfalse },
+	{ &g_resetXPMapCount, "g_resetXPMapCount", "0", 0, 0, qfalse },
 	{ &g_dragCorpse, "g_dragCorpse", "1", 0, 0, qfalse },
 	{ &g_doubleJump, "g_doubleJump", "0", 0, 0, qfalse },
 	{ &g_DJHeight, "g_DJHeight", "1.4", 0, 0, qfalse },
@@ -1502,7 +1512,7 @@ void G_UpdateCvars(void)
 					}
 
 					if (!level.latchGametype && g_gamestate.integer == GS_PLAYING &&
-						(((g_gametype.integer == GT_WOLF || g_gametype.integer == GT_WOLF_CAMPAIGN) && (worldspawnflags & NO_GT_WOLF)) ||
+						(((g_gametype.integer == GT_WOLF || g_gametype.integer == GT_WOLF_CAMPAIGN || g_gametype.integer == GT_WOLF_MAPVOTE) && (worldspawnflags & NO_GT_WOLF)) ||
 							(g_gametype.integer == GT_WOLF_STOPWATCH && (worldspawnflags & NO_STOPWATCH)) ||
 							(g_gametype.integer == GT_WOLF_LMS && (worldspawnflags & NO_LMS)))
 						) {
@@ -1836,7 +1846,7 @@ void G_InitGame(int levelTime, int randomSeed, int restart) {
 		trap_SetConfigstring(CS_ROUNDSCORES2, va("%i", g_alliedwins.integer));
 	}
 
-	if (g_gametype.integer == GT_WOLF) {
+	if (g_gametype.integer == GT_WOLF || g_gametype.integer == GT_WOLF_MAPVOTE) {
 		//bani - #113
 		bani_clearmapxp();
 	}
@@ -2045,7 +2055,7 @@ G_ShutdownGame
 void G_ShutdownGame(int restart) {
 	// Arnout: gametype latching
 	if (
-		((g_gametype.integer == GT_WOLF || g_gametype.integer == GT_WOLF_CAMPAIGN) && (g_entities[ENTITYNUM_WORLD].r.worldflags & NO_GT_WOLF)) ||
+		((g_gametype.integer == GT_WOLF || g_gametype.integer == GT_WOLF_CAMPAIGN || g_gametype.integer == GT_WOLF_MAPVOTE) && (g_entities[ENTITYNUM_WORLD].r.worldflags & NO_GT_WOLF)) ||
 		(g_gametype.integer == GT_WOLF_STOPWATCH && (g_entities[ENTITYNUM_WORLD].r.worldflags & NO_STOPWATCH)) ||
 		(g_gametype.integer == GT_WOLF_LMS && (g_entities[ENTITYNUM_WORLD].r.worldflags & NO_LMS))
 		) {
@@ -2534,6 +2544,8 @@ void BeginIntermission(void) {
 		MoveClientToIntermission(client);
 	}
 
+	G_MapVoteBegin();
+
 	// send the current scoring to all clients
 	SendScoreboardMessageToAllClients();
 }
@@ -2583,7 +2595,7 @@ void ExitLevel(void) {
 			trap_SendConsoleCommand(EXEC_APPEND, "map_restart 0\n");
 		}
 	}
-	else {
+	else if (!G_MapVoteExit()) {
 		trap_SendConsoleCommand(EXEC_APPEND, "vstr nextmap\n");
 	}
 	level.changemap = NULL;
@@ -2901,6 +2913,11 @@ void CheckIntermissionExit(void) {
 		else {
 			notReady++;
 		}
+	}
+
+	// g_mapVoteFlags 2: stay until enough players have voted, even past the time limit
+	if (!level.ref_allready && !G_MapVoteReady()) {
+		return;
 	}
 
 	// rain - #105 - use the same code as the beginning of round ready to

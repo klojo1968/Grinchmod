@@ -2533,6 +2533,13 @@ void CG_SetViewanglesForSpeakerEditor(void);
 void CG_SpeakerEditorDraw(void);
 void CG_SpeakerEditor_KeyHandling(int key, qboolean down);
 void CG_Debriefing_KeyEvent(int key, qboolean down);
+
+// cg_mapvote.c
+void CG_MapVote_Reset(void);
+void CG_MapVote_Request(void);
+qboolean CG_MapVote_ServerCommand(const char* cmd);
+void CG_MapVote_Draw(void);
+qboolean CG_MapVote_Click(void);
 void CG_SpeakerEditorMouseMove_Handling(int x, int y);
 void CG_ActivateEditSoundMode(void);
 void CG_DeActivateEditSoundMode(void);

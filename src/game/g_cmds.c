@@ -3345,6 +3345,18 @@ void ClientCommand(int clientNum) {
 		Cmd_IntermissionWeaponStats_f(ent);
 		return;
 	}
+	else if (!Q_stricmp(cmd, "immaplist")) {
+		G_IntermissionMapList(ent);
+		return;
+	}
+	else if (!Q_stricmp(cmd, "imvotetally")) {
+		G_IntermissionVoteTally(ent);
+		return;
+	}
+	else if (!Q_stricmp(cmd, "mapvote")) {
+		G_IntermissionMapVote(ent);
+		return;
+	}
 	else if (!Q_stricmp(cmd, "imready")) {
 		Cmd_IntermissionReady_f(ent);
 		return;

@@ -2010,6 +2010,24 @@ static void CG_ServerCommand(void) {
 		return;
 	}
 
+	// entitySound <entnum> <sound> <volume> <x> <y> <z> <normal|noCut>
+	if (!Q_stricmp(cmd, "entitySound")) {
+		int		entNum = atoi(CG_Argv(1));
+		int		volume = atoi(CG_Argv(3));
+		int		channel = !Q_stricmp(CG_Argv(7), "noCut") ? CHAN_AUTO : CHAN_VOICE;
+		vec3_t	origin;
+		sfxHandle_t sfx;
+
+		origin[0] = atoi(CG_Argv(4));
+		origin[1] = atoi(CG_Argv(5));
+		origin[2] = atoi(CG_Argv(6));
+		sfx = trap_S_RegisterSound(CG_Argv(2), qfalse);
+		if (entNum >= 0 && entNum < MAX_GENTITIES) {
+			trap_S_StartSoundVControl(origin, entNum, channel, sfx, volume);
+		}
+		return;
+	}
+
 	if (!Q_stricmp(cmd, "cpm")) {
 		CG_AddPMItem(PM_MESSAGE, CG_LocalizeServerCommand(CG_Argv(1)), cgs.media.voiceChatShader);
 		return;

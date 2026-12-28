@@ -682,3 +682,96 @@ void G_BuildEndgameStats(void) {
 
 	trap_SetConfigstring(CS_ENDGAME_STATS, buffer);
 }
+// reconstructed from N!tmod: apply a changed skill table to everyone in game
+void G_ReassignSkillLevel(skillType_t skill) {
+	int i;
+
+	for (i = 0; i < g_maxclients.integer; i++) {
+		gentity_t* ent = &g_entities[i];
+
+		if (ent->client && ent->client->pers.connected == CON_CONNECTED) {
+			G_SetPlayerSkill(ent->client, skill);
+			G_UpgradeSkill(ent, skill);
+		}
+	}
+}
+
+// ---- reconstructed from N!tmod ----
+
+// wipes one player's XP and re-issues the loadout for the lower skills
+void G_ResetXP(gentity_t* ent) {
+	gclient_t* client;
+	int i;
+
+	if (!ent || !ent->client) {
+		return;
+	}
+	client = ent->client;
+	client->sess.rank = 0;
+	for (i = 0; i < SK_NUM_SKILLS; i++) {
+		client->sess.skillpoints[i] = 0;
+		client->sess.startskillpoints[i] = 0;
+		G_SetPlayerSkill(client, i);
+	}
+	G_CalcRank(client);
+	client->ps.stats[STAT_XP] = 0;
+	client->ps.persistant[PERS_SCORE] = 0;
+
+	{
+		int weapons[MAX_WEAPONS / (sizeof(int) * 8)];
+		int ammo[MAX_WEAPONS], ammoclip[MAX_WEAPONS];
+
+		ClientUserinfoChanged(ent - g_entities);
+		memcpy(weapons, client->ps.weapons, sizeof(weapons));
+		memcpy(ammo, client->ps.ammo, sizeof(ammo));
+		memcpy(ammoclip, client->ps.ammoclip, sizeof(ammoclip));
+		SetWolfSpawnWeapons(client);
+		memcpy(client->ps.weapons, weapons, sizeof(weapons));
+		memcpy(client->ps.ammo, ammo, sizeof(ammo));
+		memcpy(client->ps.ammoclip, ammoclip, sizeof(ammoclip));
+	}
+}
+
+// clears stored session stats, and everyone's skill points and medals
+void G_ClearXP(void) {
+	int i;
+
+	for (i = 0; i < g_maxclients.integer; i++) {
+		gentity_t* ent = &g_entities[i];
+
+		trap_Cvar_Set(va("sessionstats%i", i), "");
+		trap_Cvar_Set(va("wstats%i", i), "");
+		if (ent->inuse && ent->client) {
+			memset(ent->client->sess.skillpoints, 0, sizeof(ent->client->sess.skillpoints));
+			memset(ent->client->sess.medals, 0, sizeof(ent->client->sess.medals));
+			G_deleteStats(i);
+		}
+	}
+}
+
+// like G_LoseSkillPoints, but the player can actually drop a skill level
+qboolean G_LoseSkillPointsExt(gentity_t* ent, skillType_t skill, float points) {
+	gclient_t* client;
+	float old, lost;
+	int oldLevel;
+
+	if (!ent || !ent->client || g_gametype.integer == GT_WOLF_LMS) {
+		return qfalse;
+	}
+	client = ent->client;
+	old = client->sess.skillpoints[skill];
+	client->sess.skillpoints[skill] -= points;
+
+	oldLevel = client->sess.skill[skill];
+	G_SetPlayerSkill(client, skill);
+	if (oldLevel != client->sess.skill[skill] && client->pers.connected == CON_CONNECTED) {
+		G_UpgradeSkill(ent, skill);
+	}
+
+	lost = old - client->sess.skillpoints[skill];
+	level.teamScores[client->ps.persistant[PERS_TEAM]] -= lost;
+	if (client->sess.sessionTeam == TEAM_AXIS || client->sess.sessionTeam == TEAM_ALLIES) {
+		level.teamXP[skill][client->sess.sessionTeam - TEAM_AXIS] -= lost;
+	}
+	return qtrue;
+}

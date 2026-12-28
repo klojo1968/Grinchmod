@@ -160,6 +160,7 @@ vmCvar_t		n_proneDelay;
 vmCvar_t		n_crouchStandDelay;
 vmCvar_t		n_standCrouchDelay;
 vmCvar_t		nr_move;
+vmCvar_t		g_dragCorpse;
 vmCvar_t		g_slashKill;
 vmCvar_t		g_fear;
 vmCvar_t		n_minNameLength;
@@ -255,6 +256,7 @@ vmCvar_t		g_disableComplaints;
 vmCvar_t		g_followAlive;
 
 cvarTable_t		gameCvarTable[] = {
+	{ &g_dragCorpse, "g_dragCorpse", "1", 0, 0, qfalse },
 	{ &g_doubleJump, "g_doubleJump", "0", 0, 0, qfalse },
 	{ &g_DJHeight, "g_DJHeight", "1.4", 0, 0, qfalse },
 	{ &g_noReload, "g_noReload", "0", 0, 0, qfalse },

@@ -1333,3 +1333,14 @@ team_t G_GetTeamFromEntity(gentity_t* ent) {
 
 	return TEAM_FREE;
 }
+// reconstructed from N!tmod: forget all shader remaps
+void G_InitRemappedShaders(void) {
+	int i;
+
+	for (i = 0; i < MAX_SHADER_REMAPS; i++) {
+		Q_strncpyz(remappedShaders[i].oldShader, "", sizeof(remappedShaders[i].oldShader));
+		Q_strncpyz(remappedShaders[i].newShader, "", sizeof(remappedShaders[i].newShader));
+		remappedShaders[i].timeOffset = 0;
+	}
+	remapCount = 0;
+}

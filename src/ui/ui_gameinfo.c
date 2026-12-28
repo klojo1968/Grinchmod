@@ -18,6 +18,62 @@ static int		ui_numArenas;
 
 /*
 ===============
+UI_ParseInfos
+===============
+*/
+int UI_ParseInfos( char *buf, int max, char *infos[], int totalmax ) {
+	char	*token;
+	int		count;
+	char	key[MAX_TOKEN_CHARS];
+	char	info[MAX_INFO_STRING];
+
+	count = 0;
+
+	while ( 1 ) {
+		token = COM_Parse( &buf );
+		if ( !token[0] ) {
+			break;
+		}
+		if ( strcmp( token, "{" ) ) {
+			Com_Printf( "Missing { in info file\n" );
+			break;
+		}
+
+		if ( count == max ) {
+			Com_Printf( "Max infos exceeded\n" );
+			break;
+		}
+
+		info[0] = '\0';
+		while ( 1 ) {
+			token = COM_ParseExt( &buf, qtrue );
+			if ( !token[0] ) {
+				Com_Printf( "Unexpected end of info file\n" );
+				break;
+			}
+			if ( !strcmp( token, "}" ) ) {
+				break;
+			}
+			Q_strncpyz( key, token, sizeof( key ) );
+
+			token = COM_ParseExt( &buf, qfalse );
+			if ( !token[0] ) {
+				strcpy( token, "<NULL>" );
+			}
+			Info_SetValueForKey( info, key, token );
+		}
+		//NOTE: extra space for arena number
+		infos[count] = UI_Alloc(strlen(info) + strlen("\\num\\") + strlen(va("%d", totalmax)) + 1);
+		if (infos[count]) {
+			strcpy(infos[count], info);
+			count++;
+		}
+	}
+	return count;
+}
+
+/*
+===============
 UI_LoadArenasFromFile
 ===============
 */
@@ -187,6 +243,26 @@ static void UI_LoadArenasFromFile(char* filename) {
 }
 
 /*
+=============
+UI_SortArenas 
+
+CHRUKER: b090 - Sorting the map list 
+============= 
+*/ 
+int QDECL UI_SortArenas( const void *a, const void *b ) {
+	mapInfo ca = *(mapInfo*)a;
+	mapInfo cb = *(mapInfo*)b;
+	char cleanNameA[MAX_STRING_CHARS];
+	char cleanNameB[MAX_STRING_CHARS];
+
+	Q_strncpyz(cleanNameA, ca.mapName, sizeof(cleanNameA));
+	Q_strncpyz(cleanNameB, cb.mapName, sizeof(cleanNameB));
+	Q_CleanStr(cleanNameA); Q_CleanStr(cleanNameB); 
+
+	return strcmp(cleanNameA, cleanNameB);
+} // b090
+
+/*
 ===============
 UI_LoadArenas
 ===============
@@ -317,6 +393,8 @@ void UI_LoadArenas(void) {
 			break;
 		}
 	}*/
+	// CHRUKER: b090 - Sorting the map list 
+	qsort( uiInfo.mapList, uiInfo.mapCount, sizeof(uiInfo.mapList[0]), UI_SortArenas );
 }
 
 mapInfo* UI_FindMapInfoByMapname(const char* name) {
@@ -713,6 +791,21 @@ int UI_FindCampaignInCampaignList(const char* shortName) {
 UI_LoadCampaigns
 ===============
 */
+int QDECL UI_SortCampaigns( const void *a, const void *b ) {
+	char cleanNameA[MAX_STRING_CHARS];
+	char cleanNameB[MAX_STRING_CHARS];
+
+	campaignInfo_t ca = *(campaignInfo_t*)a;
+	campaignInfo_t cb = *(campaignInfo_t*)b;
+
+	Q_strncpyz(cleanNameA, ca.campaignName, sizeof(cleanNameA));
+	Q_strncpyz(cleanNameB, cb.campaignName, sizeof(cleanNameB));
+	Q_CleanStr(cleanNameA); Q_CleanStr(cleanNameB); 
+
+	return strcmp(cleanNameA, cleanNameB);
+
+} // b090
+
 void UI_LoadCampaigns(void) {
 	int			numdirs;
 	char		filename[128];
@@ -793,5 +886,7 @@ void UI_LoadCampaigns(void) {
 			uiInfo.campaignList[i].cpsCampaign = NULL;
 		}*/
 	}
+	// CHRUKER: b090 - Sorting the campaign list 
+	qsort( uiInfo.campaignList, uiInfo.campaignCount, sizeof(uiInfo.campaignList[0]), UI_SortCampaigns );
 }
 

@@ -2200,6 +2200,8 @@ typedef enum {
 	UIMENU_WM_TAPOUT_LMS,
 
 	UIMENU_WM_AUTOUPDATE,
+	UIMENU_WM_CLASS,
+	UIMENU_WM_CLASSALT,
 
 	// ydnar: say, team say, etc
 	UIMENU_INGAME_MESSAGEMODE,
@@ -2373,3 +2375,5 @@ void PM_TraceAllLegs(trace_t* trace, float* legsOffset, vec3_t start, vec3_t end
 void PM_TraceAll(trace_t* trace, vec3_t start, vec3_t end);
 
 #endif
+
+#include "bg_nitmod.h"

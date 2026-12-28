@@ -1681,3 +1681,44 @@ void BG_AnimUpdatePlayerStateConditions(pmove_t* pmove)
 		}
 	}
 }
+// reconstructed from N!tmod
+animation_t* BG_AnimationForString(const char* string, animModelInfo_t* animModelInfo) {
+	long hash = BG_StringHashValue(string);
+	int i;
+
+	for (i = 0; i < animModelInfo->numAnimations; i++) {
+		animation_t* anim = animModelInfo->animations[i];
+
+		if (anim->nameHash == hash && !Q_stricmp(string, anim->name)) {
+			return anim;
+		}
+	}
+	Com_Error(ERR_DROP, "BG_AnimationForString: unknown animation '%s' for animation group '%s'",
+		string, animModelInfo->animationGroup);
+	return NULL;
+}
+
+// plays a random command from the canned animations of the current movetype; -1 if none
+int BG_AnimScriptCannedAnimation(playerState_t* ps, animModelInfo_t* animModelInfo) {
+	animScript_t* script;
+	animScriptItem_t* scriptItem;
+	int movetype;
+
+	if (ps->eFlags & EF_DEAD) {
+		return -1;
+	}
+	movetype = globalScriptData->clientConditions[ps->clientNum][ANIM_COND_MOVETYPE][0];
+	if (!movetype) {
+		return -1;
+	}
+	script = &animModelInfo->scriptCannedAnims[movetype];
+	if (!script->numItems) {
+		return -1;
+	}
+	scriptItem = BG_FirstValidItem(ps->clientNum, script);
+	if (!scriptItem) {
+		return -1;
+	}
+	return BG_ExecuteCommand(ps, animModelInfo, &scriptItem->commands[rand() % scriptItem->numCommands],
+		qtrue, qfalse, qfalse);
+}

@@ -1001,6 +1001,13 @@ menuDef_t* Menus_FindByName(const char* p) {
 	return NULL;
 }
 
+void Menus_ShowByName(const char *p) {
+	menuDef_t *menu = Menus_FindByName(p);
+	if (menu) {
+		Menus_Activate(menu);
+	}
+}
+
 void Menus_OpenByName(const char* p) {
 	Menus_ActivateByName(p, qtrue);
 }
@@ -1780,20 +1787,47 @@ qboolean Script_WriteProfile(char* profile_path) {
 void Script_ExecWolfConfig(itemDef_t* item, qboolean* bAbort, char** args) {
 	char cl_profileStr[256];
 	int useprofile = 1;
+	int len = 0, i = 0;
+	fileHandle_t cfg, bak;
+	char cfgPath[256], bakPath[256];
 
 	if (Int_Parse(args, &useprofile)) {
-		DC->getCVarString("cl_profile", cl_profileStr, sizeof(cl_profileStr));
+
+		DC->getCVarString("cl_profile", cl_profileStr,
+			sizeof(cl_profileStr));
+
 
 		if (useprofile && cl_profileStr[0]) {
+
+			Com_sprintf(cfgPath, sizeof(cfgPath),
+				"profiles/%s/%s", cl_profileStr, CONFIG_NAME);
+			Com_sprintf(bakPath, sizeof(bakPath),
+				"profiles/%s/backup_%s", cl_profileStr, CONFIG_NAME);
+
+			// tjw: restore the backup copy	generated from forcecvar
+			len = trap_FS_FOpenFile(bakPath, &bak, FS_READ);
+			trap_FS_FCloseFile(bak);
+
+			if(len > 0 && !trap_FS_FOpenFile(cfgPath, &cfg, FS_WRITE)) {
+				trap_FS_FOpenFile(bakPath, &bak, FS_READ);
+				for(i = 0; i < len; i++) {
+					byte b;
+					trap_FS_Read(&b, 1, bak);
+					trap_FS_Write(&b, 1, cfg);
+				}
+				trap_FS_FCloseFile(cfg);
+				trap_FS_FCloseFile(bak);
+				Com_Printf("Delete %s %d\n", bakPath, trap_FS_Delete(bakPath));
+			}
+
 			if (!Script_CheckProfile(va("profiles/%s/profile.pid", cl_profileStr))) {
 #ifndef _DEBUG
 				Com_Printf("^3WARNING: profile.pid found for profile '%s' - not executing %s\n", cl_profileStr, CONFIG_NAME);
 #else
-				DC->executeText(EXEC_NOW, va("exec profiles/%s/%s\n", cl_profileStr, CONFIG_NAME));
+				DC->executeText(EXEC_NOW, cfgPath);
 #endif // _DEBUG
-			}
-			else {
-				DC->executeText(EXEC_NOW, va("exec profiles/%s/%s\n", cl_profileStr, CONFIG_NAME));
+			} else {
+				DC->executeText(EXEC_NOW, cfgPath);
 
 				if (!Script_WriteProfile(va("profiles/%s/profile.pid", cl_profileStr))) {
 					Com_Printf("^3WARNING: couldn't write profiles/%s/profile.pid\n", cl_profileStr);
@@ -2226,10 +2260,12 @@ int Item_Slider_OverSlider(itemDef_t* item, float x, float y) {
 
 int Item_ListBox_OverLB(itemDef_t* item, float x, float y) {
 	rectDef_t r;
+	listBoxDef_t *listPtr;
 	int thumbstart;
 	int count;
 
 	count = DC->feederCount(item->special);
+	listPtr = (listBoxDef_t*)item->typeData;
 	if (item->window.flags & WINDOW_HORIZONTAL) {
 		// check if on left arrow
 		r.x = item->window.rect.x;
@@ -2412,6 +2448,17 @@ void Item_MouseLeave(itemDef_t* item) {
 		Item_RunScript(item, NULL, item->mouseExit);
 		item->window.flags &= ~(WINDOW_LB_RIGHTARROW | WINDOW_LB_LEFTARROW);
 	}
+}
+
+itemDef_t *Menu_HitTest(menuDef_t *menu, float x, float y) {
+	int i;
+
+	for (i = 0; i < menu->itemCount; i++) {
+		if (Rect_ContainsPoint(&menu->items[i]->window.rect, x, y)) {
+			return menu->items[i];
+		}
+	}
+	return NULL;
 }
 
 void Item_SetMouseOver(itemDef_t* item, qboolean focus) {
@@ -3706,6 +3753,14 @@ void ToWindowCoords(float* x, float* y, windowDef_t* window) {
 	*y += window->rect.y;
 }
 
+void Rect_ToWindowCoords(rectDef_t *rect, windowDef_t *window) {
+	ToWindowCoords(&rect->x, &rect->y, window);
+}
+
+
+
+
+
 // Forget the cached text sizes so that they are measured again when next drawn
 void Menus_ResetTextExtents( void ) {
 	int i, j;
@@ -4303,136 +4358,7 @@ static bind_t g_bindings[] = {
 	{ "selectbuddy 5",	K_KP_RIGHTARROW,-1,	K_KP_RIGHTARROW,-1,	-1,	-1 },
 	{ "selectbuddy -2",	K_KP_INS,		-1,	K_KP_MINUS,		-1,	-1,	-1 },
 
-	/*	{"+scores", 		-1,				-1, -1, -1},
-		{"+speed",			K_SHIFT,		-1, -1, -1},
-		{"+forward",		K_UPARROW,		-1, -1, -1},
-		{"+back",			K_DOWNARROW,	-1, -1, -1},
-		{"+moveleft",		',',			-1, -1, -1},
-		{"+moveright",		'.',			-1, -1, -1},
-		{"+moveup", 		K_SPACE,		-1, -1, -1},
-		{"+movedown",		'c',			-1, -1, -1},
-		{"+left",			K_LEFTARROW,	-1, -1, -1},
-		{"+right",			K_RIGHTARROW,	-1, -1, -1},
-		{"+strafe", 		K_ALT,			-1, -1, -1},
-		{"+lookup", 		K_PGDN, 		-1, -1, -1},
-		{"+lookdown",		K_DEL,			-1, -1, -1},
-		{"+mlook",			'/',			-1, -1, -1},
-	//	{"centerview",		K_END,			-1, -1, -1},	// this is an exploit nowadays
-		{"+zoom",			'z', 			-1, -1, -1},
-		{"weaponbank 1",	'1',			-1, -1, -1},
-		{"weaponbank 2",	'2',			-1, -1, -1},
-		{"weaponbank 3",	'3',			-1, -1, -1},
-		{"weaponbank 4",	'4',			-1, -1, -1},
-		{"weaponbank 5",	'5',			-1, -1, -1},
-		{"weaponbank 6",	'6',			-1, -1, -1},
-		{"weaponbank 7",	'7',			-1, -1, -1},
-		{"weaponbank 8",	'8',			-1, -1, -1},
-		{"weaponbank 9",	'9',			-1, -1, -1},
-		{"weaponbank 10",	'0',			-1, -1, -1},
-		{"+attack", 		K_CTRL, 		-1, -1, -1},
-		{"weapprev",		K_MWHEELDOWN,	-1, -1, -1},
-		{"weapnext",		K_MWHEELUP,		-1, -1, -1},
-		{"weapalt",			-1,				-1, -1, -1},
-		{"weaplastused",	-1,				-1, -1, -1},//----(SA)	added
-		{"weapnextinbank",	-1,				-1, -1, -1},//----(SA)	added
-		{"weapprevinbank",	-1,				-1, -1, -1},//----(SA)	added
-		{"+useitem",		K_ENTER,		-1, -1, -1},
-		{"+button3",		K_MOUSE3,		-1, -1, -1},
-
-		{"scoresUp",		-1,				-1, -1, -1},
-		{"scoresDown",		-1,				-1, -1, -1},
-		{"messagemode", 	-1,				-1, -1, -1},
-		{"messagemode2",	-1, 			-1, -1, -1},
-		{"messagemode3",	-1, 			-1, -1, -1},
-
-		{"+activate",		-1,				-1, -1, -1},
-		{"zoomin",			-1,				-1, -1, -1},
-		{"zoomout",			-1,				-1, -1, -1},
-		{"+kick",			-1,				-1, -1, -1},
-		{"+reload", 		-1, 			-1, -1, -1},
-		{"+sprint", 		-1, 			-1, -1, -1},
-		{"notebook",		K_TAB, 			-1, -1, -1},
-		{"help",			K_F1, 			-1, -1, -1},
-		{"+leanleft", 		-1, 			-1, -1, -1},
-		{"+leanright", 		-1, 			-1, -1, -1},
-
-		{"vote yes",		-1,				-1,	-1,	-1},
-		{"vote no",			-1,				-1,	-1,	-1},
-		{"openlimbomenu", 	-1, 			-1, -1, -1},
-		{"mp_quickmessage",	-1, 			-1, -1, -1},
-		{"mp_fireteammsg",	-1, 			-1, -1, -1},
-		{"mp_fireteamadmin",-1, 			-1, -1, -1},
-
-		// OSP
-		{"+stats",	 		-1, 			-1, -1, -1},
-		{"+topshots",	 	-1, 			-1, -1, -1},
-		{"+wstats", 		-1, 			-1, -1, -1},
-		{"autoScreenshot", 	-1, 			-1, -1, -1},
-		{"autoRecord", 		-1, 			-1, -1, -1},
-		{"currenttime", 	-1, 			-1, -1, -1},
-		{"statsdump",	 	-1, 			-1, -1, -1},
-		{"mvallies",	 	-1, 			-1, -1, -1},
-		{"mvaxis",		 	-1, 			-1, -1, -1},
-		{"mvdel",		 	-1, 			-1, -1, -1},
-		{"mvhide",		 	-1, 			-1, -1, -1},
-		{"mvnone",		 	-1, 			-1, -1, -1},
-		{"mvshow",		 	-1, 			-1, -1, -1},
-		{"mvswap",		 	-1, 			-1, -1, -1},
-		{"mvtoggle",	 	-1, 			-1, -1, -1},
-		{"mvactivate",	 	-1, 			-1, -1, -1},
-		// -OSP
-
-		{"weapon 1",		-1,				-1, -1, -1},
-		{"weapon 2",		-1,				-1, -1, -1},
-		{"weapon 3",		-1,				-1, -1, -1},
-		{"weapon 4",		-1,				-1, -1, -1},
-		{"weapon 5",		-1,				-1, -1, -1},
-		{"weapon 6",		-1,				-1, -1, -1},
-		{"weapon 7",		-1,				-1, -1, -1},
-		{"weapon 8",		-1,				-1, -1, -1},
-		{"weapon 9",		-1,				-1, -1, -1},
-		{"weapon 10",		-1,				-1, -1, -1},
-		{"weapon 11",		-1, 			-1, -1, -1},
-		{"weapon 12",		-1, 			-1, -1, -1},
-		{"weapon 13",		-1, 			-1, -1, -1},
-		{"weapon 14",		-1, 			-1, -1, -1},
-		{"weapon 15",		-1, 			-1, -1, -1},
-		{"weapon 16",		-1, 			-1, -1, -1},
-		{"weapon 17",		-1, 			-1, -1, -1},
-		{"weapon 18",		-1, 			-1, -1, -1},
-		{"weapon 19",		-1, 			-1, -1, -1},
-		{"weapon 20",		-1, 			-1, -1, -1},
-		{"weapon 21",		-1, 			-1, -1, -1},
-		{"weapon 22",		-1, 			-1, -1, -1},
-		{"weapon 23",		-1, 			-1, -1, -1},
-		{"weapon 24",		-1, 			-1, -1, -1},
-		{"weapon 25",		-1, 			-1, -1, -1},
-		{"weapon 26",		-1, 			-1, -1, -1},
-		{"weapon 27",		-1, 			-1, -1, -1},
-		{"weapon 28",		-1, 			-1, -1, -1},
-		{"weapon 29",		-1, 			-1, -1, -1},
-		{"weapon 30",		-1, 			-1, -1, -1},
-		{"weapon 31",		-1, 			-1, -1, -1},
-		{"weapon 32",		-1, 			-1, -1, -1},
-
-		{"commandmap",		-1, 			-1, -1, -1},
-		{"buddy",			-1, 			-1, -1, -1},
-		{"stats",			-1, 			-1, -1, -1},
-
-		{"selectbuddy -1",	-1,				-1, -1, -1},
-		{"selectbuddy -2",	-1,				-1, -1, -1},
-		{"selectbuddy 0",	-1,				-1, -1, -1},
-		{"selectbuddy 1",	-1,				-1, -1, -1},
-		{"selectbuddy 2",	-1,				-1, -1, -1},
-		{"selectbuddy 3",	-1,				-1, -1, -1},
-		{"selectbuddy 4",	-1,				-1, -1, -1},
-		{"selectbuddy 5",	-1,				-1, -1, -1},
-		{"gotowaypoint",	-1,				-1, -1, -1},
-		{"mapzoomin",		-1,				-1, -1, -1},
-		{"mapzoomout",		-1,				-1, -1, -1},
-		{"+mapexpand",		-1,				-1, -1, -1},
-
-		{"+prone",			-1, 			-1, -1, -1},*/
+	
 };
 
 static const int g_bindCount = sizeof(g_bindings) / sizeof(bind_t);
@@ -4513,19 +4439,23 @@ char* BindingFromName(const char* cvar) {
 
 	DC->getKeysForBinding(cvar, &b1, &b2);
 
-	if (b1 != -1) {
-		DC->keynumToStringBuf(b1, g_nameBind1, 32);
+	if( b1 != -1 ) 
+	{
+		DC->keynumToStringBuf( b1, g_nameBind1, sizeof(g_nameBind1) );
 		Q_strupr(g_nameBind1);
 
-		if (b2 != -1) {
-			DC->keynumToStringBuf(b2, g_nameBind2, 32);
+		if(b2 != -1)
+		{
+			DC->keynumToStringBuf( b2, g_nameBind2, sizeof(g_nameBind1) );
 			Q_strupr(g_nameBind2);
-			Q_strcat(g_nameBind1, 32, DC->translateString(" or "));
-			Q_strcat(g_nameBind1, 32, g_nameBind2);
+			Q_strcat( g_nameBind1, sizeof(g_nameBind1), DC->translateString( " or " ) );
+			Q_strcat( g_nameBind1, sizeof(g_nameBind1), g_nameBind2 );
 		}
 	}
-	else {
-		Q_strncpyz(g_nameBind1, "(?" "?" "?)", 32);
+	else
+	{
+		// jP - kw - show bind names instead of (???)
+		Q_strncpyz( g_nameBind1, va("[%s]", cvar), sizeof(g_nameBind1) );
 	}
 	return g_nameBind1;			// NERVE - SMF
 }
@@ -4654,8 +4584,19 @@ qboolean Item_Bind_HandleKey(itemDef_t* item, int key, qboolean down) {
 		case K_BACKSPACE:
 			id = BindingIDFromName(item->cvar);
 			if (id != -1) {
+ 	            // kw: fixed backspace now properly clears the bind
+ 	            DC->setBinding( g_bindings[id].bind1, "" );
+ 	            DC->setBinding( g_bindings[id].bind2, "" );
 				g_bindings[id].bind1 = -1;
 				g_bindings[id].bind2 = -1;
+ 	        } else {
+ 	            // kw: clear custom binds
+ 	            int b1, b2;
+ 	            DC->getKeysForBinding( item->cvar, &b1, &b2 );
+ 	            if( b1 != -1 )
+ 	            	DC->setBinding( b1, "" );
+ 	            if( b2 != -1 )
+ 	                 DC->setBinding( b2, "" );
 			}
 			Controls_SetConfig(qtrue);
 			g_waitingForKey = qfalse;
@@ -4708,6 +4649,26 @@ qboolean Item_Bind_HandleKey(itemDef_t* item, int key, qboolean down) {
 			g_bindings[id].bind1 = key;
 			g_bindings[id].bind2 = -1;
 		}
+ 	        } else {
+ 	                // kw: custom binds
+	                int b1, b2;
+ 	                DC->getKeysForBinding( item->cvar, &b1, &b2 );
+ 	               
+ 	                if (key == -1) {
+ 	                        // find the command and delete the bind for it
+ 	                        if (b1 != -1 )
+ 	                                DC->setBinding( b1, "" );
+ 	                        if (b2 != -1 )
+	                                DC->setBinding( b2, "" );
+						} else {
+								if (b1 == key && b2 != -1) {
+								DC->setBinding( b2, "" );
+						} else if (b2 == key && b1 != -1) {
+								DC->setBinding( b1, "" );
+						} else {
+								DC->setBinding( key, item->cvar );
+						}
+				}
 	}
 
 	Controls_SetConfig(qtrue);
@@ -4721,7 +4682,8 @@ qboolean Item_Bind_HandleKey(itemDef_t* item, int key, qboolean down) {
 void CG_AdjustFrom640(float* x, float* y, float* w, float* h);
 #endif
 
-void AdjustFrom640(float* x, float* y, float* w, float* h) {
+void AdjustFrom640(float* x, float* y, float* w, float* h) 
+{
 	//*x = *x * DC->scale + DC->bias;
 #ifdef CGAMEDLL
 	CG_AdjustFrom640(x, y, w, h);
@@ -4844,6 +4806,15 @@ void Item_Model_Paint(itemDef_t* item) {
 
 	DC->addRefEntityToScene(&ent);
 	DC->renderScene(&refdef);
+
+}
+
+
+void Item_Image_Paint(itemDef_t *item) {
+	if (item == NULL) {
+		return;
+	}
+	DC->drawHandlePic(item->window.rect.x+1, item->window.rect.y+1, item->window.rect.w-2, item->window.rect.h-2, item->asset);
 }
 
 void Item_ListBox_Paint(itemDef_t* item) {
@@ -5318,6 +5289,18 @@ void Menu_Init(menuDef_t* menu) {
 	Window_Init(&menu->window);
 }
 
+itemDef_t *Menu_GetFocusedItem(menuDef_t *menu) {
+  int i;
+  if (menu) {
+    for (i = 0; i < menu->itemCount; i++) {
+      if (menu->items[i]->window.flags & WINDOW_HASFOCUS) {
+        return menu->items[i];
+      }
+    }
+  }
+  return NULL;
+}
+
 menuDef_t* Menu_GetFocused() {
 	int i;
 	for (i = 0; i < menuCount; i++) {
@@ -5327,6 +5310,20 @@ menuDef_t* Menu_GetFocused() {
 	}
 	return NULL;
 }
+
+void Menu_ScrollFeeder(menuDef_t *menu, int feeder, qboolean down) {
+	if (menu) {
+		int i;
+    for (i = 0; i < menu->itemCount; i++) {
+			if (menu->items[i]->special == feeder) {
+				Item_ListBox_HandleKey(menu->items[i], (down) ? K_DOWNARROW : K_UPARROW, qtrue, qtrue);
+				return;
+			}
+		}
+	}
+}
+
+
 
 void Menu_SetFeederSelection(menuDef_t* menu, int feeder, int index, const char* name) {
 	if (menu == NULL) {
@@ -5722,7 +5719,9 @@ qboolean ItemParse_group(itemDef_t* item, int handle) {
 // asset_model <string>
 qboolean ItemParse_asset_model(itemDef_t* item, int handle) {
 	const char* temp = NULL;
+	modelDef_t *modelPtr;
 	Item_ValidateTypeData(item);
+	modelPtr = (modelDef_t*)item->typeData;
 
 	if (!PC_String_Parse(handle, &temp)) {
 		return qfalse;
@@ -7264,8 +7263,26 @@ void Menu_Reset() {
 	menuCount = 0;
 }
 
+displayContextDef_t *Display_GetContext() {
+	return DC;
+}
+ 
 //static float captureX; // TTimo: unused
 //static float captureY; // TTimo: unused
+
+void *Display_CaptureItem(int x, int y) {
+	int i;
+
+	for (i = 0; i < menuCount; i++) {
+		// turn off focus each item
+		// menu->items[i].window.flags &= ~WINDOW_HASFOCUS;
+		if (Rect_ContainsPoint(&Menus[i].window.rect, x, y)) {
+			return &Menus[i];
+		}
+	}
+	return NULL;
+}
+
 
 // FIXME:
 qboolean Display_MouseMove(void* p, int x, int y) {
@@ -7292,6 +7309,32 @@ qboolean Display_MouseMove(void* p, int x, int y) {
 		Menu_UpdatePosition(menu);
 	}
 	return qtrue;
+
+}
+
+int Display_CursorType(int x, int y) {
+	int i;
+	for (i = 0; i < menuCount; i++) {
+		rectDef_t r2;
+		r2.x = Menus[i].window.rect.x - 3;
+		r2.y = Menus[i].window.rect.y - 3;
+		r2.w = r2.h = 7;
+		if (Rect_ContainsPoint(&r2, x, y)) {
+			return CURSOR_SIZER;
+		}
+	}
+	return CURSOR_ARROW;
+}
+
+
+void Display_HandleKey(int key, qboolean down, int x, int y) {
+	menuDef_t *menu = Display_CaptureItem(x, y);
+	if (menu == NULL) {  
+		menu = Menu_GetFocused();
+	}
+	if (menu) {
+		Menu_HandleKey(menu, key, down );
+	}
 }
 
 static void Window_CacheContents(windowDef_t* window) {
@@ -7364,6 +7407,23 @@ static qboolean Menu_OverActiveItem(menuDef_t* menu, float x, float y) {
 		}
 	}
 	return qfalse;
+}
+
+/*
+=================
+PC_String_Parse_Trans
+
+NERVE - SMF - translates string
+=================
+*/
+qboolean PC_String_Parse_Trans(int handle, const char **out) {
+	pc_token_t token;
+
+	if (!trap_PC_ReadToken(handle, &token))
+		return qfalse;
+
+	*(out) = String_Alloc( DC->translateString( token.string ) );
+    return qtrue;
 }
 
 /*

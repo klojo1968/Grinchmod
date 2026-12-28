@@ -116,6 +116,16 @@ typedef struct {
 	int			items;
 } playerType_t;
 
+static playerType_t playerTypes[] = {
+	{ "player_window_soldier",		PT_KNIFE | PT_PISTOL | PT_RIFLE | PT_GRENADES },
+	{ "player_window_medic",		PT_KNIFE | PT_PISTOL | PT_MEDKIT },
+	{ "player_window_engineer",		PT_KNIFE | PT_PISTOL | PT_LIGHTONLY | PT_GRENADES },
+	{ "player_window_lieutenant",	PT_KNIFE | PT_PISTOL | PT_RIFLE | PT_EXPLOSIVES },
+	{ "player_window_covertops",	PT_KNIFE | PT_PISTOL | PT_GRENADES }
+};
+
+int numPlayerTypes = sizeof(playerTypes) / sizeof(playerTypes[0]);
+
 /*typedef struct {
 	int			weapindex;
 
@@ -196,6 +206,8 @@ This must be the very first function compiled into the .qvm file
 ================
 */
 vmCvar_t  ui_new;
+vmCvar_t  ui_debug;
+vmCvar_t  ui_initialized;
 vmCvar_t  ui_teamArenaFirstRun;
 
 extern itemDef_t* g_bindItem;
@@ -634,8 +646,149 @@ void Text_Paint(float x, float y, float scale, vec4_t color, const char* text, f
 // returns the next char to be printed after wrap, or the ending \0 of the string
 // NOTE: this is clearly non-optimal implementation, see Item_Text_AutoWrap_Paint for one
 // if color_save != NULL, use to keep track of the current color between wraps
+char* Text_AutoWrap_Paint_Chunk(float x, float y, int width, float scale, vec4_t color, char *text, float adjust, int limit, int style, qboolean dummy, vec4_t color_save)
+{
+  int len, count;
+	vec4_t newColor;
+	glyphInfo_t *glyph;
+	float useScale;
+	fontInfo_t *font = &uiInfo.uiDC.Assets.fonts[uiInfo.activeFont];
+	int index;
+	char *wrap_point = NULL;
+
+	float wrap_x = x + width;
+
+	useScale = scale * font->glyphScale;
+
+  if (text) {
+		char *s = text;
+		trap_R_SetColor( color );
+		memcpy(&newColor[0], &color[0], sizeof(vec4_t));
+    len = strlen(text);
+		if (limit > 0 && len > limit) {
+			len = limit;
+		}
+		count = 0;
+		while (s && *s && count < len) {
+			index = (unsigned char)*s;
+			if (*s == ' ' || *s == '\t' || *s == '\n')
+				wrap_point = s;
+
+			// NERVE - SMF - don't draw tabs and newlines
+			if ( index < 20 ) {
+				s++;
+				count++;
+				continue;
+			}
+
+			glyph = &font->glyphs[index];			// NERVE - SMF - this needs to be an unsigned cast for localization
+			if ( Q_IsColorString( s ) ) {
+				if( *(s+1) == COLOR_NULL ) {
+					memcpy(&newColor[0], &color[0], sizeof(vec4_t));
+				} else {
+					memcpy( newColor, g_color_table[ColorIndex(*(s+1))], sizeof( newColor ) );
+					newColor[3] = color[3];
+				}
+				if (!dummy)
+					trap_R_SetColor( newColor );
+				if (color_save)
+					memcpy(&color_save[0], &newColor[0], sizeof(vec4_t));
+				s += 2;
+				continue;
+			} else {
+				float yadj = useScale * glyph->top;
+
+				if (x + (glyph->xSkip * useScale) + adjust > wrap_x)
+				{
+					if (wrap_point)
+						return wrap_point + 1; // the next char to be printed after line wrap
+					// we haven't found the wrap point .. cut
+					return s;
+				}
+
+				if (!dummy)
+				{
+					if (style == ITEM_TEXTSTYLE_SHADOWED || style == ITEM_TEXTSTYLE_SHADOWEDMORE) {
+						int ofs = style == ITEM_TEXTSTYLE_SHADOWED ? 1 : 2;
+						colorBlack[3] = newColor[3];
+						trap_R_SetColor( colorBlack );
+						Text_PaintChar(x + ofs, y - yadj + ofs,
+															glyph->imageWidth,
+															glyph->imageHeight,
+															useScale,
+															glyph->s,
+															glyph->t,
+															glyph->s2,
+															glyph->t2,
+															glyph->glyph);
+						trap_R_SetColor( newColor );
+						colorBlack[3] = 1.0;
+					}
+					Text_PaintChar(x, y - yadj,
+														glyph->imageWidth,
+														glyph->imageHeight,
+														useScale,
+														glyph->s,
+														glyph->t,
+														glyph->s2,
+														glyph->t2,
+														glyph->glyph);
+				}
+
+				x += (glyph->xSkip * useScale) + adjust;
+				s++;
+				count++;
+			}
+    }
+		if (!dummy)
+			trap_R_SetColor( NULL );
+  }
+	return text + strlen(text);
+}
 
 // count the lines that we will need to have to print with the given wrap parameters
+int Count_Text_AutoWrap_Paint(float x, float y, int width, float scale, vec4_t color, const char *text, float adjust, int style)
+{
+	const char *ret, *end;
+	int i = 0;
+
+	ret = text;
+	end = text + strlen(text);
+
+	do
+	{
+		ret = Text_AutoWrap_Paint_Chunk(x, y, width, scale, color, (char *)ret, adjust, 0, style, qtrue, NULL);
+		i++;
+	} while (ret < end);
+
+	return i;
+}
+
+void Text_AutoWrap_Paint(float x, float y, int width, int height, float scale, vec4_t color, const char *l_text, float adjust, int style)
+{
+	char text[1024];
+	char *ret, *end, *next;
+	char s;
+	vec4_t aux_color, next_color;
+
+	Q_strncpyz(text, l_text, sizeof(text)-1);
+	ret = text;
+	end = text + strlen(text);
+	memcpy(&aux_color[0], &color[0], sizeof(vec4_t));
+
+	do
+	{
+		// one run to get the word wrap
+		next = Text_AutoWrap_Paint_Chunk(x, y, width, scale, aux_color, ret, adjust, 0, style, qtrue, next_color);
+		// now print - hack around a bit to avoid the word wrapped chars
+		s = *next; *next = '\0';
+		Text_Paint(x, y, scale, aux_color, ret, adjust, 0, style);
+		*next = s;
+		ret = next;
+		memcpy(&aux_color[0], &next_color[0], sizeof(vec4_t));
+		y += height;
+	} while (ret < end);
+}
 
 void Text_PaintWithCursor(float x, float y, float scale, vec4_t color, const char* text, int cursorPos, char cursor, int limit, int style) {
 	int len, count;
@@ -801,6 +954,13 @@ void UI_ShowPostGame(qboolean newHigh) {
 _UI_Refresh
 =================
 */
+
+void UI_DrawCenteredPic(qhandle_t image, int w, int h) {
+  int x, y;
+  x = (SCREEN_WIDTH - w) / 2;
+  y = (SCREEN_HEIGHT - h) / 2;
+  UI_DrawHandlePic(x, y, w, h, image);
+}
 
 int frameCount = 0;
 int startTime;
@@ -1489,6 +1649,21 @@ void UI_DrawMapPreview(rectDef_t* rect, float scale, vec4_t color, qboolean net)
 			UI_DrawHandlePic(rect->x, rect->y, rect->w, rect->h, trap_R_RegisterShaderNoMip("levelshots/unknownmap"));
 		}
 		return;
+	} else {
+	// jaquboss, draw levelshot instead of campaign location while non campaign
+		qhandle_t	preview;
+
+		if (uiInfo.mapList[map].mapLoadName) {
+
+			preview = trap_R_RegisterShaderNoMip( va("levelshots/%s",uiInfo.mapList[map].mapLoadName ));
+
+		if (preview)
+			UI_DrawHandlePic( rect->x, rect->y, rect->w, rect->h, preview);
+		else
+			UI_DrawHandlePic( rect->x, rect->y, rect->w, rect->h, trap_R_RegisterShaderNoMip("levelshots/unknownmap"));
+
+		}
+		return;
 	}
 
 	if (map < 0 || map > uiInfo.mapCount) {
@@ -1565,15 +1740,6 @@ void UI_DrawMapPreview(rectDef_t* rect, float scale, vec4_t color, qboolean net)
 		UI_DrawHandlePic(rect->x, rect->y, rect->w, rect->h, trap_R_RegisterShaderNoMip("levelshots/unknownmap"));
 	}
 
-	/*if (uiInfo.mapList[map].levelShot == -1) {
-		uiInfo.mapList[map].levelShot = trap_R_RegisterShaderNoMip(uiInfo.mapList[map].imageName);
-	}
-
-	if (uiInfo.mapList[map].levelShot > 0) {
-		UI_DrawHandlePic( rect->x, rect->y, rect->w, rect->h, uiInfo.mapList[map].levelShot);
-	} else {
-		UI_DrawHandlePic( rect->x, rect->y, rect->w, rect->h, trap_R_RegisterShaderNoMip("levelshots/unknownmap"));
-	}*/
 }
 
 void UI_DrawNetMapPreview(rectDef_t* rect, float scale, vec4_t color, qboolean net)
@@ -3817,6 +3983,14 @@ void UI_ServersSort(int column, qboolean force) {
 UI_LoadMods
 ===============
 */
+int QDECL UI_SortMods( const void *a, const void *b ) {
+
+	modInfo_t ca = *(modInfo_t*)a;
+	modInfo_t cb = *(modInfo_t*)b;
+	return strcmp(ca.modName, cb.modName);
+}
+// b090
+
 static void UI_LoadMods() {
 	int		numdirs;
 	char	dirlist[2048];
@@ -3839,6 +4013,9 @@ static void UI_LoadMods() {
 			break;
 		}
 	}
+// CHRUKER: b090 - Sorting the mods list
+	qsort( uiInfo.modList, uiInfo.modCount, sizeof(uiInfo.modList[0]), UI_SortMods );
+
 }
 
 /*
@@ -4100,6 +4277,28 @@ UI_StartSkirmish
 static void UI_StartSkirmish(qboolean next) {
 }
 
+void WM_setItemPic( char *name, const char *shader ) {
+    menuDef_t *menu = Menu_GetFocused();
+	itemDef_t *item;
+
+	item = Menu_FindItemByName( menu, name );
+	if ( item )
+		item->window.background = DC->registerShaderNoMip( shader );
+}
+
+void WM_setVisibility( char *name, qboolean show ) {
+    menuDef_t *menu = Menu_GetFocused();
+	itemDef_t *item;
+
+	item = Menu_FindItemByName( menu, name );
+	if ( item ) {
+		if ( show )
+			item->window.flags |= WINDOW_VISIBLE;
+		else
+			item->window.flags &= ~(WINDOW_VISIBLE | WINDOW_MOUSEOVER);
+	}
+}
+
 qboolean UI_CheckExecKey(int key) {
 	menuDef_t* menu = Menu_GetFocused();
 
@@ -4124,6 +4323,25 @@ qboolean UI_CheckExecKey(int key) {
 	return qfalse;
 }
 
+void WM_ActivateLimboChat() {
+    menuDef_t *menu;
+	itemDef_t *itemdef;
+
+	menu = Menu_GetFocused();
+	menu = Menus_ActivateByName( "wm_limboChat", qtrue );
+
+	if ( !menu || g_editItem )
+		return;
+
+	itemdef = Menu_FindItemByName( menu, "window_limbo_chat" );
+
+	if ( itemdef ) {
+		itemdef->cursorPos = 0;
+		g_editingField = qtrue;
+		g_editItem = itemdef;
+		DC->setOverstrikeMode(qtrue);
+	}
+}
 // -NERVE - SMF
 
 /*
@@ -4849,7 +5067,7 @@ void UI_RunMenuScript(char** args) {
 			if (atoi(UI_Cvar_VariableString("ui_isSpectator")))
 				trap_Cmd_ExecuteText(EXEC_APPEND, "+scores\n");
 		}
-		/*  GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
+/*  GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
 
 		else if (Q_stricmp(name, "setPbClStatus") == 0) {
 			int stat;
@@ -7576,6 +7794,14 @@ void _UI_Init(qboolean inGameLoad) {
 
 	trap_AddCommand("campaign");
 	trap_AddCommand("listcampaigns");
+#ifdef JAQU_WIP
+	// jaquboss, we need them for UI system as well
+	BG_InitWeaponStrings();
+	UI_RegisterPlayerClasses();
+
+	memset ( &renderedPlayerInfo, 0, sizeof(renderedPlayerInfo));
+	memset ( &customizedChar,	0, sizeof(customizedChar));
+#endif
 }
 
 /*
@@ -7656,6 +7882,17 @@ void _UI_MouseEvent(int dx, int dy)
 		Display_MouseMove(NULL, uiInfo.uiDC.cursorx, uiInfo.uiDC.cursory);
 	}
 }
+
+void UI_LoadNonIngame() {
+	const char *menuSet = UI_Cvar_VariableString("ui_menuFiles");
+
+	if (menuSet == NULL || menuSet[0] == '\0') {
+		menuSet = "ui/menus.txt";
+	}
+	UI_LoadMenus(menuSet, qfalse);
+	uiInfo.inGameLoad = qfalse;
+}
+
 
 //----(SA)	added
 static uiMenuCommand_t menutype = UIMENU_NONE;
@@ -7765,10 +8002,6 @@ void _UI_SetActiveMenu(uiMenuCommand_t menu) {
 
 			trap_S_FadeAllSound(1.0f, 1000, qfalse);	// make sure sound fades up
 
-#ifdef SAVEGAME_SUPPORT
-			// ensure savegames are loadable
-			trap_Cvar_Set("g_reloading", "0");
-#endif // SAVEGAME_SUPPORT
 			return;
 
 		case UIMENU_TEAM:
@@ -7812,6 +8045,22 @@ void _UI_SetActiveMenu(uiMenuCommand_t menu) {
 			trap_Key_SetCatcher(KEYCATCH_UI);
 			Menus_CloseAll();
 			Menus_OpenByName("wm_quickmessageAlt");
+			return;
+
+		case UIMENU_WM_CLASS:
+			uiInfo.uiDC.cursorx = 639;
+			uiInfo.uiDC.cursory = 479;
+			trap_Key_SetCatcher( KEYCATCH_UI );
+			Menus_CloseAll();
+			Menus_OpenByName( "wm_class" );
+			return;
+
+		case UIMENU_WM_CLASSALT:
+			uiInfo.uiDC.cursorx = 639;
+			uiInfo.uiDC.cursory = 479;
+			trap_Key_SetCatcher( KEYCATCH_UI );
+			Menus_CloseAll();
+			Menus_OpenByName( "wm_classAlt" );
 			return;
 
 		case UIMENU_WM_FTQUICKMESSAGE:
@@ -7917,6 +8166,12 @@ void UI_PrintTime(char* buf, int bufsize, int time) {
 		Com_sprintf(buf, bufsize, "%d sec", time);
 	}
 }
+
+void Text_PaintCenter(float x, float y, float scale, vec4_t color, const char *text, float adjust) {
+	int len = Text_Width(text, scale, 0);
+	Text_Paint(x - len / 2, y, scale, color, text, 0, 0, ITEM_TEXTSTYLE_SHADOWEDMORE);
+}
+
 
 /*
 ========================
@@ -8177,6 +8432,7 @@ vmCvar_t	ui_serverStatusTimeOut;
 
 vmCvar_t	ui_Q3Model;
 vmCvar_t	ui_headModel;
+vmCvar_t	ui_model;
 
 vmCvar_t	ui_limboOptions;
 vmCvar_t	ui_limboPrevOptions;
@@ -8228,6 +8484,15 @@ vmCvar_t	cl_bypassMouseInput;
 
 //bani
 vmCvar_t	ui_autoredirect;
+
+#ifdef JAQU_WIP
+// to be removed
+vmCvar_t	ui_bodyIndex;
+vmCvar_t	ui_faceIndex;
+vmCvar_t	ui_headIndex;
+vmCvar_t	ui_legIndex;
+vmCvar_t	ui_torsoIndex;
+#endif
 
 cvarTable_t		cvarTable[] = {
 	{ &ui_glCustom, "ui_glCustom", "4", CVAR_ARCHIVE }, // JPW NERVE missing from q3ta
@@ -8314,176 +8579,230 @@ cvarTable_t		cvarTable[] = {
 		{ &ui_netGameType, "ui_netGametype", "4", CVAR_ARCHIVE },					// NERVE - SMF - hardwired for now
 		//	{ &ui_actualNetGameType, "ui_actualNetGametype", "5", CVAR_ARCHIVE },		// NERVE - SMF - hardwired for now
 
-			{ &ui_notebookCurrentPage, "ui_notebookCurrentPage", "1", CVAR_ROM},
-			{ &ui_clipboardName, "cg_clipboardName", "", CVAR_ROM },
+		{ &ui_notebookCurrentPage, "ui_notebookCurrentPage", "1", CVAR_ROM},
+		{ &ui_clipboardName, "cg_clipboardName", "", CVAR_ROM },
 
-			// NERVE - SMF - multiplayer cvars
-			{ &ui_mapIndex, "ui_mapIndex", "0", CVAR_ARCHIVE },
-			{ &ui_currentMap, "ui_currentMap", "0", CVAR_ARCHIVE },
-			{ &ui_currentNetMap, "ui_currentNetMap", "0", CVAR_ARCHIVE },
+		// NERVE - SMF - multiplayer cvars
+		{ &ui_mapIndex, "ui_mapIndex", "0", CVAR_ARCHIVE },
+		{ &ui_currentMap, "ui_currentMap", "0", CVAR_ARCHIVE },
+		{ &ui_currentNetMap, "ui_currentNetMap", "0", CVAR_ARCHIVE },
 
-			{ &ui_browserMaster, "ui_browserMaster", "0", CVAR_ARCHIVE },
-			{ &ui_browserGameType, "ui_browserGameType", "0", CVAR_ARCHIVE },
-			{ &ui_browserSortKey, "ui_browserSortKey", "4", CVAR_ARCHIVE },
-			{ &ui_browserShowEmptyOrFull, "ui_browserShowEmptyOrFull", "0", CVAR_ARCHIVE },
-			{ &ui_browserShowPasswordProtected, "ui_browserShowPasswordProtected", "0", CVAR_ARCHIVE },
-			{ &ui_browserShowFriendlyFire, "ui_browserShowFriendlyFire", "0", CVAR_ARCHIVE },
-			{ &ui_browserShowMaxlives, "ui_browserShowMaxlives", "0", CVAR_ARCHIVE },
-			/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
-			{ &ui_browserShowPunkBuster, "ui_browserShowPunkBuster", "0", CVAR_ARCHIVE },
-			*/
-			{ &ui_browserShowAntilag, "ui_browserShowAntilag", "0", CVAR_ARCHIVE },
-			{ &ui_browserShowWeaponsRestricted, "ui_browserShowWeaponsRestricted", "0", CVAR_ARCHIVE },
-			{ &ui_browserShowTeamBalanced, "ui_browserShowTeamBalanced", "0", CVAR_ARCHIVE },
+		{ &ui_browserMaster, "ui_browserMaster", "0", CVAR_ARCHIVE },
+		{ &ui_browserGameType, "ui_browserGameType", "0", CVAR_ARCHIVE },
+		{ &ui_browserSortKey, "ui_browserSortKey", "4", CVAR_ARCHIVE },
+		{ &ui_browserShowEmptyOrFull, "ui_browserShowEmptyOrFull", "0", CVAR_ARCHIVE },
+		{ &ui_browserShowPasswordProtected, "ui_browserShowPasswordProtected", "0", CVAR_ARCHIVE },
+		{ &ui_browserShowFriendlyFire, "ui_browserShowFriendlyFire", "0", CVAR_ARCHIVE },
+		{ &ui_browserShowMaxlives, "ui_browserShowMaxlives", "0", CVAR_ARCHIVE },
+/* GRINCH No more punkbuster support, so this is commented out for now.  If we ever add it back in, we can uncomment this code.
+		{ &ui_browserShowPunkBuster, "ui_browserShowPunkBuster", "0", CVAR_ARCHIVE },
+*/
+		{ &ui_browserShowAntilag, "ui_browserShowAntilag", "0", CVAR_ARCHIVE },
+		{ &ui_browserShowWeaponsRestricted, "ui_browserShowWeaponsRestricted", "0", CVAR_ARCHIVE },
+		{ &ui_browserShowTeamBalanced, "ui_browserShowTeamBalanced", "0", CVAR_ARCHIVE },
 
-			{ &ui_serverStatusTimeOut, "ui_serverStatusTimeOut", "7000", CVAR_ARCHIVE},
+		{ &ui_serverStatusTimeOut, "ui_serverStatusTimeOut", "7000", CVAR_ARCHIVE},
 
-			{ &ui_Q3Model, "ui_Q3Model", "1", 0 },
-			{ &ui_headModel, "headModel", "", 0 },
+		{ &ui_Q3Model, "ui_Q3Model", "1", 0 },
+		{ &ui_headModel, "headModel", "", 0 },
 
-			{ &ui_limboOptions, "ui_limboOptions", "0", 0 },
-			{ &ui_limboPrevOptions, "ui_limboPrevOptions", "0", 0 },
-			{ &ui_limboObjective, "ui_limboObjective", "0", 0 },
-			{ &ui_cmd, "ui_cmd", "", 0 },
+		{ &ui_limboOptions, "ui_limboOptions", "0", 0 },
+		{ &ui_limboPrevOptions, "ui_limboPrevOptions", "0", 0 },
+		{ &ui_limboObjective, "ui_limboObjective", "0", 0 },
+		{ &ui_cmd, "ui_cmd", "", 0 },
 
-			{ &ui_prevTeam, "ui_prevTeam", "-1", 0 },
-			{ &ui_prevClass, "ui_prevClass", "-1", 0 },
-			{ &ui_prevWeapon, "ui_prevWeapon", "-1", 0 },
+		{ &ui_prevTeam, "ui_prevTeam", "-1", 0 },
+		{ &ui_prevClass, "ui_prevClass", "-1", 0 },
+		{ &ui_prevWeapon, "ui_prevWeapon", "-1", 0 },
 
-			{ &ui_limboMode, "ui_limboMode", "0", 0 },
-			{ &ui_objective, "ui_objective", "", 0 },
+		{ &ui_limboMode, "ui_limboMode", "0", 0 },
+		{ &ui_objective, "ui_objective", "", 0 },
 
-			{ &ui_team, "ui_team", "Axis", 0 },
-			{ &ui_class, "ui_class", "Soldier", 0 },
-			{ &ui_weapon, "ui_weapon", "MP 40", 0 },
+		{ &ui_team, "ui_team", "Axis", 0 },
+		{ &ui_class, "ui_class", "Soldier", 0 },
+		{ &ui_weapon, "ui_weapon", "MP 40", 0 },
 
-			{ &ui_isSpectator, "ui_isSpectator", "1", 0 },
-			// -NERVE - SMF
+		{ &ui_isSpectator, "ui_isSpectator", "1", 0 },
+		// -NERVE - SMF
 
-			{ &g_gameType,	"g_gameType",	"4", CVAR_SERVERINFO | CVAR_LATCH },
-			{ NULL, "cg_drawBuddies", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawRoundTimer", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_showblood", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_bloodFlash", "1.0", CVAR_ARCHIVE },
-			{ NULL, "cg_autoReload", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_noAmmoAutoSwitch", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_useWeapsForZoom", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_zoomDefaultSniper", "20", CVAR_ARCHIVE },
-			{ NULL, "cg_zoomstepsniper", "2", CVAR_ARCHIVE },
-			{ NULL, "cg_voicespritetime", "6000", CVAR_ARCHIVE },
-			{ NULL, "cg_complaintPopUp", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_announcer", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_printObjectiveInfo", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_useScreenshotJPEG", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawGun", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawCompass", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawRoundTimer", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawReinforcementTime", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_cursorHints", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_crosshairPulse", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_drawCrosshairNames", "1", CVAR_ARCHIVE },
-			{ NULL, "cg_crosshairColor", "White", CVAR_ARCHIVE },
-			{ NULL, "cg_crosshairAlpha", "1.0", CVAR_ARCHIVE },
-			{ NULL, "cg_crosshairColorAlt", "White", CVAR_ARCHIVE },
-			{ NULL, "cg_coronafardist", "1536", CVAR_ARCHIVE },
-			{ NULL, "cg_wolfparticles", "1", CVAR_ARCHIVE },
-			{ NULL, "g_password", "none", CVAR_USERINFO },
-			{ NULL, "g_antilag", "1", CVAR_SERVERINFO | CVAR_ARCHIVE },
-			{ NULL, "g_warmup", "60", CVAR_ARCHIVE },
-			{ NULL, "g_lms_roundlimit", "3", CVAR_ARCHIVE },
-			{ NULL, "g_lms_matchlimit", "2", CVAR_ARCHIVE },
-			{ NULL, "g_lms_followTeamOnly", "1", CVAR_ARCHIVE },
-			{ NULL, "g_heavyWeaponRestriction", "100", CVAR_ARCHIVE | CVAR_SERVERINFO },
-			{ &cl_profile, "cl_profile", "", CVAR_ROM },
-			{ &cl_defaultProfile, "cl_defaultProfile", "", CVAR_ROM },
-			{ &ui_profile, "ui_profile", "", CVAR_ROM },
-			{ &ui_currentCampaign, "ui_currentCampaign", "0", CVAR_ARCHIVE },
-			{ &ui_currentNetCampaign, "ui_currentNetCampaign", "0", CVAR_ARCHIVE },
-			{ &ui_campaignIndex, "ui_campaignIndex", "0", CVAR_ARCHIVE },
-			{ &ui_currentCampaignCompleted, "ui_currentCampaignCompleted", "0", CVAR_ARCHIVE },
+		{ &g_gameType,	"g_gameType",	"4", CVAR_SERVERINFO | CVAR_LATCH },
+		{ NULL, "cg_drawBuddies", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawRoundTimer", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_showblood", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_bloodFlash", "1.0", CVAR_ARCHIVE },
+		{ NULL, "cg_autoReload", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_noAmmoAutoSwitch", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_useWeapsForZoom", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_zoomDefaultSniper", "20", CVAR_ARCHIVE },
+		{ NULL, "cg_zoomstepsniper", "2", CVAR_ARCHIVE },
+		{ NULL, "cg_voicespritetime", "6000", CVAR_ARCHIVE },
+		{ NULL, "cg_complaintPopUp", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_announcer", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_printObjectiveInfo", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_useScreenshotJPEG", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawGun", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawCompass", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawRoundTimer", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawReinforcementTime", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_cursorHints", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_crosshairPulse", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_drawCrosshairNames", "1", CVAR_ARCHIVE },
+		{ NULL, "cg_crosshairColor", "White", CVAR_ARCHIVE },
+		{ NULL, "cg_crosshairAlpha", "1.0", CVAR_ARCHIVE },
+		{ NULL, "cg_crosshairColorAlt", "White", CVAR_ARCHIVE },
+		{ NULL, "cg_coronafardist", "1536", CVAR_ARCHIVE },
+		{ NULL, "cg_wolfparticles", "1", CVAR_ARCHIVE },
+		{ NULL, "g_password", "none", CVAR_USERINFO },
+		{ NULL, "g_antilag", "1", CVAR_SERVERINFO | CVAR_ARCHIVE },
+		{ NULL, "g_warmup", "60", CVAR_ARCHIVE },
+		{ NULL, "g_lms_roundlimit", "3", CVAR_ARCHIVE },
+		{ NULL, "g_lms_matchlimit", "2", CVAR_ARCHIVE },
+		{ NULL, "g_lms_followTeamOnly", "1", CVAR_ARCHIVE },
+		{ NULL, "g_heavyWeaponRestriction", "100", CVAR_ARCHIVE | CVAR_SERVERINFO },
+		{ &cl_profile, "cl_profile", "", CVAR_ROM },
+		{ &cl_defaultProfile, "cl_defaultProfile", "", CVAR_ROM },
+		{ &ui_profile, "ui_profile", "", CVAR_ROM },
+		{ &ui_currentCampaign, "ui_currentCampaign", "0", CVAR_ARCHIVE },
+		{ &ui_currentNetCampaign, "ui_currentNetCampaign", "0", CVAR_ARCHIVE },
+		{ &ui_campaignIndex, "ui_campaignIndex", "0", CVAR_ARCHIVE },
+		{ &ui_currentCampaignCompleted, "ui_currentCampaignCompleted", "0", CVAR_ARCHIVE },
 
-			// START - TAT 9/16/2002
-			// cvar used to implement context sensitive bot menu
-			//		if this is set to "engineer", for instance, then only engineer commands will show up
-			{ NULL, "cg_botMenuType", "0", CVAR_TEMP },
-			// END - TAT 9/15/2002
+		// START - TAT 9/16/2002
+		// cvar used to implement context sensitive bot menu
+		//		if this is set to "engineer", for instance, then only engineer commands will show up
+		{ NULL, "cg_botMenuType", "0", CVAR_TEMP },
+		// END - TAT 9/15/2002
 
-			// OSP
-			// cgame mappings
-			{ &ui_blackout, "ui_blackout", "0", CVAR_ROM },
-			{ &cg_crosshairAlpha, "cg_crosshairAlpha", "1.0", CVAR_ARCHIVE },
-			{ &cg_crosshairAlphaAlt, "cg_crosshairAlphaAlt", "1.0", CVAR_ARCHIVE },
-			{ &cg_crosshairColor, "cg_crosshairColor", "White", CVAR_ARCHIVE },
-			{ &cg_crosshairColorAlt, "cg_crosshairColorAlt", "White", CVAR_ARCHIVE },
-			{ &cg_crosshairSize, "cg_crosshairSize", "48", CVAR_ARCHIVE },
-			// game mappings (for create server option)
-			{ NULL, "bot_enable", "1", CVAR_ARCHIVE },
-			{ NULL, "bot_minplayers", "0", CVAR_ARCHIVE },
-			{ NULL, "g_altStopwatchMode", "0", CVAR_ARCHIVE },
-			{ NULL, "g_ipcomplaintlimit", "3", CVAR_ARCHIVE },
-			{ NULL, "g_complaintlimit", "6", CVAR_ARCHIVE },
-			{ NULL, "g_doWarmup", "0", CVAR_ARCHIVE },
-			{ NULL, "g_inactivity", "0", CVAR_ARCHIVE },
-			{ NULL, "g_maxLives", "0", CVAR_ARCHIVE },
-			{ NULL,	"refereePassword", "none", CVAR_ARCHIVE },
-			{ NULL, "g_teamForceBalance", "0", CVAR_ARCHIVE  },
-			{ NULL, "sv_maxRate", "0", CVAR_ARCHIVE },
-			{ NULL, "g_spectatorInactivity", "0", CVAR_ARCHIVE },
-			{ NULL,	"match_latejoin", "1", CVAR_ARCHIVE },
-			{ NULL,	"match_minplayers", MATCH_MINPLAYERS, CVAR_ARCHIVE },
-			{ NULL,	"match_mutespecs", "0", CVAR_ARCHIVE },
-			{ NULL,	"match_readypercent", "100", CVAR_ARCHIVE },
-			{ NULL,	"match_timeoutcount", "3", CVAR_ARCHIVE },
-			{ NULL,	"match_timeoutlength", "180", CVAR_ARCHIVE },
-			{ NULL,	"match_warmupDamage", "1", CVAR_ARCHIVE },
-			{ NULL, "server_autoconfig", "0", CVAR_ARCHIVE },
-			{ NULL,	"server_motd0", " ^NEnemy Territory ^7MOTD ", CVAR_ARCHIVE },
-			{ NULL,	"server_motd1", "", CVAR_ARCHIVE },
-			{ NULL,	"server_motd2", "", CVAR_ARCHIVE },
-			{ NULL,	"server_motd3", "", CVAR_ARCHIVE },
-			{ NULL,	"server_motd4", "", CVAR_ARCHIVE },
-			{ NULL,	"server_motd5", "", CVAR_ARCHIVE },
-			{ NULL, "team_maxPanzers", "-1", CVAR_ARCHIVE },
-			{ NULL, "team_maxplayers", "0", CVAR_ARCHIVE },
-			{ NULL, "team_nocontrols", "0", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_comp", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_gametype", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_kick", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_map", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_mutespecs", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_nextmap", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_pub", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_referee", "0", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_shuffleteamsxp", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_swapteams", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_friendlyfire", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_timelimit", "0", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_warmupdamage", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_antilag", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_muting", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_allow_kick", "1", CVAR_ARCHIVE },
-			{ NULL,	"vote_limit", "5", CVAR_ARCHIVE },
-			{ NULL,	"vote_percent", "50", CVAR_ARCHIVE },
+		// OSP
+		// cgame mappings
+		{ &ui_blackout, "ui_blackout", "0", CVAR_ROM },
+		{ &cg_crosshairAlpha, "cg_crosshairAlpha", "1.0", CVAR_ARCHIVE },
+		{ &cg_crosshairAlphaAlt, "cg_crosshairAlphaAlt", "1.0", CVAR_ARCHIVE },
+		{ &cg_crosshairColor, "cg_crosshairColor", "White", CVAR_ARCHIVE },
+		{ &cg_crosshairColorAlt, "cg_crosshairColorAlt", "White", CVAR_ARCHIVE },
+		{ &cg_crosshairSize, "cg_crosshairSize", "48", CVAR_ARCHIVE },
+		// game mappings (for create server option)
+		{ NULL, "bot_enable", "1", CVAR_ARCHIVE },
+		{ NULL, "bot_minplayers", "0", CVAR_ARCHIVE },
+		{ NULL, "g_altStopwatchMode", "0", CVAR_ARCHIVE },
+		{ NULL, "g_ipcomplaintlimit", "3", CVAR_ARCHIVE },
+		{ NULL, "g_complaintlimit", "6", CVAR_ARCHIVE },
+		{ NULL, "g_doWarmup", "0", CVAR_ARCHIVE },
+		{ NULL, "g_inactivity", "0", CVAR_ARCHIVE },
+		{ NULL, "g_maxLives", "0", CVAR_ARCHIVE },
+		{ NULL,	"refereePassword", "none", CVAR_ARCHIVE },
+		{ NULL, "g_teamForceBalance", "0", CVAR_ARCHIVE  },
+		{ NULL, "sv_maxRate", "0", CVAR_ARCHIVE },
+		{ NULL, "g_spectatorInactivity", "0", CVAR_ARCHIVE },
+		{ NULL,	"match_latejoin", "1", CVAR_ARCHIVE },
+		{ NULL,	"match_minplayers", MATCH_MINPLAYERS, CVAR_ARCHIVE },
+		{ NULL,	"match_mutespecs", "0", CVAR_ARCHIVE },
+		{ NULL,	"match_readypercent", "100", CVAR_ARCHIVE },
+		{ NULL,	"match_timeoutcount", "3", CVAR_ARCHIVE },
+		{ NULL,	"match_timeoutlength", "180", CVAR_ARCHIVE },
+		{ NULL,	"match_warmupDamage", "1", CVAR_ARCHIVE },
+		{ NULL, "server_autoconfig", "0", CVAR_ARCHIVE },
+		{ NULL,	"server_motd0", " ^NEnemy Territory ^7MOTD ", CVAR_ARCHIVE },
+		{ NULL,	"server_motd1", "", CVAR_ARCHIVE },
+		{ NULL,	"server_motd2", "", CVAR_ARCHIVE },
+		{ NULL,	"server_motd3", "", CVAR_ARCHIVE },
+		{ NULL,	"server_motd4", "", CVAR_ARCHIVE },
+		{ NULL,	"server_motd5", "", CVAR_ARCHIVE },
+		{ NULL, "team_maxPanzers", "-1", CVAR_ARCHIVE },
+		{ NULL, "team_maxplayers", "0", CVAR_ARCHIVE },
+		{ NULL, "team_nocontrols", "0", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_comp", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_gametype", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_kick", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_map", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_mutespecs", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_nextmap", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_pub", "1", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_referee", "0", CVAR_ARCHIVE },
+		{ NULL,	"vote_allow_shuffleteamsxp", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_shuffleteamsxp_norestart", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_swapteams", "1", CVAR_ARCHIVE },
+
+	{ NULL,	"vote_allow_friendlyfire", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_timelimit", "0", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_warmupdamage", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_antilag", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_muting", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_allow_kick", "1", CVAR_ARCHIVE },
+	{ NULL,	"vote_limit", "5", CVAR_ARCHIVE },
+	{ NULL,	"vote_percent", "50", CVAR_ARCHIVE },
 			// OSP
 
 			//{ NULL, "ui_creatingprofile", "", CVAR_ARCHIVE },
-			{ NULL, "ui_r_mode", "", CVAR_ARCHIVE },
-			{ NULL, "ui_r_gamma", "", CVAR_ARCHIVE },
-			{ NULL, "ui_rate", "", CVAR_ARCHIVE },
-			{ NULL, "ui_handedness", "", CVAR_ARCHIVE },
-			{ NULL, "ui_sensitivity", "", CVAR_ARCHIVE },
-			{ NULL, "ui_profile_mousePitch", "", CVAR_ARCHIVE },
+	{ NULL, "ui_r_mode", "", CVAR_ARCHIVE },
+	{ NULL, "ui_r_gamma", "", CVAR_ARCHIVE },
+	{ NULL, "ui_rate", "", CVAR_ARCHIVE },
+	{ NULL, "ui_handedness", "", CVAR_ARCHIVE },
+	{ NULL, "ui_sensitivity", "", CVAR_ARCHIVE },
+	{ NULL, "ui_profile_mousePitch", "", CVAR_ARCHIVE },
 
-			{ &cl_bypassMouseInput,	"cl_bypassMouseInput", "0", CVAR_TEMP }	,
+	{ &cl_bypassMouseInput,	"cl_bypassMouseInput", "0", CVAR_TEMP }	,
 
-			{ NULL,		"g_oldCampaign",			"",		CVAR_ROM, },
-			{ NULL,		"g_currentCampaign",		"",		CVAR_WOLFINFO | CVAR_ROM, },
-			{ NULL,		"g_currentCampaignMap",		"0",	CVAR_WOLFINFO | CVAR_ROM, },
+	{ NULL,		"g_oldCampaign",			"",		CVAR_ROM, },
+	{ NULL,		"g_currentCampaign",		"",		CVAR_WOLFINFO | CVAR_ROM, },
+	{ NULL,		"g_currentCampaignMap",		"0",	CVAR_WOLFINFO | CVAR_ROM, },
 
-			{ NULL,		"ui_showtooltips",			"1",	CVAR_ARCHIVE },
+	{ NULL,		"ui_showtooltips",			"1",	CVAR_ARCHIVE },
+	{ NULL,	"cg_smokeparticles",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_trailparticles",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_impactparticles",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawAccuracy",				 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawKillSpree",				 "2",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawPing",					 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawTime",					 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawTimeSeconds",			 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_graphicObituaries",			 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_HUDBackgroundColor",".16 .2 .17",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_HUDBorderColor",	 ".5  .5 .5",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_HUDAlpha",					 "0.8",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_hitSounds",					 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_goatSound",					 "3",		 CVAR_ARCHIVE },
+	{ NULL,	"r_dynamicTextures",			 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawHUDHead",				 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawObjIcons",				 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_charSizeLarge",				 "14",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_charSizeSmall",				 "14",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_charSizeTiny",				 "10",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_markDistance",				 "384",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_powerupSize",				 "18",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_PowerupX",					 "80",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_PowerupY",					 "388",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_PowerupRows",				 "4",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_skillBarX",				 "44",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_skillBarY",				 "388",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_skillBarAlpha",			 "1.0",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_rankX",					 "112",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_rankY",					 "408",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_rankAlpha",				 "1.0",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_flashTime",				 "200",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_drawPowerups",				 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"hud_drawAltHUD",				 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawMuzzleFlash",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawTracers",				 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawspeed",					 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_speedinterval",				 "100",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_speedunit",					 "0",	 	 CVAR_ARCHIVE },
+	{ NULL,	"cg_optimizePrediction",		 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_locations",					 "3",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_fixedFTeamSize",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_weaponBounceSound",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_altHQVoice",				 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_rtcwShake",					 "0",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_weapAltReloads",			 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_drawAuraIcons",				 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_FTAutoSelect",				 "1",		 CVAR_ARCHIVE },
+	{ NULL,	"cg_automapZoom",				 "5.159",	 CVAR_ARCHIVE },
+	{ NULL,	"cg_shoveSounds",				 "1",		 CVAR_ARCHIVE },
 
 			//bani
 			{ &ui_autoredirect, "ui_autoredirect", "0", CVAR_ARCHIVE },
+
+	{ NULL, "g_mapScriptDirectory",			 "",		 0 } // jaquboss, so i can quickly set it in UI
 };
 
 int		cvarTableSize = sizeof(cvarTable) / sizeof(cvarTable[0]);

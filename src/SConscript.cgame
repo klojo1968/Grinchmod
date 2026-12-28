@@ -54,6 +54,7 @@ cg_window.c
 ../game/bg_character.c
 ../game/bg_classes.c
 ../game/bg_misc.c
+../game/bg_nitmod.c
 ../game/bg_pmove.c
 ../game/bg_slidemove.c
 ../game/bg_sscript.c

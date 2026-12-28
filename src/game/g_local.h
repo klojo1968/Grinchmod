@@ -1723,6 +1723,7 @@ extern vmCvar_t		g_noReload;
 extern vmCvar_t		n_proneDelay;
 extern vmCvar_t		n_crouchStandDelay;
 extern vmCvar_t		n_standCrouchDelay;
+extern vmCvar_t		g_dragCorpse;
 extern vmCvar_t		g_slashKill;
 extern vmCvar_t		g_fear;
 extern vmCvar_t		n_minNameLength;
@@ -2379,3 +2380,5 @@ qboolean G_CanPickupWeapon(weapon_t weapon, gentity_t* ent);
 qboolean G_LandmineSnapshotCallback(int entityNum, int clientNum);
 
 #endif
+
+#include "g_nitmod.h"

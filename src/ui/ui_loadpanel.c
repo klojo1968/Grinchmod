@@ -8,6 +8,10 @@ fontInfo_t	bg_loadscreenfont2;
 
 void UI_LoadPanel_RenderHeaderText(panel_button_t* button);
 void UI_LoadPanel_RenderLoadingText(panel_button_t* button);
+void UI_LoadPanel_RenderPercentageMeter( panel_button_t* button );
+void UI_LoadPanel_DownloadingBarText( panel_button_t* button );
+void UI_LoadPanel_RenderDownloadingBar( panel_button_t* button );
+void UI_LoadPanel_RenderDownloadingBarBg( panel_button_t* button );
 
 // panel_button_text_t FONTNAME = { SCALEX, SCALEY, COLOUR, STYLE, FONT };
 
@@ -36,6 +40,13 @@ panel_button_text_t campaignpTxt = {
 	0.35f, 0.35f,
 	{ 1.0f, 1.0f, 1.0f, 0.6f },
 	0, 0,
+	&bg_loadscreenfont2,
+};
+
+panel_button_text_t loadScreenMeterBackTxt = {
+	0.22f, 0.22f,
+	{ 0.1f, 0.1f, 0.1f, 0.8f },
+	 0, ITEM_ALIGN_CENTER,
 	&bg_loadscreenfont2,
 };
 
@@ -111,23 +122,59 @@ panel_button_t campaignPanelText = {
 	NULL,
 };
 
-panel_button_t* loadpanelButtons[] = {
-	&loadScreenMap, &loadScreenBack,
-
-	&loadingPanelText, /*&loadingPanelHeaderText,*/
-
-	/*&campaignheaderPanelText,*/ &campaignPanelText,
-
+panel_button_t loadScreenMeterBack = {
+	"gfx/loading/progressbar_back",
+	NULL,
+	{ 440+26, 480-30+1, 200-56, 20 },
+	{ 0, 0, 0, 0, 0, 0, 0, 0 },
+	NULL,
+	NULL,
+	NULL,
+	UI_LoadPanel_RenderDownloadingBarBg,
 	NULL,
 };
 
 void UI_LoadPanel_RegisterFonts(void) {
 	glconfig_t glconfig;
-
 	trap_GetGlconfig(&glconfig);
 	Font_Register("ariblk", 27, glconfig.vidHeight, &bg_loadscreenfont1, NULL, 0);
 	Font_Register("courbd", 30, glconfig.vidHeight, &bg_loadscreenfont2, NULL, 0);
 }
+
+
+panel_button_t downloadScreenMeterBack = {
+	"gfx/loading/progressbar",
+	NULL,
+	{ 440+26, 480-30+1, 200-56, 20 },
+	{ 1, 255, 0, 0, 255, 0, 0, 0 },
+	NULL,
+	NULL,
+	NULL,
+	UI_LoadPanel_RenderDownloadingBar,
+	NULL,
+};
+panel_button_t downloadScreenMeterBackText = {
+	NULL,
+	NULL,
+	{ 440+28, 480-28+12+1, 200-56-2, 16 },
+	{ 0, 0, 0, 0, 0, 0, 0, 0 },
+	&loadScreenMeterBackTxt,	/* font		*/
+	NULL,						/* keyDown	*/
+	NULL,						/* keyUp	*/
+	UI_LoadPanel_DownloadingBarText,
+	NULL,
+};
+
+
+panel_button_t* loadpanelButtons[] = {
+	&loadScreenMap, &loadScreenBack,
+
+	&loadingPanelText, &campaignPanelText,
+
+	&loadScreenMeterBack, &downloadScreenMeterBack, &downloadScreenMeterBackText,
+
+	NULL,
+};
 
 /*
 ================
@@ -170,7 +217,102 @@ void UI_DrawLoadPanel(qboolean forcerefresh, qboolean ownerdraw, qboolean uihack
 	inside = qfalse;
 }
 
+qboolean Downloading ( void ){
+	uiClientState_t	cstate;
+	char			downloadName[MAX_INFO_VALUE];
+
+	trap_GetClientState( &cstate );
+	trap_Cvar_VariableStringBuffer( "cl_downloadName", downloadName, sizeof(downloadName) );
+
+	if( ( cstate.connState == CA_DISCONNECTED || cstate.connState == CA_CONNECTED ) && *downloadName )
+		return qtrue;
+
+	return qfalse;
+}
+
+void UI_LoadPanel_RenderDownloadingBarBg ( panel_button_t* button ) {
+
+	if ( Downloading() )
+	BG_PanelButtonsRender_Img( button );
+}
+
+void UI_LoadPanel_DownloadingBarText( panel_button_t* button ) {
+	int downloadSize, downloadCount;
+	char dlSizeBuf[64], totalSizeBuf[64];
+
+	if ( !Downloading() )
+		return;
+
+	downloadSize = trap_Cvar_VariableValue( "cl_downloadSize" );
+	downloadCount = trap_Cvar_VariableValue( "cl_downloadCount" );
+
+	if ( !downloadSize )
+		return;
+
+	UI_ReadableSize( dlSizeBuf,		sizeof dlSizeBuf,		downloadCount );
+	UI_ReadableSize( totalSizeBuf,	sizeof totalSizeBuf,	downloadSize );
+
+
+	Text_Paint_Ext( button->rect.x,
+		button->rect.y,
+		button->font->scalex,
+		button->font->scaley,
+		button->font->colour,
+		va( "%s/%s(%d%%)", dlSizeBuf, totalSizeBuf,  (int)( (float)downloadCount * 100.0f / (float)downloadSize ) ),
+		0, 0, 0,
+		button->font->font );
+
+}
+
+void UI_LoadPanel_RenderDownloadingBar( panel_button_t* button ) {
+	int downloadSize, downloadCount;
+	float frac;
+	float x,y,w,h;
+
+	if ( !Downloading() )
+		return;
+
+	downloadSize = trap_Cvar_VariableValue( "cl_downloadSize" );
+	downloadCount = trap_Cvar_VariableValue( "cl_downloadCount" );
+
+	if ( !downloadSize )
+		return;
+
+	frac = (float)downloadCount/(float)downloadSize;
+
+	if( frac < 0.f )
+		frac = 0.f;
+	if( frac > 1.f )
+		frac = 1.f;
+
+	x = button->rect.x;
+	y = button->rect.y;
+	w = button->rect.w;
+	h = button->rect.h;
+
+	UI_AdjustFrom640( &x, &y, &w, &h );
+
+	trap_R_DrawStretchPic( x, y, w * frac, h, 0, 0, frac, 1, button->hShaderNormal );
+}
+
 #define STARTANGLE 40
+void UI_LoadPanel_RenderPercentageMeter( panel_button_t* button ) {
+	float hunkfrac;
+	float w, h;
+	vec2_t org;
+	polyVert_t verts[4];
+
+	org[0] =	button->rect.x;
+	org[1] =	button->rect.y;
+	w =			button->rect.w;
+	h =			button->rect.h;
+
+	hunkfrac = 0.f;
+	AdjustFrom640( &org[0], &org[1], &w, &h );
+	SetupRotatedThing( verts, org, w, h, DEG2RAD((180-STARTANGLE) - ((180-(2*STARTANGLE)) * hunkfrac)) );
+
+	trap_R_Add2dPolys( verts, 4, button->hShaderNormal );
+}
 /*
 void UI_LoadPanel_RenderCampaignNameText( panel_button_t* button ) {
 	uiClientState_t	cstate;
@@ -182,6 +324,60 @@ void UI_LoadPanel_RenderCampaignNameText( panel_button_t* button ) {
 
 	Text_Paint_Ext( button->rect.x, button->rect.y, button->font->scalex, button->font->scaley, button->font->colour, s, 0, 14, 0, button->font->font );
 }*/
+
+void MiniAngleToAxis( vec_t angle, vec2_t axes[2] ) {
+	axes[0][0] = (vec_t)sin( -angle );
+	axes[0][1] = -(vec_t)cos( -angle );
+
+	axes[1][0] = -axes[0][1];
+	axes[1][1] = axes[0][0];
+}
+
+void SetupRotatedThing( polyVert_t* verts, vec2_t org, float w, float h, vec_t angle ) {
+	vec2_t axes[2];
+
+	MiniAngleToAxis( angle, axes );
+
+	verts[0].xyz[0] = org[0] - (w * 0.5f) * axes[0][0];
+	verts[0].xyz[1] = org[1] - (w * 0.5f) * axes[0][1];
+	verts[0].xyz[2] = 0;
+	verts[0].st[0] = 0;
+	verts[0].st[1] = 1;
+	verts[0].modulate[0] = 255;
+	verts[0].modulate[1] = 255;
+	verts[0].modulate[2] = 255;
+	verts[0].modulate[3] = 255;
+
+	verts[1].xyz[0] = verts[0].xyz[0] + w * axes[0][0];
+	verts[1].xyz[1] = verts[0].xyz[1] + w * axes[0][1];
+	verts[1].xyz[2] = 0;
+	verts[1].st[0] = 1;
+	verts[1].st[1] = 1;
+	verts[1].modulate[0] = 255;
+	verts[1].modulate[1] = 255;
+	verts[1].modulate[2] = 255;
+	verts[1].modulate[3] = 255;
+
+	verts[2].xyz[0] = verts[1].xyz[0] + h * axes[1][0];
+	verts[2].xyz[1] = verts[1].xyz[1] + h * axes[1][1];
+	verts[2].xyz[2] = 0;
+	verts[2].st[0] = 1;
+	verts[2].st[1] = 0;
+	verts[2].modulate[0] = 255;
+	verts[2].modulate[1] = 255;
+	verts[2].modulate[2] = 255;
+	verts[2].modulate[3] = 255;
+
+	verts[3].xyz[0] = verts[2].xyz[0] - w * axes[0][0];
+	verts[3].xyz[1] = verts[2].xyz[1] - w * axes[0][1];
+	verts[3].xyz[2] = 0;
+	verts[3].st[0] = 0;
+	verts[3].st[1] = 0;
+	verts[3].modulate[0] = 255;
+	verts[3].modulate[1] = 255;
+	verts[3].modulate[2] = 255;
+	verts[3].modulate[3] = 255;
+}
 
 void UI_LoadPanel_RenderHeaderText(panel_button_t* button) {
 	uiClientState_t	cstate;

@@ -260,6 +260,10 @@ static void CG_Obituary(entityState_t* ent) {
 
 	if (ca) {
 		switch (mod) {
+		case MOD_GOOMBA:
+			message = "was stomped by";
+			break;
+
 		case MOD_KNIFE:
 			message = "was stabbed by";
 			message2 = "'s knife";

@@ -2702,6 +2702,25 @@ void Cmd_Activate2_f(gentity_t* ent) {
 			G_PushPlayer(ent, traceEnt);
 			return;
 		}
+		// a covert op facing a live enemy: steal the uniform, or else shove
+		if (traceEnt->client && traceEnt->health > 0) {
+			if (!G_UniformSteal_2(ent, traceEnt)) {
+				G_PushPlayer(ent, traceEnt);
+			}
+			return;
+		}
+	}
+
+	// any class can take over the class of a teammate's body
+	if (g_classChange.integer) {
+		trap_Trace(&tr, offset, NULL, NULL, end, ent->s.number, (CONTENTS_SOLID | CONTENTS_BODY | CONTENTS_CORPSE));
+		if (tr.entityNum < MAX_GENTITIES) {
+			traceEnt = &g_entities[tr.entityNum];
+			if (traceEnt->s.eType == ET_CORPSE && BODY_TEAM(traceEnt) == ent->client->sess.sessionTeam &&
+				G_ClassSteal(ent, traceEnt)) {
+				return;
+			}
+		}
 	}
 
 	if (ent->client->sess.playerType != PC_COVERTOPS) {

@@ -166,6 +166,10 @@ vmCvar_t		g_minMapAge;
 vmCvar_t		g_mapVoteFlags;
 vmCvar_t		g_excludedMaps;
 vmCvar_t		g_resetXPMapCount;
+vmCvar_t		g_goomba;
+vmCvar_t		g_goombaFlags;
+vmCvar_t		g_classChange;
+vmCvar_t		g_misc;
 vmCvar_t		g_slashKill;
 vmCvar_t		g_fear;
 vmCvar_t		n_minNameLength;
@@ -261,6 +265,10 @@ vmCvar_t		g_disableComplaints;
 vmCvar_t		g_followAlive;
 
 cvarTable_t		gameCvarTable[] = {
+	{ &g_goomba, "g_goomba", "10", 0, 0, qfalse },
+	{ &g_goombaFlags, "g_goombaFlags", "25", 0, 0, qfalse },
+	{ &g_classChange, "g_classChange", "0", 0, 0, qfalse },
+	{ &g_misc, "g_misc", "0", 0, 0, qfalse },
 	{ &g_maxMapsVotedFor, "g_maxMapsVotedFor", "6", 0, 0, qfalse },
 	{ &g_minMapAge, "g_minMapAge", "3", 0, 0, qfalse },
 	{ &g_mapVoteFlags, "g_mapVoteFlags", "0", 0, 0, qfalse },

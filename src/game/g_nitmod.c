@@ -447,3 +447,256 @@ void G_UpdateKillingSpree(gentity_t* ent, gentity_t* attacker, qboolean died) {
 	}
 	BG_SetKillSpree(ps, next);
 }
+
+// ---- goomba stomping --------------------------------------------------------
+
+#define GOOMBA_TEAMSAFE		1	// landing on a teammate does nothing
+#define GOOMBA_FALLSONLY	2	// short drops onto a player don't count
+#define GOOMBA_NOSELFDMG	8	// the stomper takes no fall damage
+#define GOOMBA_INSTAKILL	16	// the victim dies whatever their health
+
+// handles the fall events from pmove, replacing the stock fall damage code
+void G_FallDamage(gentity_t* ent, int event) {
+	gentity_t* ground = NULL;
+	gentity_t* victim = NULL;
+	int damage = 0, pmTime = 0;
+
+	if (ent->s.eType != ET_PLAYER || !ent->client) {
+		return;
+	}
+	if (ent->client->ps.groundEntityNum >= 0 && ent->client->ps.groundEntityNum < MAX_CLIENTS) {
+		ground = &g_entities[ent->client->ps.groundEntityNum];
+	}
+	if (ground && ground != ent && ground->client && ground->takedamage) {
+		victim = ground;
+	}
+
+	switch (event) {
+	case EV_FALL_SHORT:
+		// no fall damage, so only a stomp matters
+		if (!victim || !g_goomba.integer || (g_goombaFlags.integer & GOOMBA_FALLSONLY)) {
+			return;
+		}
+		break;
+	case EV_FALL_NDIE:
+		damage = (victim && g_goomba.integer) ? 500 : 9999;
+		break;
+	case EV_FALL_DMG_50:	damage = 50;	pmTime = 1000;	break;
+	case EV_FALL_DMG_25:	damage = 25;	pmTime = 250;	break;
+	case EV_FALL_DMG_15:	damage = 15;	pmTime = 1000;	break;
+	case EV_FALL_DMG_10:	damage = 10;	pmTime = 1000;	break;
+	default:
+		return;
+	}
+
+	if (victim && g_goomba.integer) {
+		if ((g_goombaFlags.integer & GOOMBA_TEAMSAFE) && OnSameTeam(ent, victim)) {
+			return;
+		}
+		if (!damage) {
+			damage = 5;
+		}
+		if (pmTime) {
+			victim->client->ps.pm_time = pmTime;
+			victim->client->ps.pm_flags |= PMF_TIME_KNOCKBACK;
+		}
+		victim->pain_debounce_time = level.time + 200;
+
+		if (ent->health > 0) {
+			if (g_goombaFlags.integer & GOOMBA_INSTAKILL) {
+				G_Damage(victim, ent, ent, NULL, NULL, victim->health, DAMAGE_NO_PROTECTION, MOD_GOOMBA);
+			}
+			else {
+				G_Damage(victim, ent, ent, NULL, NULL, g_goomba.integer * damage, 0, MOD_GOOMBA);
+			}
+		}
+		if (damage <= 5 || (g_goombaFlags.integer & GOOMBA_NOSELFDMG)) {
+			return;
+		}
+		// the body underneath breaks the fall
+		damage = damage / 5;
+		pmTime = 0;
+	}
+
+	if (pmTime) {
+		ent->client->ps.pm_time = pmTime;
+		ent->client->ps.pm_flags |= PMF_TIME_KNOCKBACK;
+	}
+	ent->pain_debounce_time = level.time + 200;	// no normal pain sound
+	G_Damage(ent, NULL, NULL, NULL, NULL, damage, 0, MOD_FALLING);
+}
+
+// ---- class and uniform stealing ----------------------------------------------
+
+extern qboolean AddWeaponToPlayer(gclient_t* client, weapon_t weapon, int ammo, int ammoclip, qboolean setcurrent);
+extern gentity_t* G_FindSatchel(gentity_t* ent);
+
+static void G_AddToolDefault(gclient_t* client, weapon_t weapon) {
+	AddWeaponToPlayer(client, weapon, GetAmmoTableData(weapon)->defaultStartingAmmo,
+		GetAmmoTableData(weapon)->defaultStartingClip, qfalse);
+}
+
+static void G_AddBinoculars(gclient_t* client) {
+	if (AddWeaponToPlayer(client, WP_BINOCULARS, 1, 0, qfalse)) {
+		client->ps.stats[STAT_KEYS] |= (1 << INV_BINOCS);
+	}
+}
+
+// the class equipment SetWolfSpawnWeapons would hand out, without guns or grenades
+void G_AddClassSpecificTools(gclient_t* client) {
+	switch (client->sess.playerType) {
+	case PC_MEDIC:
+		G_AddToolDefault(client, WP_MEDIC_SYRINGE);
+		if (client->sess.skill[SK_FIRST_AID] >= 4) {
+			G_AddToolDefault(client, WP_MEDIC_ADRENALINE);
+		}
+		G_AddToolDefault(client, WP_MEDKIT);
+		break;
+	case PC_ENGINEER:
+		AddWeaponToPlayer(client, WP_DYNAMITE, 0, 1, qfalse);
+		AddWeaponToPlayer(client, WP_PLIERS, 0, 1, qfalse);
+		G_AddToolDefault(client, WP_LANDMINE);
+		break;
+	case PC_FIELDOPS:
+		AddWeaponToPlayer(client, WP_AMMO, 0, 1, qfalse);
+		G_AddBinoculars(client);
+		G_AddToolDefault(client, WP_SMOKE_MARKER);
+		break;
+	case PC_COVERTOPS:
+		G_AddBinoculars(client);
+		G_AddToolDefault(client, WP_SMOKE_BOMB);
+		{
+			// only one satchel charge per player
+			int placed = G_FindSatchel(&g_entities[client->ps.clientNum]) ? 1 : 0;
+
+			AddWeaponToPlayer(client, WP_SATCHEL, 0, !placed, qfalse);
+			AddWeaponToPlayer(client, WP_SATCHEL_DET, 0, placed, qfalse);
+		}
+		break;
+	default:
+		break;
+	}
+}
+
+static void G_SwapWeapon(gclient_t* client, weapon_t from, weapon_t to) {
+	if (COM_BitCheck(client->ps.weapons, from)) {
+		COM_BitClear(client->ps.weapons, from);
+		COM_BitSet(client->ps.weapons, to);
+	}
+}
+
+// takes away the old class's equipment and gives the new one's (sess.playerType)
+void G_ClassSteal_RemoveTools(gclient_t* client) {
+	static const weapon_t tools[] = {
+		WP_DYNAMITE, WP_PLIERS, WP_LANDMINE, WP_SMOKE_BOMB, WP_SATCHEL, WP_SATCHEL_DET,
+		WP_SMOKE_MARKER, WP_AMMO, WP_MEDKIT, WP_MEDIC_SYRINGE, WP_MEDIC_ADRENALINE, WP_GPG40, WP_M7
+	};
+	int i;
+
+	for (i = 0; i < (int)(sizeof(tools) / sizeof(tools[0])); i++) {
+		COM_BitClear(client->ps.weapons, tools[i]);
+	}
+
+	if (client->sess.playerType == PC_COVERTOPS) {
+		client->pmext.silencedSideArm = 1;
+		if (COM_BitCheck(client->ps.weapons, WP_LUGER)) {
+			COM_BitSet(client->ps.weapons, WP_SILENCER);
+		}
+		if (COM_BitCheck(client->ps.weapons, WP_COLT)) {
+			COM_BitSet(client->ps.weapons, WP_SILENCED_COLT);
+		}
+		G_SwapWeapon(client, WP_AKIMBO_LUGER, WP_AKIMBO_SILENCEDLUGER);
+		G_SwapWeapon(client, WP_AKIMBO_COLT, WP_AKIMBO_SILENCEDCOLT);
+	}
+	else {
+		client->pmext.silencedSideArm = 0;
+		COM_BitClear(client->ps.weapons, WP_SILENCER);
+		COM_BitClear(client->ps.weapons, WP_SILENCED_COLT);
+		G_SwapWeapon(client, WP_AKIMBO_SILENCEDLUGER, WP_AKIMBO_LUGER);
+		G_SwapWeapon(client, WP_AKIMBO_SILENCEDCOLT, WP_AKIMBO_COLT);
+	}
+
+	G_AddClassSpecificTools(client);
+}
+
+// hold activate on a teammate's body to take over its class (g_classChange)
+qboolean G_ClassSteal(gentity_t* ent, gentity_t* body) {
+	gclient_t* client = ent->client;
+	weapon_t primary;
+
+	if (!g_classChange.integer || ent->health <= 0 || body->activator ||
+		BODY_CLASS(body) == client->sess.playerType) {
+		return qfalse;
+	}
+
+	if (BODY_VALUE(body) < 250) {
+		if (!BODY_VALUE(body)) {
+			trap_SendServerCommand(ent - g_entities, "cp \"Stealing class...\" 1");
+		}
+		BODY_VALUE(body) += 5;	// same rate as uniform stealing
+		return qtrue;
+	}
+
+	body->nextthink = body->timestamp + BODY_TIME(BODY_TEAM(body));
+	body->s.time2 = 1;
+	body->activator = ent;
+	BODY_TEAM(body) += 4;	// the body can't be used again
+	G_AddEvent(ent, EV_DISGUISE_SOUND, 0);
+
+	primary = G_GetPrimaryWeaponForClient(client);
+	client->sess.playerType = BODY_CLASS(body);
+	client->ps.stats[STAT_PLAYER_CLASS] = client->sess.playerType;
+	client->ps.teamNum = client->sess.playerType;
+	G_ClassSteal_RemoveTools(client);
+
+	// drop a primary weapon the new class can't carry
+	if (primary && !G_CanPickupWeapon(primary, ent)) {
+		G_DropWeapon(ent, primary);
+		primary = G_GetPrimaryWeaponForClient(client);
+		if (primary && !G_CanPickupWeapon(primary, ent)) {
+			G_DropWeapon(ent, primary);
+		}
+	}
+	if (!COM_BitCheck(client->ps.weapons, client->ps.weapon)) {
+		client->ps.weapon = WP_KNIFE;
+		client->ps.weaponstate = WEAPON_READY;
+	}
+
+	client->ps.powerups[PW_OPS_DISGUISED] = 0;
+	ClientUserinfoChanged(ent - g_entities);
+	return qtrue;
+}
+
+// g_misc 128: a level 4 covert op can take a live enemy's uniform from behind
+qboolean G_UniformSteal_2(gentity_t* ent, gentity_t* victim) {
+	gclient_t* client = ent->client;
+	vec3_t delta;
+
+	if (!(g_misc.integer & 128) || client->sess.playerType != PC_COVERTOPS ||
+		client->sess.skill[SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS] < 4 ||
+		ent->health <= 0 || victim->health <= 0 || victim->client->uniformStolen ||
+		client->ps.powerups[PW_OPS_DISGUISED] || client->ps.powerups[PW_BLUEFLAG] ||
+		client->ps.powerups[PW_REDFLAG]) {
+		return qfalse;
+	}
+	// both must be facing roughly the same way
+	AnglesSubtract(victim->client->ps.viewangles, client->ps.viewangles, delta);
+	if (fabs(delta[YAW]) >= 50) {
+		return qfalse;
+	}
+
+	client->ps.powerups[PW_OPS_DISGUISED] = 1;
+	client->ps.powerups[PW_OPS_CLASS_1] = victim->client->sess.playerType & 1;
+	client->ps.powerups[PW_OPS_CLASS_2] = victim->client->sess.playerType & 2;
+	client->ps.powerups[PW_OPS_CLASS_3] = victim->client->sess.playerType & 4;
+	victim->client->uniformStolen = qtrue;
+
+	G_AddEvent(ent, EV_DISGUISE_SOUND, 0);
+	G_AddSkillPoints(ent, SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS, 5.f);
+	G_DebugAddSkillPoints(ent, SK_MILITARY_INTELLIGENCE_AND_SCOPED_WEAPONS, 5, "back stealing uniform");
+
+	Q_strncpyz(client->disguiseNetname, victim->client->pers.netname, sizeof(client->disguiseNetname));
+	client->disguiseRank = victim->client->sess.rank;
+	ClientUserinfoChanged(ent - g_entities);
+	return qtrue;
+}

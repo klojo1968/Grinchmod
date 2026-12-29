@@ -1465,6 +1465,8 @@ typedef enum {
 	// RF
 	MOD_SWAP_PLACES,
 
+	MOD_GOOMBA,
+
 	// OSP -- keep these 2 entries last
 	MOD_SWITCHTEAM,
 

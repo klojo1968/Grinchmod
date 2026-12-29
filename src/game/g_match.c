@@ -343,6 +343,7 @@ static const weap_ws_convert_t aWeapMOD[MOD_NUM_MODS] = {
 	{ MOD_MORTAR,				WS_MORTAR },
 
 	{ MOD_SWAP_PLACES,			WS_MAX },
+	{ MOD_GOOMBA,				WS_MAX },
 
 	{ MOD_SWITCHTEAM,			WS_MAX }
 };

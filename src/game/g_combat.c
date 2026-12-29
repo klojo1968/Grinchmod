@@ -331,6 +331,8 @@ char* modNames[] =
 	// RF
 	"MOD_SWAP_PLACES",
 
+	"MOD_GOOMBA",
+
 	// OSP -- keep these 2 entries last
 	"MOD_SWITCHTEAM"
 };
@@ -492,6 +494,10 @@ void player_die(gentity_t* self, gentity_t* inflictor, gentity_t* attacker, int 
 #endif
 
 	//////////////////////////////////////////////////////////////////////////
+
+	if (meansOfDeath == MOD_GOOMBA && attacker && attacker != self && attacker->client) {
+		BG_AdjustGoombas(&attacker->client->ps, 1);
+	}
 
 	// broadcast the death event to everyone
 	ent = G_TempEntity(self->r.currentOrigin, EV_OBITUARY);

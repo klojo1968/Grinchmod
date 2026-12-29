@@ -29,6 +29,13 @@ void		G_ResetXP(gentity_t* ent);
 void		G_ClearXP(void);
 qboolean	G_LoseSkillPointsExt(gentity_t* ent, skillType_t skill, float points);
 
+// goomba stomping, class and uniform stealing
+void		G_FallDamage(gentity_t* ent, int event);
+void		G_AddClassSpecificTools(gclient_t* client);
+void		G_ClassSteal_RemoveTools(gclient_t* client);
+qboolean	G_ClassSteal(gentity_t* ent, gentity_t* body);
+qboolean	G_UniformSteal_2(gentity_t* ent, gentity_t* victim);
+
 // messages and sounds
 void		G_HQSay(gentity_t* other, int color, const char* name, const char* message);
 void		G_SendVoiceChat(int clientNum, const char* id);
